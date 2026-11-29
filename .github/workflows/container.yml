@@ -42,6 +42,7 @@ jobs:
     permissions:
       contents: read
       packages: write # push the image to ghcr.io
+      issues: write # open an issue when the image is not public
     env:
       TAG: ${{ github.ref_name }}
       IMAGE: ghcr.io/plexito-de/spantruth
@@ -64,3 +65,22 @@ jobs:
           echo "$GH_TOKEN" | docker login ghcr.io --username "$ACTOR" --password-stdin
           docker push "$IMAGE:${TAG#v}"
           docker logout ghcr.io
+      - name: The image is public, or an issue says how to make it public
+        # GitHub has no API to change a package's visibility, and a new package starts private. So
+        # the job pulls the image anonymously, as a user would, and opens an issue when it cannot.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          name="${IMAGE#ghcr.io/}"
+          token="$(curl -fsS "https://ghcr.io/token?scope=repository:${name}:pull" | jq -r '.token // empty')" || token=""
+          code="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${token}" \
+            -H 'Accept: application/vnd.oci.image.index.v1+json,application/vnd.oci.image.manifest.v1+json,application/vnd.docker.distribution.manifest.v2+json' \
+            "https://ghcr.io/v2/${name}/manifests/${TAG#v}")"
+          if [ "$code" = "200" ]; then
+            echo "anonymous pull of $IMAGE:${TAG#v}: 200, the image is public"
+            exit 0
+          fi
+          echo "::warning::anonymous pull of $IMAGE:${TAG#v} answered $code: the package is not public"
+          body="An anonymous pull of $IMAGE:${TAG#v} answered HTTP $code, so users cannot pull it. GitHub has no API for package visibility. In the organization settings, under Packages, allow Public packages. Then open the package settings and change its visibility to Public. Close this issue once docker pull $IMAGE:${TAG#v} works without a login."
+          gh issue create --repo "$REPO" --title "Make the container image $IMAGE public" --body "$body"
