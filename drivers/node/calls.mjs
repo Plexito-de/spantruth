@@ -161,7 +161,7 @@ export async function run(plan, baseUrl, seen) {
 
     const stream = await client.chat.completions.create(kw);
     await readStream(stream, plan, seen, openaiChunk);
-  } else {
+  } else if (plan.provider === "anthropic") {
     const client = new Anthropic({
       baseURL: baseUrl,
       apiKey: "wt-test",
@@ -178,6 +178,8 @@ export async function run(plan, baseUrl, seen) {
 
     const stream = await client.messages.create(kw);
     await readStream(stream, plan, seen, anthropicEvent);
+  } else {
+    throw new Error(`unsupported provider: ${plan.provider}`);
   }
 }
 

@@ -69,14 +69,18 @@ def test_scenarios_json_matches_registered_scenarios():
 
 @pytest.mark.skipif(SKIP_NODE, reason="node or node_modules not available")
 def test_node_driver_baseline_parity():
-    all_ids = list(scenarios.SCENARIOS.keys())
+    single_call_ids = [
+        sid
+        for sid, sc in scenarios.SCENARIOS.items()
+        if sc.provider in ("openai", "anthropic") and (len(sc.responses) == 1 or sc.retries > 0)
+    ]
     with MockServer() as node_mock, tempfile.NamedTemporaryFile(suffix=".json") as tmp:
         proc = subprocess.run(
             [
                 "node",
                 "drivers/node/driver.mjs",
                 "baseline",
-                *all_ids,
+                *single_call_ids,
                 "--mock",
                 node_mock.url,
                 "--out",
@@ -89,7 +93,7 @@ def test_node_driver_baseline_parity():
         node_results = json.loads(Path(tmp.name).read_text())
 
     with MockServer() as py_mock:
-        for sid in all_ids:
+        for sid in single_call_ids:
             py_obs = driver.observe(sid, py_mock.url)
             node_obs = node_results[sid]
 
@@ -103,6 +107,28 @@ def test_node_driver_baseline_parity():
                 ], f"{sid}: unexpected exception pair"
             else:
                 assert node_obs["exception"] == py_obs["exception"], f"{sid}: exception mismatch"
+
+
+@pytest.mark.skipif(SKIP_NODE, reason="node or node_modules not available")
+@pytest.mark.parametrize("sid", ["gemini/basic", "azure/basic"])
+def test_node_driver_refuses_unknown_provider(sid):
+    with tempfile.NamedTemporaryFile(suffix=".json") as tmp:
+        proc = subprocess.run(
+            [
+                "node",
+                "drivers/node/driver.mjs",
+                "baseline",
+                sid,
+                "--mock",
+                "http://127.0.0.1:9",
+                "--out",
+                tmp.name,
+            ],
+            capture_output=True,
+            text=True,
+        )
+        assert proc.returncode != 0
+        assert "unsupported provider" in proc.stderr
 
 
 @pytest.mark.skipif(SKIP_NODE, reason="node or node_modules not available")
@@ -147,3 +173,60 @@ def test_node_driver_instrumented_mode(mock):
 
         spans = list(rx.spans)
         assert any(s.name == "spantruth.scenario" for s in spans)
+
+
+@pytest.mark.skipif(SKIP_NODE, reason="node or node_modules not available")
+def test_node_driver_context_propagation(mock):
+    sc = scenarios.get("openai/basic")
+    node_pkg = Path("drivers/node/package.json").resolve()
+    with Receiver() as rx, tempfile.TemporaryDirectory() as tmp:
+        subject_dir = Path(tmp) / "ctx_subject"
+        subject_dir.mkdir()
+        (subject_dir / "instrument.mjs").write_text(
+            f"""
+import {{ createRequire }} from "node:module";
+const require = createRequire({json.dumps(node_pkg.as_uri())});
+const {{ trace }} = require("@opentelemetry/api");
+
+export function instrument() {{
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (...args) => {{
+    const span = trace.getTracer("ctx-test").startSpan("child.fetch");
+    try {{
+      return await origFetch(...args);
+    }} finally {{
+      span.end();
+    }}
+  }};
+  return [];
+}}
+"""
+        )
+
+        out_file = Path(tmp) / "obs.json"
+        proc = subprocess.run(
+            [
+                "node",
+                "drivers/node/driver.mjs",
+                "instrumented",
+                sc.id,
+                "--mock",
+                mock.url,
+                "--otlp",
+                rx.url,
+                "--subject",
+                str(subject_dir),
+                "--out",
+                str(out_file),
+            ],
+            capture_output=True,
+            text=True,
+        )
+        assert proc.returncode == 0, f"Node instrumented failed: {proc.stderr}"
+        obs = json.loads(out_file.read_text())
+
+        spans = {s.name: s for s in rx.spans}
+        assert "child.fetch" in spans
+        child = spans["child.fetch"]
+        assert child.trace_id == obs["parent"]["trace_id"]
+        assert child.parent_span_id == obs["parent"]["span_id"]

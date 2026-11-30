@@ -4,7 +4,8 @@ import path from "node:path";
 import process from "node:process";
 import { pathToFileURL } from "node:url";
 
-import { trace } from "@opentelemetry/api";
+import { context, trace } from "@opentelemetry/api";
+import { AsyncLocalStorageContextManager } from "@opentelemetry/context-async-hooks";
 import { BasicTracerProvider, SimpleSpanProcessor } from "@opentelemetry/sdk-trace-base";
 import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-proto";
 import { resourceFromAttributes } from "@opentelemetry/resources";
@@ -24,23 +25,33 @@ function loadScenariosRegistry() {
   return {};
 }
 
+const SUPPORTED_PROVIDERS = new Set(["openai", "anthropic"]);
+
 function resolvePlan(scenarioId, planArg, registry) {
+  let plan;
   if (planArg) {
     if (fs.existsSync(planArg)) {
       const data = JSON.parse(fs.readFileSync(planArg, "utf8"));
-      return data[scenarioId] || data;
-    }
-    try {
-      const parsed = JSON.parse(planArg);
-      return parsed[scenarioId] || parsed;
-    } catch {
-      // planArg is not raw json, fall back
+      plan = data[scenarioId] || data;
+    } else {
+      try {
+        const parsed = JSON.parse(planArg);
+        plan = parsed[scenarioId] || parsed;
+      } catch {
+        // planArg is not raw json, fall back
+      }
     }
   }
-  if (registry[scenarioId]) {
-    return registry[scenarioId];
+  if (!plan && registry[scenarioId]) {
+    plan = registry[scenarioId];
   }
-  throw new Error(`unknown scenario: ${scenarioId}`);
+  if (!plan) {
+    throw new Error(`unknown scenario: ${scenarioId}`);
+  }
+  if (!SUPPORTED_PROVIDERS.has(plan.provider)) {
+    throw new Error(`unsupported provider: ${plan.provider}`);
+  }
+  return plan;
 }
 
 function writeJson(file, data) {
@@ -90,6 +101,9 @@ async function runBaseline(scenarioIds, mockUrl, outFile, planArg, registry) {
 
 async function runInstrumented(scenarioId, mockUrl, otlpUrl, subjectDir, outFile, planArg, registry) {
   const plan = resolvePlan(scenarioId, planArg, registry);
+  const contextManager = new AsyncLocalStorageContextManager();
+  contextManager.enable();
+  context.setGlobalContextManager(contextManager);
   const { spans, processor } = installProbe();
   const provider = new BasicTracerProvider({
     resource: resourceFromAttributes({ [ATTR_SERVICE_NAME]: "spantruth" }),
