@@ -401,3 +401,14 @@ def test_litellm_is_a_framework_subject_that_stays_offline():
     # LiteLLM fetches its cost map and Anthropic beta headers from the web unless told not to.
     assert lib.env["LITELLM_LOCAL_MODEL_COST_MAP"] == "True"
     assert lib.env["LITELLM_LOCAL_ANTHROPIC_BETA_HEADERS"] == "True"
+
+
+def test_latest_keeps_an_sdk_pin_the_subject_sets_itself():
+    # opentelemetry-instrumentation-google-genai 1.3b0 declares google-genai < 3, so the subject
+    # pins 2.34.0. Unpinning it in the latest run installed 3.x, and every Gemini cell lost
+    # its span.
+    lib = subjects.load("otel-official")
+    reqs = subjects.requirements(lib, latest=True)
+    assert "google-genai==2.34.0" in reqs
+    assert "openai" in reqs and "anthropic" in reqs  # the SDKs it does not pin stay unpinned
+    assert "opentelemetry-instrumentation-google-genai" in reqs  # its own tracked package
