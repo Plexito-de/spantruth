@@ -411,6 +411,29 @@ def _grade(
     return checks + _values(t, llm)
 
 
+# OpenInference sets its request and response model names only when the response tells the two
+# apart, and `llm.model_name` falls back to the requested model otherwise.
+OPENINFERENCE_MODEL_NAMES = (
+    "https://github.com/Arize-ai/openinference/blob/2d10c590ad6a779382e740ca6182e70dee54f1e3"
+    "/spec/spans/llm.md#L53-L65"
+)
+
+
+def _model_name_as_request(llm: list[SpanRecord], t: Truth) -> list[tuple[SpanRecord, str, Any]]:
+    """`llm.model_name` as the request model, on an OpenInference span that names no other.
+
+    Most providers serve the model that was asked for, and then OpenInference leaves
+    `llm.request.model_name` unset (OPENINFERENCE_MODEL_NAMES). So `llm.model_name` holding the
+    requested model records it. Holding another model, the span still lacks the request model.
+    """
+    return [
+        (s, "llm.model_name", v)
+        for s in llm
+        if openinference_only(s.attributes)
+        and (v := s.attributes.get("llm.model_name")) == t.request_model
+    ]
+
+
 def _values(t: Truth, llm: list[SpanRecord]) -> list[Check]:
     """The value checks of one call, on the LLM spans of that call."""
     checks = []
@@ -421,6 +444,8 @@ def _values(t: Truth, llm: list[SpanRecord]) -> list[Check]:
             )
             continue
         found = [(s, *hit) for s in llm if (hit := lookup(s.attributes, fact))]
+        if fact == "request_model" and not found:
+            found = _model_name_as_request(llm, t)
         checks.append(_value(fact, getattr(t, fact), found, t))
     reporting = [
         s.name

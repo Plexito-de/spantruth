@@ -171,6 +171,31 @@ def test_langfuse_observation_model_name_accepts_request_model():
     assert c["response_model"].verdict == "pass"
 
 
+def test_openinference_model_name_holding_the_requested_model_records_it():
+    sc = scenarios.get("gemini/basic")
+    t = scenarios.truth(sc)
+    assert t.response_model == t.request_model  # the provider serves the model asked for
+    c = by_id(grade(sc, t, BASE, obs(), [span({"llm.model_name": t.request_model})]))
+    assert (c["request_model"].verdict, c["request_model"].where) == ("pass", "llm.model_name")
+    assert c["response_model"].verdict == "pass"
+
+
+def test_openinference_model_name_holding_the_served_model_lacks_the_request_model():
+    sc = scenarios.get("openai/basic")
+    t = scenarios.truth(sc)
+    assert t.response_model != t.request_model
+    c = by_id(grade(sc, t, BASE, obs(), [span({"llm.model_name": t.response_model})]))
+    assert c["request_model"].verdict == "missing"
+
+
+def test_model_name_counts_as_request_model_only_on_an_openinference_span():
+    sc = scenarios.get("gemini/basic")
+    t = scenarios.truth(sc)
+    attrs = {"llm.model_name": t.request_model, "gen_ai.response.model": t.response_model}
+    c = by_id(grade(sc, t, BASE, obs(), [span(attrs)]))
+    assert c["request_model"].verdict == "missing"
+
+
 def test_span_that_never_ended_is_lost():
     sc = scenarios.get("openai/stream-early-exit")
     t = scenarios.truth(sc)
