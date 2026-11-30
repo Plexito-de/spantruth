@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `request_model` was `missing` on an OpenInference span that names the model only in
+  `llm.model_name`, also when that name holds the model the app asked for. OpenInference sets
+  `llm.request.model_name` only when the provider serves another model, so `llm.model_name` with
+  the requested model now passes. With another model in it, the check stays `missing`. This moves
+  the OpenInference Gemini cells, where the provider serves the model asked for.
+
 ## [0.6.0] - 2026-11-26
 
 ### Added
