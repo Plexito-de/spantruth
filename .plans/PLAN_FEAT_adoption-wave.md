@@ -122,6 +122,8 @@ GitHub Marketplace. What is still open, and who owns it:
 | Pre-recorded walkthrough video, no live Q&A (recommended) | Christopher | Decision open. |
 | OTel blog post: affiliation line and a SIG sponsor in writing | Christopher | Decision open. |
 | arXiv preprint (recommended: after the Q1 2027 report) | Christopher | Deferred. |
+| Semantic-conventions pin stays at `6fd0d76`, before semconv-genai #678 (`interrupted` on a caller-closed stream) | Christopher | Decided 2026-11-30: keep the pin until the OpenTelemetry GenAI instrumentation and OpenInference adopt `interrupted`. Moving it now would turn both badges orange before the badge offers. |
+| OpenLIT early-exit spans: fixed in openlit#1841, merged 2026-11-30 | maintainer | Add a `fixed-upstream` entry with `fixed_in` once a release carries it and the nightly shows the cells green. |
 | AWS Bedrock (#4) | open to contributors | Not started. |
 | JavaScript driver (#74) | contributor Yash990-bit | In review in another session. |
 | `app.py` `settle()` that raises crashes the instrumented run | maintainer | Optional review note on the hook; no subject's `settle()` raises today. |
