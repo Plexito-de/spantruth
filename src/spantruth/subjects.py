@@ -239,14 +239,17 @@ def requirements(subject: Subject, latest: bool, overrides: tuple[str, ...] = ()
 
     A subject package replaces the base package of the same name, for a library that cannot run
     the base SDK versions. `--latest` unpins the subject's `track` list and the base `track` list
-    (the SDKs). An override replaces the requirement for the same package, for example with a pull
-    request's head: `pkg @ git+https://github.com/org/repo@refs/pull/1/head#subdirectory=pkg`.
+    (the SDKs), except an SDK the subject pins itself: the library declared it cannot run newer
+    versions, so the latest run keeps that pin as the pinned run does. An override replaces the
+    requirement for the same package, for example with a pull request's head:
+    `pkg @ git+https://github.com/org/repo@refs/pull/1/head#subdirectory=pkg`.
     """
     common = base()
     own = {package_name(p) for p in subject.packages}
     reqs = [r for r in common["packages"] if package_name(r) not in own] + list(subject.packages)
     if latest:
-        track = {package_name(t) for t in (*common.get("track", ()), *subject.track)}
+        sdks = {package_name(t) for t in common.get("track", ())} - own
+        track = sdks | {package_name(t) for t in subject.track}
         reqs = [package_name(r) if package_name(r) in track else r for r in reqs]
     by_name = {package_name(o): o for o in overrides}
     return [by_name.get(package_name(r), r) for r in reqs]

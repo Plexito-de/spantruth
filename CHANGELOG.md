@@ -8,6 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `--latest` unpinned a provider SDK that a subject pins itself because its library cannot run
+  newer versions. The nightly run of the latest releases then installed google-genai 3.x for
+  the OpenTelemetry GenAI instrumentation and Logfire, whose google-genai instrumentor declares
+  `< 3`, and every Gemini cell lost its span. The latest run now keeps that pin, as the pinned
+  run does.
 - `request_model` was `missing` on an OpenInference span that names the model only in
   `llm.model_name`, also when that name holds the model the app asked for. OpenInference sets
   `llm.request.model_name` only when the provider serves another model, so `llm.model_name` with
