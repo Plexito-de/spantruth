@@ -14,3 +14,5 @@ results/*
 !results/2026-11-24-dropped-streams/
 !results/2026-11-26-receipts/
 .playwright-mcp/
+node_modules/
+.DS_Store
