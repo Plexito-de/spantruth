@@ -1,6 +1,7 @@
 # PLAN: four alternatives to a ranking
 
-Status: in progress, 2026-12-02. Parent plan: [PLAN.md](../PLAN.md). Rule this plan keeps:
+Status: shipped 2026-12-02 in b935987, CI green. The public `choose.html` appears with the next
+Report run. Parent plan: [PLAN.md](../PLAN.md). Rule this plan keeps:
 [GOVERNANCE.md](../GOVERNANCE.md) ("no ranking and no total score").
 
 ## Why
