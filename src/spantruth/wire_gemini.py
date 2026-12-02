@@ -146,9 +146,9 @@ def truth(request_model: str, response: Response, read_events: int | None = None
         )
     if response.reaches_drop(read_events):
         return Truth(request_model=request_model, error="connection dropped")
-    seen = [e.data for e in response.consumed(read_events)]
-    final = _tokens(response.events[-1].data["usageMetadata"])
-    complete = len(seen) == len(response.events)
+    seen = [e.json for e in response.consumed(read_events)]
+    final = _tokens(response.stream[-1].json["usageMetadata"])
+    complete = len(seen) == len(response.stream)
     known = _tokens(seen[-1]["usageMetadata"])
     if not complete:
         known |= {"output_tokens": None}

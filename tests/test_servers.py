@@ -1,5 +1,7 @@
 """The mock provider and the OTLP receiver, driven by the real SDKs and the real exporter."""
 
+from typing import Any
+
 import anthropic
 import openai
 import pytest
@@ -29,7 +31,7 @@ def _consume(sc, mock):
         client = genai.Client(
             api_key="test", http_options=genai.types.HttpOptions(base_url=mock.base_url(sc))
         )
-        kw = {"model": sc.request_model, "contents": "hi"}
+        kw: dict[str, Any] = {"model": sc.request_model, "contents": "hi"}
         call = (
             client.models.generate_content_stream if sc.stream else client.models.generate_content
         )
@@ -40,7 +42,7 @@ def _consume(sc, mock):
             return None, exc
     if sc.api == "responses":
         client = openai.OpenAI(base_url=mock.base_url(sc), api_key="test", max_retries=sc.retries)
-        kw = {"model": sc.request_model, "input": "hi", "stream": sc.stream}
+        kw: dict[str, Any] = {"model": sc.request_model, "input": "hi", "stream": sc.stream}
         call = client.responses.create
     elif sc.provider in ("openai", "azure"):
         client = (
@@ -53,7 +55,10 @@ def _consume(sc, mock):
             if sc.provider == "azure"
             else openai.OpenAI(base_url=mock.base_url(sc), api_key="test", max_retries=sc.retries)
         )
-        kw = {"model": sc.request_model, "messages": [{"role": "user", "content": "hi"}]}
+        kw: dict[str, Any] = {
+            "model": sc.request_model,
+            "messages": [{"role": "user", "content": "hi"}],
+        }
         if sc.stream:
             kw["stream"] = True
         if sc.stream and sc.stream_usage:
@@ -63,7 +68,7 @@ def _consume(sc, mock):
         client = anthropic.Anthropic(
             base_url=mock.base_url(sc), api_key="test", max_retries=sc.retries
         )
-        kw = {
+        kw: dict[str, Any] = {
             "model": sc.request_model,
             "max_tokens": 64,
             "messages": [{"role": "user", "content": "hi"}],

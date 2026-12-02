@@ -2,8 +2,8 @@
 
 Read [CONTRIBUTING.md](CONTRIBUTING.md) first. It applies to you too.
 
-- Run `uv run pytest -m "not slow"` after every change, and `uv run pytest -m slow` before you
-  open a pull request. The slow tests run both controls end to end.
+- Run `uv run pytest -m "not slow"` and `uv run ty check` after every change, and
+  `uv run pytest -m slow` before you open a pull request. The slow tests run both controls end to end.
 - Never edit `subjects/control-faulty/expected.toml` to make a test pass. If a control moves, the
   harness or a check is wrong. Find which one.
 - Never change a fixture value to make a library pass. Fixtures follow the provider's wire format,

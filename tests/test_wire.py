@@ -54,8 +54,9 @@ def test_fixtures_parse_with_sdk_types(sc):
             continue
         if sc.api == "responses":
             for e in r.events or ():
-                parsed.append(RESPONSES_EVENT.validate_python(json.loads(e.data)))
-                assert parsed[-1].type == e.event
+                event = RESPONSES_EVENT.validate_python(json.loads(e.data))
+                parsed.append(event)
+                assert event.type == e.event
         elif sc.provider == "gemini":
             # extra="forbid" on the SDK's types: an undeclared field raises here. The API sends
             # `usageMetadata.serviceTier`, which the SDK's usage type lacks and its parser drops.
@@ -84,8 +85,9 @@ def test_fixtures_parse_with_sdk_types(sc):
                     # Not a RawMessageStreamEvent: the SDK raises on it before parsing.
                     assert e.data["error"]["type"] in {"overloaded_error", "api_error"}
                     continue
-                parsed.append(ANTHROPIC_EVENT.validate_python(e.data))
-                assert parsed[-1].type == e.event
+                event = ANTHROPIC_EVENT.validate_python(e.data)
+                parsed.append(event)
+                assert event.type == e.event
     if sc.id not in RECORDED:
         allowed = az.AZURE_ONLY if sc.provider == "azure" else frozenset()
         undeclared = [
@@ -95,7 +97,7 @@ def test_fixtures_parse_with_sdk_types(sc):
 
 
 def test_the_fixture_check_sees_a_field_the_sdk_type_does_not_declare():
-    body = scenarios.get("anthropic/cache-1h").response.body
+    body = scenarios.get("anthropic/cache-1h").response.document
     ttl = body["usage"]["cache_creation"] | {"ephemeral_2h_input_tokens": 1}
     invented = body | {"usage": body["usage"] | {"cache_creation": ttl}}
     parsed = anthropic.types.Message.model_validate(invented)
@@ -116,14 +118,14 @@ def test_a_cumulative_stream_keeps_the_ttl_breakdown_in_message_start():
         cache_write_1h=283,
         cumulative_delta=True,
     )
-    for e in response.events:
+    for e in response.stream:
         assert _undeclared(ANTHROPIC_EVENT.validate_python(e.data)) == [], e.event
-    start = response.events[0].data["message"]["usage"]
+    start = response.stream[0].json["message"]["usage"]
     assert start["cache_creation"] == {
         "ephemeral_5m_input_tokens": 118,
         "ephemeral_1h_input_tokens": 283,
     }
-    delta = next(e.data for e in response.events if e.event == "message_delta")
+    delta = next(e.json for e in response.stream if e.event == "message_delta")
     assert delta["usage"]["cache_creation_input_tokens"] == 401
 
 
@@ -159,6 +161,7 @@ def test_fixture_truth_values_are_distinct(sc):
     long_write = t.cache_write_long_tokens
     if long_write and long_write != t.cache_write_tokens:
         # The two parts of a cache write. A library can report one of them alone.
+        assert t.cache_write_tokens is not None
         values += [long_write, t.cache_write_tokens - long_write]
     assert len(values) == len(set(values)), f"{sc.id} repeats a token value: {values}"
     if t.response_model is not None and sc.id not in RECORDED and sc.provider != "gemini":
@@ -209,6 +212,7 @@ def test_openai_reasoning_stays_inside_output_tokens(sid, output, reasoning):
     sc = scenarios.get(sid)
     t = scenarios.truth(sc)
     assert (t.output_tokens, t.reasoning_tokens) == (output, reasoning)
+    assert t.output_tokens is not None and t.reasoning_tokens is not None
     assert t.output_tokens > t.reasoning_tokens
     assert t.cache_read_tokens is None and t.cache_write_tokens is None
 
@@ -418,7 +422,7 @@ def _usage_of(sid):
     r = scenarios.get(sid).response
     if r.body is not None:
         return r.body["usage"]
-    return next(e.data["usage"] for e in r.events if isinstance(e.data, dict) and e.data["usage"])
+    return next(e.data["usage"] for e in r.stream if isinstance(e.data, dict) and e.data["usage"])
 
 
 def test_a_compatible_server_can_leave_out_the_details():
@@ -467,7 +471,7 @@ def test_a_usage_without_details_refuses_cache_counts():
 
 
 def test_usage_on_the_finish_chunk_replaces_the_usage_chunk():
-    events = [e.data for e in scenarios.get("openai/compat-stream-usage-on-finish").response.events]
+    events = [e.data for e in scenarios.get("openai/compat-stream-usage-on-finish").response.stream]
     chunks = [e for e in events if isinstance(e, dict)]
     with_usage = [c for c in chunks if c["usage"]]
     assert len(with_usage) == 1 and with_usage[0]["choices"][0]["finish_reason"] == "stop"
@@ -555,10 +559,11 @@ def test_the_agent_loop_sends_each_call_the_tool_results_before_it(sid):
 
 def test_the_mock_refuses_a_request_that_no_planned_call_fits():
     sc = scenarios.get("openai/agent-loop")
+    prompt: list = list(calls.PROMPT)
     with MockServer() as mock:
         client = openai.OpenAI(base_url=mock.base_url(sc), api_key="t", max_retries=0)
         with pytest.raises(openai.NotFoundError):
-            client.chat.completions.create(model="gpt-5-nano", messages=calls.PROMPT)
+            client.chat.completions.create(model="gpt-5-nano", messages=prompt)
 
 
 @pytest.mark.parametrize(
@@ -573,8 +578,9 @@ def test_gemini_output_tokens_add_the_thoughts_to_the_candidates(sid, tokens):
     t = scenarios.truth(scenarios.get(sid))
     assert (t.input_tokens, t.output_tokens, t.reasoning_tokens) == tokens
     usage = scenarios.get(sid).response
-    last = usage.body if usage.body is not None else usage.events[-1].data
+    last = usage.body if usage.body is not None else usage.stream[-1].json
     meta = last["usageMetadata"]
+    assert t.input_tokens is not None and t.output_tokens is not None
     assert meta["totalTokenCount"] == t.input_tokens + t.output_tokens
 
 
@@ -589,7 +595,7 @@ def test_gemini_prompt_tokens_already_include_the_cached_tokens(sid, tokens):
 
 def test_gemini_early_exit_grades_the_prompt_but_not_a_running_output_count():
     sc = scenarios.get("gemini/stream-early-exit")
-    seen = sc.response.events[1].data["usageMetadata"]
+    seen = sc.response.stream[1].json["usageMetadata"]
     assert (seen["promptTokenCount"], seen["candidatesTokenCount"]) == (1949, 239)
     t = scenarios.truth(sc)
     assert (t.input_tokens, t.output_tokens, t.finish_reasons) == (1949, None, None)
@@ -598,8 +604,8 @@ def test_gemini_early_exit_grades_the_prompt_but_not_a_running_output_count():
 
 def test_a_gemini_stream_carries_running_usage_on_every_chunk():
     # As recorded from the live API: the prompt on every chunk, candidates counted so far.
-    chunks = scenarios.get("gemini/stream-thinking").response.events
-    usage = [e.data["usageMetadata"] for e in chunks]
+    chunks = scenarios.get("gemini/stream-thinking").response.stream
+    usage = [e.json["usageMetadata"] for e in chunks]
     assert [u["promptTokenCount"] for u in usage] == [2083] * 3
     assert [u["candidatesTokenCount"] for u in usage] == [105, 211, 317]
     assert [u["thoughtsTokenCount"] for u in usage] == [1999] * 3
@@ -635,7 +641,7 @@ def test_an_azure_request_names_the_deployment_and_the_response_the_model(sid):
 
 def test_an_azure_stream_takes_its_id_and_model_after_the_prompt_filter_chunk():
     sc = scenarios.get("azure/stream")
-    first = sc.response.events[0].data
+    first = sc.response.stream[0].json
     assert (first["id"], first["model"], first["choices"]) == ("", "", [])
     t = scenarios.truth(sc)
     assert (t.response_model, t.response_id) == ("gpt-5-mini-2026-08-07", "chatcmpl-wt-azstream")

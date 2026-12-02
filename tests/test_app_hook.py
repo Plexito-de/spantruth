@@ -2,6 +2,7 @@
 
 import json
 import shutil
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -54,7 +55,7 @@ def test_a_library_subject_is_unchanged_by_the_hook():
     assert {"openinference", "control-honest", "control-faulty"} <= {lib.name for lib in libraries}
     for lib in libraries:
         assert lib.scenarios == (), lib.name
-        assert runner.baseline_args(lib, ["openai/basic"], "M", "F") == [
+        assert runner.baseline_args(lib, ["openai/basic"], "M", Path("F")) == [
             "baseline",
             "openai/basic",
             "--mock",
@@ -66,7 +67,7 @@ def test_a_library_subject_is_unchanged_by_the_hook():
 
 def test_a_framework_baseline_names_the_subject(tmp_path):
     lib = subjects.load(str(_framework(tmp_path)))
-    args = runner.baseline_args(lib, ["openai/basic"], "M", "F")
+    args = runner.baseline_args(lib, ["openai/basic"], "M", Path("F"))
     assert args[-2:] == ["--subject", str(lib.directory)]
 
 
@@ -101,7 +102,14 @@ def test_a_scenario_with_several_calls_is_refused_for_an_app(tmp_path, monkeypat
 
 def test_an_unsupported_scenario_has_no_cell(tmp_path):
     lib = subjects.load(str(_framework(tmp_path)))
-    result = runner.run_subject(lib, ["openai/tool-call"], None, tmp_path, False, tmp_path)
+    result = runner.run_subject(
+        lib,
+        ["openai/tool-call"],
+        None,  # ty: ignore[invalid-argument-type]  None: the mock is never reached
+        tmp_path,
+        False,
+        tmp_path,
+    )
     assert result["cells"] == {}
     assert "error" not in result
     assert runner.incomplete({"subjects": {lib.name: result}}) == []

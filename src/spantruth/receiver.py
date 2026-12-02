@@ -12,7 +12,8 @@ import sys
 import threading
 from dataclasses import dataclass
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any
+from types import TracebackType
+from typing import Any, cast
 
 from google.protobuf.message import DecodeError
 from opentelemetry.proto.collector.logs.v1 import logs_service_pb2
@@ -192,7 +193,11 @@ def _read_payload(handler: BaseHTTPRequestHandler) -> bytes:
 
 class _Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
-    server: Receiver
+
+    @property
+    def owner(self) -> Receiver:
+        """The server that made this handler. `server` is typed as the base class."""
+        return cast(Receiver, self.server)
 
     def log_message(self, format: str, *args: object) -> None:
         return
@@ -204,13 +209,13 @@ class _Handler(BaseHTTPRequestHandler):
         kind = {"/v1/traces": "traces", "/v1/logs": "logs", "/v1/metrics": "metrics"}.get(self.path)
         try:
             if kind == "traces":
-                self.server.add_spans(decode_traces(payload))
+                self.owner.add_spans(decode_traces(payload))
             elif kind == "logs":
-                self.server.add_logs(decode_logs(payload))
+                self.owner.add_logs(decode_logs(payload))
             elif kind == "metrics":
-                self.server.add_metrics(*decode_metrics(payload))
+                self.owner.add_metrics(*decode_metrics(payload))
         except DecodeError as exc:
-            self.server.add_error(f"{self.path}: {exc}")
+            self.owner.add_error(f"{self.path}: {exc}")
             self.send_response(400)
             self.send_header("content-length", "0")
             self.end_headers()
@@ -268,6 +273,11 @@ class Receiver(ThreadingHTTPServer):
         self._thread.start()
         return self
 
-    def __exit__(self, *exc: object) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         self.shutdown()
         self.server_close()

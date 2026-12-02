@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import gc
 import os
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from typing import Any
@@ -81,7 +81,7 @@ class Call:
 
 
 @contextmanager
-def _probe() -> Iterator[dict[str, dict[str, Any]]]:
+def _probe() -> Generator[dict[str, dict[str, Any]]]:
     """The driver's span probe for the length of one call, then the SDK as it was."""
     from opentelemetry.sdk import trace as sdk_trace
 
@@ -105,7 +105,7 @@ class Spantruth:
         return base_url(self.mock.url, scenarios.get(scenario_id))
 
     @contextmanager
-    def call(self, scenario_id: str) -> Iterator[Call]:
+    def call(self, scenario_id: str) -> Generator[Call]:
         """Make the call yourself inside the block, the way your application does.
 
         The block is the app's own span, so a span of your wrapper belongs inside its trace. When
@@ -203,7 +203,7 @@ def _tracer_provider(otlp: str) -> tuple[Any, Any]:
 
 
 @contextmanager
-def session(mock: MockServer, receiver: Receiver) -> Iterator[Spantruth]:
+def session(mock: MockServer, receiver: Receiver) -> Generator[Spantruth]:
     """One test session: the subject environment and the tracer provider, for the whole session.
 
     The variables are those every subject of `spantruth run` gets, such as the Anthropic SDK's own

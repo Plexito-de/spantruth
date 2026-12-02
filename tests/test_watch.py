@@ -157,13 +157,17 @@ def test_feed_is_valid_atom_and_escapes_library_values():
     root = ElementTree.fromstring(xml)
     assert root.tag == f"{ATOM}feed"
     (entry,) = root.findall(f"{ATOM}entry")
-    assert entry.find(f"{ATOM}title").text == '<script>&"x'
+    title = entry.find(f"{ATOM}title")
+    assert title is not None
+    assert title.text == '<script>&"x'
     assert "<script>" not in xml
 
 
 def test_empty_feed_is_valid_and_has_an_updated_date():
     root = ElementTree.fromstring(watch.feed([]))
-    assert root.find(f"{ATOM}updated").text
+    updated = root.find(f"{ATOM}updated")
+    assert updated is not None
+    assert updated.text
     assert root.findall(f"{ATOM}entry") == []
 
 

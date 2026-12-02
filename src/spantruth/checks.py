@@ -6,6 +6,7 @@ Pure functions over plain records, so every verdict is testable without a subpro
 from __future__ import annotations
 
 import json
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, replace
 from typing import Any
 
@@ -281,8 +282,9 @@ def _metric(fact: str, t: Truth, points: list[MetricPoint], documented: bool) ->
         ]
         if mine:
             found.append((None, name, _whole(sum(p.value for p in mine))))
-            if all(p.count is not None for p in mine):
-                recordings[name] = sum(p.count for p in mine)
+            counts = [p.count for p in mine if p.count is not None]
+            if len(counts) == len(mine):
+                recordings[name] = sum(counts)
     if not found:
         if getattr(t, fact) is None:
             return Check(check, "n/a")
@@ -303,9 +305,9 @@ def grade(
     base: dict | None,
     obs: dict | None,
     spans: list[SpanRecord],
-    logs: list[LogRecordData] = (),
+    logs: Sequence[LogRecordData] = (),
     content_switch: str | None = None,
-    metrics: list[MetricPoint] = (),
+    metrics: Sequence[MetricPoint] = (),
     metrics_docs: str | None = None,
 ) -> list[Check]:
     """Every check of one cell: the span checks, the token usage metrics, and content capture.
@@ -321,7 +323,7 @@ def grade(
         checks += [_metric(fact, t, points, metrics_docs is not None) for fact in TOKEN_METRICS]
     if not sc.content or any(c.id in ("harness", "subject.instrument") for c in checks):
         return checks
-    if obs.get("hang"):
+    if obs is None or obs.get("hang"):
         return checks
     own = [s for s in spans if s.span_id != obs["parent"]["span_id"]]
     completion = obs["seen"]["text"]

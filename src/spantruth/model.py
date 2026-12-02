@@ -13,6 +13,13 @@ class Event:
     data: dict | str
     event: str | None = None
 
+    @property
+    def json(self) -> dict:
+        """The data of an event that carries a JSON document, which is every event but `[DONE]`."""
+        if not isinstance(self.data, dict):
+            raise ValueError(f"event data is not a JSON document: {self.data!r}")
+        return self.data
+
 
 @dataclass(frozen=True)
 class Response:
@@ -33,6 +40,20 @@ class Response:
             raise ValueError("a Response needs exactly one of body and events")
         if self.drop_after is not None and self.events is None:
             raise ValueError("drop_after needs an event stream")
+
+    @property
+    def document(self) -> dict:
+        """The JSON body of a response that is not a stream."""
+        if self.body is None:
+            raise ValueError("this Response is an event stream")
+        return self.body
+
+    @property
+    def stream(self) -> tuple[Event, ...]:
+        """The events of a response that is a stream."""
+        if self.events is None:
+            raise ValueError("this Response is a JSON body")
+        return self.events
 
     def reaches_drop(self, read_events: int | None) -> bool:
         """True when the app reads up to the point where the connection drops."""
