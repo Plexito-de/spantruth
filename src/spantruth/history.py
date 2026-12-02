@@ -20,6 +20,7 @@ import re
 import sys
 import time
 import urllib.request
+from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import UTC, datetime
 from pathlib import Path
@@ -92,7 +93,7 @@ def recent(pypi: dict[str, Any], k: int) -> list[tuple[str, str]]:
         date = min(f.get("upload_time_iso_8601", "") or "" for f in live)[:10]
         found.append((version, date))
     finals = [r for r in found if is_final(r[0])]
-    chosen = sorted(finals or found, key=lambda r: version_key(r[0]))
+    chosen = sorted(finals or found, key=lambda r: version_key(r[0]) or ())
     return chosen[-k:] if k else []
 
 
@@ -431,11 +432,11 @@ def answer(
                 continue
             version = versions[package]
             hit = lookup(table, s.name, package, version) if version else None
-            if hit is None or hit["error"] or set(hit["unknown"]) & set(ids):
+            if not version or hit is None or hit["error"] or set(hit["unknown"]) & set(ids):
                 rows = None
                 break
             setup = setup_failed(hit) & set(ids)
-            later = version_key(version)
+            later = version_key(version) or ()
             rows.append(
                 {
                     "package": package,
@@ -451,7 +452,8 @@ def answer(
                     "fixed_in": {
                         f"{f['scenario']} {f['check']}": f["version"]
                         for f in data.get("first_fixed", ())
-                        if version_key(f["version"]) > later and f["check"] != "subject.instrument"
+                        if (version_key(f["version"]) or ()) > later
+                        and f["check"] != "subject.instrument"
                     },
                 }
             )
@@ -464,7 +466,7 @@ def answer(
 
 
 def render_answer(
-    table: dict[str, Any], answered: list[dict[str, Any]], notes: list[str] = ()
+    table: dict[str, Any], answered: list[dict[str, Any]], notes: Sequence[str] = ()
 ) -> str:
     lines = [
         f"From the version table of {table['created'][:10]} (spantruth {table['spantruth']}), "

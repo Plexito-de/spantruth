@@ -6,6 +6,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("mutate", REPO / "scripts" / "mutate.py")
+assert spec is not None and spec.loader is not None
 mutate = importlib.util.module_from_spec(spec)
 sys.modules["mutate"] = mutate  # the dataclasses in it look their module up
 spec.loader.exec_module(mutate)

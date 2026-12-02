@@ -3,6 +3,7 @@
 import dataclasses
 import http.client
 import json
+from typing import Any
 
 from spantruth import cli, pack, scenarios
 from spantruth.mockserver import MockServer
@@ -68,7 +69,9 @@ def scenario_from(entry: dict) -> Scenario:
 def truth_from(data: dict) -> Truth:
     """JSON has lists only, so every field that `Truth` declares as a tuple becomes one again."""
     lists = {f.name for f in dataclasses.fields(Truth) if str(f.type).startswith("tuple")}
-    values = {k: tuple(v) if k in lists and v is not None else v for k, v in data.items()}
+    values: dict[str, Any] = {
+        k: tuple(v) if k in lists and v is not None else v for k, v in data.items()
+    }
     values["calls"] = tuple(truth_from(c) for c in data["calls"])
     return Truth(**values)
 

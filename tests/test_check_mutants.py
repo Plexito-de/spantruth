@@ -28,6 +28,7 @@ def checks_for(sid: str, attributes: dict) -> dict:
 def test_input_counted_twice_is_named():
     """formula-doubled: `2 * total` in the guesses for a wrong input count."""
     t = scenarios.truth(scenarios.get("anthropic/cache-hit"))
+    assert t.input_tokens is not None
     attributes = {"gen_ai.operation.name": "chat", "gen_ai.usage.input_tokens": 2 * t.input_tokens}
     c = checks_for("anthropic/cache-hit", attributes)["input_tokens"]
     assert (c.verdict, c.detail) == ("wrong", "counted twice")

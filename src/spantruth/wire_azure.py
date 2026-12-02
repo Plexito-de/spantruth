@@ -35,7 +35,7 @@ PROMPT_FILTER = [{"prompt_index": 0, "content_filter_results": _FILTERS}]
 
 def completion(**kw) -> Response:
     """A Chat Completions body with Azure's filter results added."""
-    body = oa.completion(**kw).body
+    body = oa.completion(**kw).document
     choices = [c | {"content_filter_results": _FILTERS} for c in body["choices"]]
     return Response(body=body | {"choices": choices, "prompt_filter_results": PROMPT_FILTER})
 
@@ -55,7 +55,7 @@ def chunks(**kw) -> Response:
         }
     )
     drop = None if stream.drop_after is None else stream.drop_after + 1
-    return replace(stream, events=(first, *stream.events), drop_after=drop)
+    return replace(stream, events=(first, *stream.stream), drop_after=drop)
 
 
 def truth(request_model: str, response: Response, read_events: int | None = None) -> Truth:

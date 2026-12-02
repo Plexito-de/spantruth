@@ -70,12 +70,17 @@ def _watchdog(out: str, scenario_id: str) -> threading.Timer:
     return timer
 
 
-def _load_subject(directory: str):
-    path = Path(directory) / "instrument.py"
-    spec = importlib.util.spec_from_file_location("spantruth_subject", path)
+def _import_file(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {path} as a module")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+def _load_subject(directory: str):
+    return _import_file("spantruth_subject", Path(directory) / "instrument.py")
 
 
 def _load_app(directory: str | None):
@@ -83,10 +88,7 @@ def _load_app(directory: str | None):
     path = Path(directory) / "app.py" if directory else None
     if path is None or not path.is_file():
         return None
-    spec = importlib.util.spec_from_file_location("spantruth_app", path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+    return _import_file("spantruth_app", path)
 
 
 def _settle(app: Any) -> None:

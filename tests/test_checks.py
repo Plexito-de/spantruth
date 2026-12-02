@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import replace
+from typing import Any
 
 import pytest
 
@@ -12,7 +13,10 @@ from spantruth.model import Truth
 from spantruth.receiver import LogRecordData, MetricPoint, SpanRecord
 
 TRACE, PARENT = "a" * 32, "b" * 16
-BASE = {"exception": None, "seen": {"text": "x", "events": 0, "response_id": "r", "usage": None}}
+BASE: dict[str, Any] = {
+    "exception": None,
+    "seen": {"text": "x", "events": 0, "response_id": "r", "usage": None},
+}
 
 
 def span(attrs, name="chat", trace=TRACE, status="UNSET", span_id="c" * 16):
@@ -415,6 +419,7 @@ def test_two_equal_parts_of_a_cache_write_are_not_told_apart():
 
 def test_a_cache_scenario_without_a_ttl_breakdown_gets_no_new_guess():
     t = scenarios.truth(scenarios.get("anthropic/cache-hit"))
+    assert t.input_tokens is not None and t.cache_write_tokens is not None
     assert _formula("cache_write_tokens", 2 * t.cache_write_tokens, t) == ""
     assert _formula("input_tokens", t.input_tokens + t.cache_write_tokens, t) == ""
 
@@ -576,7 +581,11 @@ def _call_spans(sid, mutate=lambda i, attrs: None):
     spans, windows = [], []
     for i, ct in enumerate(t.calls):
         windows.append({"window": [100 * i + 10, 100 * i + 90]})
-        attrs = {"gen_ai.operation.name": "chat", "gen_ai.request.model": ct.request_model}
+        assert ct.finish_reasons is not None
+        attrs: dict[str, Any] = {
+            "gen_ai.operation.name": "chat",
+            "gen_ai.request.model": ct.request_model,
+        }
         attrs |= {
             "gen_ai.response.model": ct.response_model,
             "gen_ai.response.id": ct.response_id,
@@ -797,6 +806,7 @@ def test_every_token_metric_name_is_read(points):
 
 def test_a_counter_split_by_modality_is_summed():
     t = scenarios.truth(scenarios.get("openai/basic"))
+    assert t.input_tokens is not None
     name = "gen_ai.client.inference.usage.input_tokens"
     split = [
         point(name, 1000, None, **{"gen_ai.token.modality": "text"}),
@@ -813,6 +823,7 @@ def test_a_cumulative_stream_exported_twice_counts_once():
 
 def test_two_recordings_for_one_call_are_wrong():
     t = scenarios.truth(scenarios.get("openai/basic"))
+    assert t.output_tokens is not None
     name = "gen_ai.client.inference.operation.output_tokens"
     halves = [point(name, 200, temporality=1), point(name, t.output_tokens - 200, temporality=1)]
     out = metric("openai/basic", halves)[1]
@@ -821,6 +832,8 @@ def test_two_recordings_for_one_call_are_wrong():
 
 def test_cache_left_out_of_the_input_metric_is_wrong_and_named():
     t = scenarios.truth(scenarios.get("anthropic/cache-hit"))
+    assert t.input_tokens is not None and t.cache_read_tokens is not None
+    assert t.cache_write_tokens is not None
     raw = t.input_tokens - t.cache_read_tokens - t.cache_write_tokens
     name = "gen_ai.client.inference.operation.input_tokens"
     inp = metric("anthropic/cache-hit", [point(name, raw)])[0]
@@ -829,6 +842,7 @@ def test_cache_left_out_of_the_input_metric_is_wrong_and_named():
 
 def test_reasoning_left_out_of_the_output_metric_is_wrong_and_named():
     t = scenarios.truth(scenarios.get("anthropic/thinking"))
+    assert t.output_tokens is not None and t.reasoning_tokens is not None
     name = "gen_ai.client.inference.operation.output_tokens"
     out = metric("anthropic/thinking", [point(name, t.output_tokens - t.reasoning_tokens)])[1]
     assert out.verdict == "wrong" and out.detail == "reasoning tokens left out of output"

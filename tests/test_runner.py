@@ -37,7 +37,12 @@ def test_early_exit_stays_lost_when_the_full_stream_has_a_span():
 def test_a_subject_with_no_selected_scenario_is_not_an_incomplete_run(tmp_path):
     # An Anthropic-only subject and OpenAI scenarios: nothing to run, nothing missing.
     result = runner.run_subject(
-        subjects.load("anthropic-sdk"), ["openai/basic"], None, tmp_path, False, tmp_path
+        subjects.load("anthropic-sdk"),
+        ["openai/basic"],
+        None,  # ty: ignore[invalid-argument-type]  None: the mock is never reached
+        tmp_path,
+        False,
+        tmp_path,
     )
     assert result["cells"] == {}
     assert "error" not in result

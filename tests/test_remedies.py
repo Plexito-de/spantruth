@@ -53,7 +53,9 @@ def recipes() -> dict[str, str]:
 
 
 def pinned_version() -> str:
-    return re.search(r"^VERSION=(\S+)$", FETCH.read_text(), re.M).group(1)
+    found = re.search(r"^VERSION=(\S+)$", FETCH.read_text(), re.M)
+    assert found is not None
+    return found.group(1)
 
 
 def collector_binary() -> Path:

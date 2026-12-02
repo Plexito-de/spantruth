@@ -1,5 +1,7 @@
 """The Markdown and HTML renderers, on a small hand-built results document."""
 
+from typing import Any
+
 import pytest
 
 from spantruth import expectations, report, subjects
@@ -365,8 +367,9 @@ def test_known_issues_reject_a_malformed_fix_key(tmp_path, key, value):
 
 @pytest.mark.parametrize("key", ["fixed_on", "fixed_in", "fix_url", "fixed_by"])
 def test_a_fixed_issue_names_its_fix_and_an_open_one_does_not(tmp_path, key):
+    removed: dict[str, Any] = {key: None}
     with pytest.raises(ValueError, match=key):
-        report.known_issues(_issue_file(tmp_path, **{key: None}))
+        report.known_issues(_issue_file(tmp_path, **removed))
     with pytest.raises(ValueError, match=key):
         report.known_issues(_issue_file(tmp_path, "reported", **{**OPEN, key: FIX[key]}))
 

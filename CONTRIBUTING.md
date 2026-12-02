@@ -30,6 +30,7 @@ uv sync
 uv run pytest -m "not slow"     # unit tests, about 5 seconds
 uv run pytest -m slow           # both controls end to end, about 2 minutes
 uv run ruff check . && uv run ruff format --check .
+uv run ty check                 # types, about 1 second
 ```
 
 `uvx pre-commit install` runs the linters on every commit.
