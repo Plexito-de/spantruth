@@ -15,13 +15,14 @@ ABORT = recorded.FIXTURES / "openai-responses" / "stream.missing-finish-abort.js
 
 def test_an_aborted_stream_drops_after_its_last_recorded_event():
     r = recorded.load(ABORT)
-    assert len(r.events) == 8 and r.drop_after == 8 and r.status == 200
-    assert r.events[0].event == "response.created"
-    assert [e.event for e in r.events].count("response.output_text.delta") == 4
+    assert len(r.stream) == 8 and r.drop_after == 8 and r.status == 200
+    assert r.stream[0].event == "response.created"
+    assert [e.event for e in r.stream].count("response.output_text.delta") == 4
 
 
 def test_every_recorded_event_parses_with_the_sdk_type():
-    for e in recorded.load(ABORT).events:
+    for e in recorded.load(ABORT).stream:
+        assert isinstance(e.data, str)
         assert RESPONSES_EVENT.validate_python(json.loads(e.data)).type == e.event
 
 
@@ -72,7 +73,7 @@ OLLAMA = recorded.FIXTURES / "ollama-openai" / "truncation.text.json"
 
 def test_a_json_body_replays_as_a_body():
     r = recorded.load(OLLAMA)
-    assert r.body["usage"]["prompt_tokens_details"] == {"cached_tokens": 28}
+    assert r.document["usage"]["prompt_tokens_details"] == {"cached_tokens": 28}
     assert r.events is None and r.status == 200 and recorded.tier(OLLAMA) == "recorded"
 
 

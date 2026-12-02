@@ -59,7 +59,7 @@ test = [
     # tests/test_schema.py validates the results documents against schema/.
     "jsonschema>=4.23",
 ]
-lint = ["ruff>=0.17"]
+lint = ["ruff>=0.17", "ty>=1.0"]
 
 [build-system]
 requires = ["hatchling>=1.27"]
@@ -91,6 +91,10 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.ty.src]
+# The package and its tests. A subject runs in its own environment with its own libraries.
+include = ["src", "tests"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

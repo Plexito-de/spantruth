@@ -2,7 +2,9 @@
 
 import json
 from dataclasses import replace
+from pathlib import Path
 from types import SimpleNamespace
+from typing import Any
 
 import pytest
 
@@ -146,7 +148,7 @@ def test_text_says_when_it_could_not_apply_the_project_version():
 def test_text_names_a_meta_package_it_cannot_map_to_a_version():
     doc = result_doc()
     doc["subjects"]["openllmetry"] = doc["subjects"].pop("openinference")
-    versions = {"traceloop-sdk": "0.62.4"}
+    versions: dict[str, str | None] = {"traceloop-sdk": "0.62.4"}
     text = doctor.render_text(doctor.Found("uv.lock", versions), doctor.summarize(doc), "x")
     assert "no version to apply for traceloop-sdk" in text
 
@@ -332,7 +334,7 @@ FIXED = {
     "url": "https://example.com/issues/1",
     "note": "Fixed in openinference-instrumentation-anthropic 3.1.0.",
 }
-REPORTED = {
+REPORTED: dict[str, Any] = {
     "subject": "openinference",
     "scenarios": ["anthropic/basic"],
     "check": "tokens.single-report",
@@ -617,7 +619,7 @@ def test_doctor_reads_a_subdirectory(tmp_path, monkeypatch):
     sub.mkdir(parents=True)
     project(sub, uv__lock=UV_LOCK)
     monkeypatch.chdir(tmp_path)
-    assert doctor.read_versions("services/api").source == "uv.lock"
+    assert doctor.read_versions(Path("services/api")).source == "uv.lock"
 
 
 def test_doctor_takes_the_path_of_a_lock_file(tmp_path):
@@ -960,7 +962,7 @@ def test_an_incomplete_run_is_not_compared(tmp_path, capsys, monkeypatch, runs):
 
 
 def test_the_comment_keeps_values_from_the_lock_file_in_code_spans():
-    versions = [("pkg", "1.0", "2.0`<script>")]
+    versions: list[tuple[str, str | None, str | None]] = [("pkg", "1.0", "2.0`<script>")]
     body = doctor_base.comment([], "main", versions, [], False, "")
     assert "`` 2.0`<script> ``" in body
     assert body.count("<!--") == 1

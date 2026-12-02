@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import asyncio
 import time
-from typing import Any
+from collections.abc import Callable
+from typing import Any, cast
 
 from .model import Scenario
 
@@ -28,6 +29,9 @@ ANTHROPIC_TOOLS = [
     for name, key in (("get_weather", "city"), ("get_time", "zone"))
 ]
 
+# The loops pick the OpenAI or the Anthropic create method by provider, and their overloads differ.
+_Create = Callable[..., Any]
+
 
 class Seen:
     """What the application observed. Compared between the baseline and instrumented runs."""
@@ -35,8 +39,9 @@ class Seen:
     def __init__(self) -> None:
         self.text = ""
         self.events = 0
-        self.response_id: str | list[str | None] | None = None
-        self.usage: dict | list[dict | None] | None = None
+        # One call holds an id and a usage. Several calls hold a list of each, in the plan's order.
+        self.response_id: Any = None
+        self.usage: Any = None
         self.calls: list[dict[str, Any]] = []
 
     def add(self, one: Seen, start_ns: int, end_ns: int) -> None:
@@ -113,7 +118,7 @@ def _openai_client(sc: Scenario, base_url: str, asynchronous: bool) -> Any:
     """An OpenAI client, or for Azure the AzureOpenAI client with an endpoint and api-version."""
     import openai
 
-    kw = {"api_key": "wt-test", "max_retries": sc.retries, "timeout": 10}
+    kw: dict[str, Any] = {"api_key": "wt-test", "max_retries": sc.retries, "timeout": 10}
     if sc.provider == "azure":
         from .wire_azure import API_VERSION
 
@@ -175,7 +180,7 @@ def _gemini_chunk(c: Any, seen: Seen) -> None:
 def _run_gemini(sc: Scenario, base_url: str, seen: Seen) -> None:
     client = _gemini_client(sc, base_url)  # held: a client that is collected closes its pool
     models = client.models
-    kw = {"model": sc.request_model, "contents": GEMINI_PROMPT}
+    kw: dict[str, Any] = {"model": sc.request_model, "contents": GEMINI_PROMPT}
     if not sc.stream:
         _gemini_result(models.generate_content(**kw), seen)
         return
@@ -187,7 +192,7 @@ def _run_gemini(sc: Scenario, base_url: str, seen: Seen) -> None:
 async def _run_gemini_async(sc: Scenario, base_url: str, seen: Seen) -> None:
     client = _gemini_client(sc, base_url)
     models = client.aio.models
-    kw = {"model": sc.request_model, "contents": GEMINI_PROMPT}
+    kw: dict[str, Any] = {"model": sc.request_model, "contents": GEMINI_PROMPT}
     if not sc.stream:
         _gemini_result(await models.generate_content(**kw), seen)
         return
@@ -320,15 +325,23 @@ def _loop(sc: Scenario, base_url: str, seen: Seen) -> None:
         import openai
 
         client = openai.OpenAI(base_url=base_url, api_key="wt-test", max_retries=0, timeout=10)
-        create, on_result, step = client.chat.completions.create, _openai_result, _openai_step
-        extra: dict = {"tools": OPENAI_TOOLS}
+        create, on_result, step = (
+            cast(_Create, client.chat.completions.create),
+            _openai_result,
+            _openai_step,
+        )
+        extra: dict[str, Any] = {"tools": OPENAI_TOOLS}
     else:
         import anthropic
 
         client = anthropic.Anthropic(
             base_url=base_url, api_key="wt-test", max_retries=0, timeout=10
         )
-        create, on_result, step = client.messages.create, _anthropic_result, _anthropic_step
+        create, on_result, step = (
+            cast(_Create, client.messages.create),
+            _anthropic_result,
+            _anthropic_step,
+        )
         extra = {"tools": ANTHROPIC_TOOLS, "max_tokens": 1024}
     for call in sc.calls:
         one, start = Seen(), time.time_ns()
@@ -348,16 +361,16 @@ async def _gather(sc: Scenario, base_url: str, seen: Seen) -> None:
         import openai
 
         client = openai.AsyncOpenAI(base_url=base_url, api_key="wt-test", max_retries=0, timeout=10)
-        create, on_event = client.chat.completions.create, _openai_chunk
-        extra: dict = {"stream_options": {"include_usage": True}}
+        create, on_event = cast(_Create, client.chat.completions.create), _openai_chunk
+        extra: dict[str, Any] = {"stream_options": {"include_usage": True}}
     else:
         import anthropic
 
         client = anthropic.AsyncAnthropic(
             base_url=base_url, api_key="wt-test", max_retries=0, timeout=10
         )
-        create, on_event = client.messages.create, _anthropic_event
-        extra = {"max_tokens": 1024}
+        create, on_event = cast(_Create, client.messages.create), _anthropic_event
+        extra: dict[str, Any] = {"max_tokens": 1024}
 
     async def one(model: str) -> tuple[Seen, int, int]:
         part, start = Seen(), time.time_ns()

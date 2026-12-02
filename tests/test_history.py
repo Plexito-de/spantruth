@@ -34,7 +34,13 @@ def line(version, failing=None, unknown=(), error=""):
 
 def test_versions_sort_by_release_not_by_text():
     ordered = ["0.9", "1.0.dev1", "1.0a1", "1.0b2", "1.0rc1", "1.0", "1.0.post1", "1.2", "1.10"]
-    assert sorted(ordered, key=history.version_key) == ordered
+
+    def key(version):
+        found = history.version_key(version)
+        assert found is not None
+        return found
+
+    assert sorted(ordered, key=key) == ordered
     assert history.version_key("1.0") == history.version_key("1.0.0")
     assert history.version_key("not a version") is None
 
@@ -208,7 +214,9 @@ def test_the_suite_ignores_the_modules_that_only_render(tmp_path, monkeypatch):
 
 def test_lookup_finds_a_version_by_its_release_number():
     table = {"subjects": {"s": {"packages": {"p": {"versions": [line("1.2.0")]}}}}}
-    assert history.lookup(table, "s", "p", "1.2")["version"] == "1.2.0"
+    found = history.lookup(table, "s", "p", "1.2")
+    assert found is not None
+    assert found["version"] == "1.2.0"
     assert history.lookup(table, "s", "p", "1.3") is None
     assert history.lookup(table, "other", "p", "1.2") is None
 
@@ -238,6 +246,7 @@ def test_the_command_reads_pypi_and_writes_the_table(tmp_path, monkeypatch):
     )
     assert code == 0
     table = history.load(out)
+    assert table is not None
     assert list(table["subjects"]) == ["logfire"]  # the controls are not in the table
     assert table["subjects"]["logfire"]["detect"] == ["logfire"]
 
@@ -312,7 +321,10 @@ IDS = ["anthropic/basic", "anthropic/stream-early-exit"]
 
 def test_the_table_answers_a_version_it_ran_and_names_the_fix():
     oi = subjects.load("openinference")
-    versions = {"openinference-instrumentation-anthropic": "3.2.0", "anthropic": "2.4.0"}
+    versions: dict[str, str | None] = {
+        "openinference-instrumentation-anthropic": "3.2.0",
+        "anthropic": "2.4.0",
+    }
     answered, missing, notes = history.answer(fast_table(), [oi], versions, IDS)
     assert notes == []  # anthropic 2.4.0 is the pin the table ran
     assert missing == []
@@ -400,7 +412,7 @@ def test_fast_says_when_spantruths_setup_does_not_run_on_a_version():
     ]
     package["versions"][0]["setup_failed"] = ["anthropic/basic"]
     oi = subjects.load("openinference")
-    versions = {"openinference-instrumentation-anthropic": "3.2.0"}
+    versions: dict[str, str | None] = {"openinference-instrumentation-anthropic": "3.2.0"}
     answered, _, _ = history.answer(table, [oi], versions, IDS)
     assert answered[0]["packages"][0]["setup_failed"] == 1
     text = history.render_answer(table, answered)
@@ -417,7 +429,7 @@ def test_a_table_made_by_other_grading_goes_to_a_local_run_and_says_so():
     for p in table["subjects"]["openinference"]["packages"].values():
         p["suite"] = "older"
     oi = subjects.load("openinference")
-    versions = {"openinference-instrumentation-anthropic": "3.3.0"}
+    versions: dict[str, str | None] = {"openinference-instrumentation-anthropic": "3.3.0"}
     answered, missing, notes = history.answer(table, [oi], versions, IDS)
     assert (answered, missing) == ([], ["openinference"])
     assert "made by spantruth 0.5.0" in notes[0] and "runs locally" in notes[0]
@@ -425,7 +437,10 @@ def test_a_table_made_by_other_grading_goes_to_a_local_run_and_says_so():
 
 def test_fast_says_when_the_projects_sdk_differs_from_the_tables():
     oi = subjects.load("openinference")
-    versions = {"openinference-instrumentation-anthropic": "3.3.0", "anthropic": "2.12.0"}
+    versions: dict[str, str | None] = {
+        "openinference-instrumentation-anthropic": "3.3.0",
+        "anthropic": "2.12.0",
+    }
     _, _, notes = history.answer(fast_table(), [oi], versions, IDS)
     assert notes == [
         "The table ran OpenInference with anthropic 2.4.0, and your project has anthropic 2.12.0."

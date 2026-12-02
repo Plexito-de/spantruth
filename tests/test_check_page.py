@@ -97,7 +97,9 @@ def test_the_page_writes_text_only_and_requests_nothing_but_the_table():
 
 def test_the_page_has_a_strict_policy_and_no_third_party_asset():
     html = (PAGE / "check.html").read_text()
-    policy = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', html)[1]
+    found = re.search(r'http-equiv="Content-Security-Policy" content="([^"]+)"', html)
+    assert found is not None
+    policy = found[1]
     rules = dict(r.strip().split(" ", 1) for r in policy.split(";"))
     assert rules["default-src"] == "'none'"
     assert rules["script-src"] == "'self'"

@@ -28,6 +28,7 @@ from __future__ import annotations
 import functools
 import json
 import os
+from collections.abc import Set as AbstractSet
 from typing import Any
 
 from opentelemetry.trace import SpanKind, Status, StatusCode, Tracer
@@ -73,7 +74,7 @@ class _Call:
         tracer: Tracer,
         provider: str,
         model: str,
-        faults: set[str],
+        faults: AbstractSet[str],
         prompt: Any = None,
         operation: str = "chat",
         meters: _Meters | None = None,
@@ -556,7 +557,9 @@ def _finish(call: _Call, result: Any, kwargs: dict, on_result, on_event) -> Any:
     return result
 
 
-def instrument(tracer_provider, faults: set[str] = frozenset(), meter_provider=None) -> None:
+def instrument(
+    tracer_provider, faults: AbstractSet[str] = frozenset(), meter_provider=None
+) -> None:
     tracer = tracer_provider.get_tracer("spantruth.reference")
     meters = _Meters(meter_provider) if meter_provider is not None else None
     _instrument_gemini(tracer, set(faults), meters)

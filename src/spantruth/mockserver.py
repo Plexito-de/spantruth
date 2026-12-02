@@ -13,6 +13,8 @@ import socket
 import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from types import TracebackType
+from typing import cast
 
 from . import scenarios
 from .model import Event, Response, Scenario
@@ -66,7 +68,11 @@ def _azure_route(sc: Scenario, path: str) -> str | None:
 
 class _Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
-    server: MockServer
+
+    @property
+    def owner(self) -> MockServer:
+        """The server that made this handler. `server` is typed as the base class."""
+        return cast(MockServer, self.server)
 
     def log_message(self, format: str, *args: object) -> None:
         return
@@ -89,12 +95,12 @@ class _Handler(BaseHTTPRequestHandler):
         if sc.provider == "azure" and (problem := _azure_route(sc, self.path)):
             self._json(404, {"error": {"code": "DeploymentNotFound", "message": problem}})
             return
-        self.server.record(sc.id, self.path, request)
+        self.owner.record(sc.id, self.path, request)
         retry_header = self.headers.get("x-stainless-retry-count")
         retry_count = (
             int(retry_header) if retry_header is not None and retry_header.isdigit() else None
         )
-        response = _planned(sc, request) if sc.calls else self.server.next_response(sc, retry_count)
+        response = _planned(sc, request) if sc.calls else self.owner.next_response(sc, retry_count)
         if response is None:
             self._json(404, {"error": {"message": f"no planned call of {sc.id} fits the request"}})
             return
@@ -188,7 +194,12 @@ class MockServer(ThreadingHTTPServer):
         self._thread.start()
         return self
 
-    def __exit__(self, *exc: object) -> None:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc_val: BaseException | None,
+        exc_tb: TracebackType | None,
+    ) -> None:
         self.shutdown()
         self.server_close()
 

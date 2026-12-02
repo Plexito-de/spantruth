@@ -214,6 +214,8 @@ def _cost(cost: impact.CellCost) -> str:
     if cost.reported == 0:
         lost = f"{_money(cost.real)} on the wire. " if cost.real else ""
         return f"{lost}Nothing reaches a backend ({_percent(cost.percent)}), at list price."
+    if cost.real is None:  # the wire carries too little to say what the call cost
+        return f"{_money(cost.reported)} from the spans, at list price."
     return (
         f"{_money(cost.real)} on the wire, {_money(cost.reported)} from the spans "
         f"({_percent(cost.percent)}), at list price."

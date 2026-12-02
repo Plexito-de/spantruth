@@ -14,7 +14,7 @@ from . import wire_anthropic as an
 from . import wire_azure as az
 from . import wire_gemini as ge
 from . import wire_openai as oa
-from .model import Call, Scenario, Truth
+from .model import Call, Response, Scenario, Truth
 
 OPENAI_MODEL = "gpt-5-mini"
 OPENAI_SERVED = "gpt-5-mini-2026-08-07"
@@ -43,7 +43,7 @@ PARTS = ("The capital", " of France", " is Paris.")
 # lets a type checker match each key to its keyword; a plain dict reads as one value union.
 class _Body(TypedDict):
     model: str
-    text: str | None
+    text: str
     finish: str
 
 
@@ -53,15 +53,27 @@ class _Stream(TypedDict):
     finish: str
 
 
+class _ToolBody(TypedDict):
+    model: str
+    text: None
+    finish: str
+
+
 class _AnBody(TypedDict):
     model: str
-    text: str | None
+    text: str
     stop: str
 
 
 class _AnStream(TypedDict):
     model: str
     parts: tuple[str, ...]
+    stop: str
+
+
+class _AnToolBody(TypedDict):
+    model: str
+    text: None
     stop: str
 
 
@@ -80,14 +92,15 @@ ASYNC_PATTERNS = (
 
 
 def _openai() -> list[Scenario]:
-    def sc(name: str, title: str, catches: str, response, **kw) -> Scenario:
+    def sc(name: str, title: str, catches: str, response: Response, **kw: Any) -> Scenario:
+        fields: dict[str, Any] = {"request_model": OPENAI_MODEL} | kw
         return Scenario(
             id=f"openai/{name}",
             provider="openai",
             title=title,
             catches=catches,
             response=response,
-            **{"request_model": OPENAI_MODEL} | kw,
+            **fields,
         )
 
     body: _Body = {
@@ -286,7 +299,7 @@ def _compat() -> list[Scenario]:
     tokens and must not report a cache count that the response does not carry.
     """
 
-    def sc(name: str, title: str, catches: str, response, **kw) -> Scenario:
+    def sc(name: str, title: str, catches: str, response: Response, **kw: Any) -> Scenario:
         return Scenario(
             id=f"openai/compat-{name}",
             provider="openai",
@@ -412,7 +425,7 @@ def _recorded() -> list[Scenario]:
 
 
 def _anthropic() -> list[Scenario]:
-    def sc(name: str, title: str, catches: str, response, **kw) -> Scenario:
+    def sc(name: str, title: str, catches: str, response: Response, **kw: Any) -> Scenario:
         return Scenario(
             id=f"anthropic/{name}",
             provider="anthropic",
@@ -644,7 +657,7 @@ def _plans() -> list[Scenario]:
     answer = "It is 18 C and sunny in Paris, and the time is 14:05."
     stream: _Stream = {"model": OPENAI_SERVED, "parts": PARTS, "finish": "stop"}
     astream: _AnStream = {"model": ANTHROPIC_SERVED, "parts": PARTS, "stop": "end_turn"}
-    tool: _Body = {"model": OPENAI_SERVED, "text": None, "finish": "tool_calls"}
+    tool: _ToolBody = {"model": OPENAI_SERVED, "text": None, "finish": "tool_calls"}
     openai_loop = (
         oa.completion(
             id="chatcmpl-wt-loop1", prompt=1171, completion_tokens=97, tool_calls=weather, **tool
@@ -667,7 +680,7 @@ def _plans() -> list[Scenario]:
             cached=1279,
         ),
     )
-    use: _AnBody = {"model": ANTHROPIC_SERVED, "text": None, "stop": "tool_use"}
+    use: _AnToolBody = {"model": ANTHROPIC_SERVED, "text": None, "stop": "tool_use"}
     anthropic_loop = (
         an.message(
             id="msg_wt_loop1",
@@ -765,7 +778,7 @@ def _plans() -> list[Scenario]:
 
 
 def _gemini() -> list[Scenario]:
-    def sc(name: str, title: str, catches: str, response, **kw) -> Scenario:
+    def sc(name: str, title: str, catches: str, response: Response, **kw: Any) -> Scenario:
         return Scenario(
             id=f"gemini/{name}",
             provider="gemini",
@@ -847,7 +860,7 @@ def _gemini() -> list[Scenario]:
 
 
 def _azure() -> list[Scenario]:
-    def sc(name: str, title: str, catches: str, response, **kw) -> Scenario:
+    def sc(name: str, title: str, catches: str, response: Response, **kw: Any) -> Scenario:
         return Scenario(
             id=f"azure/{name}",
             provider="azure",

@@ -175,9 +175,9 @@ def chunks(
     if include_usage:
         usage = _usage(prompt, completion_tokens, cached, reasoning, cache_write, details)
         if usage_on_finish:
-            events[-1] = Event(events[-1].data | {"usage": usage})
+            events[-1] = Event(events[-1].json | {"usage": usage})
         else:
-            events.append(Event(chunk({}).data | {"choices": [], "usage": usage}))
+            events.append(Event(chunk({}).json | {"choices": [], "usage": usage}))
     events.append(Event("[DONE]"))
     return Response(events=tuple(events), drop_after=drop_after)
 
