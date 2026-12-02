@@ -81,6 +81,10 @@ price. The run behind the table is committed as
   [Test your wrapper in five minutes](https://github.com/Plexito-de/spantruth/blob/main/docs/test-your-wrapper.md),
   or grade it in your own test suite with the
   [pytest plugin](https://github.com/Plexito-de/spantruth/blob/main/docs/pytest.md).
+- **You are choosing a library.** Open the
+  [choose page](https://plexito-de.github.io/spantruth/choose.html), tick the providers you call
+  and the bugs you cannot accept, and see which libraries have none of them. It is a filter, not a
+  ranking.
 - **You cannot run anything right now.** Paste your lock file into the
   [checker](https://plexito-de.github.io/spantruth/check.html). It reads the file in your browser
   and sends nothing.

@@ -11,6 +11,19 @@ All notable changes to this project are documented here. The format follows
 - Node.js driver foundations for running scenarios against JavaScript instrumentation libraries (#5).
 - Scenario call-plan serialization protocol (`Scenario.call_plan()` and `all_call_plans()`).
 - Support for chunked transfer-encoding requests in `spantruth.receiver`.
+- A choose page (`choose.html`) beside the fixes page. Tick the providers you call and the bug
+  classes you cannot accept, and every library with such a finding at the pinned versions folds
+  to a greyed name. CSS does the filtering, with no script. The list is alphabetical and shows
+  no count per library, because the project publishes no ranking.
+- `doctor` credits people: each upstream line names who reported the bug and who fixed it, and
+  `--json` gives `reported_by`, `fixed_by` and `fix_url` for each upstream issue. The report's
+  findings name them too.
+- GOVERNANCE.md lists the four forms that answer "which library?" without a ranking.
+
+### Changed
+
+- `doctor` orders classes with the same cost figure, and classes with no figure, by the number of
+  scenarios that show them, most first. Before, they kept class order.
 
 ### Fixed
 

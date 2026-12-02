@@ -12,7 +12,7 @@ from html import escape
 from typing import Any
 
 from . import bugclasses, impact
-from .report import BUGS_URL, LEGEND, _subjects, findings
+from .report import BUGS_URL, CREDIT, LEGEND, NOT_GRADED, _subjects, findings
 
 ICON = (
     '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' '
@@ -236,7 +236,10 @@ def _finding(f: dict[str, Any], spans: list[dict[str, Any]]) -> str:
     issue = f.get("issue")
     if issue:
         note = f" {escape(issue['note'])}" if issue.get("note") else ""
-        rows += f"<dt>Upstream</dt><dd>{_link(escape(issue['status']), issue['url'])}{note}</dd>"
+        rows += (
+            f"<dt>Upstream</dt><dd>{_link(escape(issue['status']), issue['url'])}{note}"
+            f"{_credit(issue)}</dd>"
+        )
     cost = f.get("cost")
     if cost is not None and cost.percent != 0:
         rows += f"<dt>Cost</dt><dd>{escape(_cost(cost))}</dd>"
@@ -262,14 +265,11 @@ def _versions(doc: dict, names: list[str]) -> str:
     items = []
     for n in names:
         s = doc["subjects"][n]
-        pkgs = ", ".join(f"{k} {v}" for k, v in sorted(s.get("versions", {}).items()))
-        err = ""
-        if s.get("error"):
-            err = f' <span class="v inconclusive">{escape(s["error"][:160])}</span>'
+        err = f' <span class="v inconclusive">{_error(s)}</span>' if s.get("error") else ""
         notes = f" {escape(s['notes'])}" if s.get("notes") else ""
         items.append(
             f"<li><strong>{escape(n)}</strong>: {escape(s['title'])}.{notes} "
-            f'<span class="muted">{escape(pkgs)}</span>{err}</li>'
+            f'<span class="muted">{escape(_pkgs(s))}</span>{err}</li>'
         )
     return f"<ul>{''.join(items)}</ul>"
 
@@ -390,6 +390,7 @@ each one checked against what the provider actually sent.</p>
 project.</p>
 <p class="muted">{meta} · <a href="{escape(findings_page)}">the full report</a> ·
 <a href="fixes.html">fixed upstream</a> ·
+<a href="choose.html">choose a library by what you need</a> ·
 <a href="method.html">how we know a check is right</a> ·
 <a href="https://github.com/Plexito-de/spantruth">source</a></p>
 {"".join(sections)}
@@ -406,6 +407,11 @@ def _thread(url: str) -> str:
 
 def _person(login: str) -> str:
     return _link(f"@{escape(login)}", f"https://github.com/{login}")
+
+
+def _credit(issue: dict[str, Any]) -> str:
+    """`, reported by @a, fixed by @b`: the people behind an upstream issue, never a vendor."""
+    return "".join(f", {verb} {_person(issue[key])}" for key, verb in CREDIT if issue.get(key))
 
 
 def _day(value: str) -> str:
@@ -479,6 +485,164 @@ run <code>uvx spantruth doctor</code> in your project.</p>
 {sections}
 <p class="muted">A fix that is missing here? Add it to known_issues.toml in a pull request, with
 the issue, the fix and the release.</p>
+</main></body></html>
+"""
+
+
+# A provider name or a subject name becomes part of a CSS class or an id only in this form. A
+# results document is data, so any other value never reaches a selector.
+_TOKEN = re.compile(r"[a-z0-9][a-z0-9-]*")
+# A library that fails what the reader ticked: greyed, its name kept, its details folded away.
+FOLDED = "opacity:.75"
+FOLDED_NOTE = 'content:"  not what you ticked";font-size:13px;font-weight:400;color:var(--muted)'
+
+
+def _token(value: str) -> str | None:
+    return value if _TOKEN.fullmatch(value) else None
+
+
+def _pkgs(subject: dict) -> str:
+    """`pkg 1.0, other 2.0`: the versions a subject ran, in name order."""
+    return ", ".join(f"{k} {v}" for k, v in sorted(subject.get("versions", {}).items()))
+
+
+def _error(subject: dict) -> str:
+    """The start of the reason a subject failed to run. Enough to recognize it, never a page."""
+    return escape(subject["error"][:160])
+
+
+def _choose_item(
+    doc: dict, name: str, provider: dict[str, str], found: list[dict[str, Any]]
+) -> str:
+    """One library on the choose page. Its class attribute carries what the filter reads: `c-st01`
+    for a finding of ST01 on any provider, `f-openai-st01` for one on OpenAI, `has-openai` when it
+    ran at least one OpenAI cell, and `not-run` when it measured nothing. An inconclusive cell
+    counts as run, so it never folds a library: it measured nothing either way."""
+    s = doc["subjects"][name]
+    ran = [sid for sid, cell in s["cells"].items() if cell["verdict"] != "n/a"]
+    measured = any(s["cells"][sid]["verdict"] not in NOT_GRADED for sid in ran)
+    tokens = ["lib"]
+    tokens += sorted({f"has-{t}" for sid in ran if (t := _token(provider.get(sid, "")))})
+    by_class: dict[str, set[str]] = {}
+    for f in found:
+        bug = f["bug_class"]
+        by_class.setdefault(bug.id, set()).add(provider.get(f["scenario"], ""))
+        tokens.append(f"c-{bug.id.lower()}")
+        if t := _token(provider.get(f["scenario"], "")):
+            tokens.append(f"f-{t}-{bug.id.lower()}")
+    if not measured:
+        tokens.append("not-run")
+    classes = "".join(
+        f'<li><span class="id">{c.id}</span>{escape(c.name)}: '
+        f"{escape(', '.join(sorted(p or 'unnamed provider' for p in by_class[c.id])))}</li>"
+        for c in bugclasses.CLASSES
+        if c.id in by_class
+    )
+    error = f"<p>Error: {_error(s)}</p>" if s.get("error") else ""
+    if not measured:
+        body = error or "<p>Measured no scenario in this run.</p>"
+    else:
+        body = f"<p>Findings in the ten bug classes:{'' if classes else ' none.'}</p>"
+        body += (f"<ul>{classes}</ul>" if classes else "") + error
+    anchor = _token(name) or re.sub(r"[^a-z0-9-]", "-", name.lower())
+    return (
+        f'<li class="{" ".join(dict.fromkeys(tokens))}" id="lib-{escape(anchor)}">'
+        f"<h2>{_link(escape(name), s.get('homepage'))}</h2>"
+        f'<p class="muted">{escape(_pkgs(s))}</p>{body}</li>'
+    )
+
+
+def _choose_css(providers: list[str]) -> str:
+    """The filter, in CSS: a ticked class folds a library with that class on a ticked provider,
+    or on any provider when none is ticked. A ticked provider folds a library that ran nothing
+    on it. A folded library keeps its name, greyed, so the reader sees what the ticks removed.
+    Without `:has()` the boxes stay hidden and every library shows."""
+    gate = ".filters{display:none}@supports selector(:has(a)){.filters{display:block}}"
+    folded = []
+    for c in bugclasses.CLASSES:
+        cid = c.id.lower()
+        folded.append(f"main:not(:has(.prov:checked)):has(#c-{cid}:checked) .lib.c-{cid}")
+        folded += [
+            f"main:has(#p-{p}:checked):has(#c-{cid}:checked) .lib.f-{p}-{cid}" for p in providers
+        ]
+    folded += [f"main:has(#p-{p}:checked) .lib:not(.has-{p})" for p in providers]
+    folded.append("main:has(input:checked) .lib.not-run")
+    hide = (
+        ",\n".join(folded)
+        + f"{{{FOLDED}}}\n"
+        + ",".join(f"{r}>:not(h2)" for r in folded)
+        + "{display:none}\n"
+        + ",".join(f"{r} h2::after" for r in folded)
+        + f"{{{FOLDED_NOTE}}}"
+    )
+    look = (
+        ".filters fieldset{border:1px solid var(--line);border-radius:10px;margin:12px 0;"
+        "padding:8px 14px 12px;background:var(--card)}"
+        ".filters legend{font-weight:600;padding:0 4px}"
+        ":root{color-scheme:light dark}.filters input{accent-color:var(--link)}"
+        ".filters,.choose{max-width:900px}"
+        ".filters label{display:inline-flex;gap:6px;align-items:baseline;margin:6px 18px 0 0}"
+        "@media (max-width:640px){.filters label{display:flex;align-items:center;"
+        "min-height:44px;margin:0}.filters input{width:20px;height:20px}}"
+        ".choose{list-style:none;padding:0}.choose>li{border-top:1px solid var(--line);"
+        "padding:14px 0 6px}.choose h2{margin:0 0 2px;font-size:17px}.choose ul{padding-left:18px}"
+    )
+    return f"<style>{gate}{look}\n{hide}</style>"
+
+
+def render_choose(doc: dict) -> str:
+    """Pick a library by what you need: the reader ticks providers and bug classes, and CSS hides
+    every library with such a finding. The list is alphabetical, and it shows no count per
+    library, because a total per library in one list is a ranking."""
+    names = [n for n in _subjects(doc) if doc["subjects"][n]["kind"] != "control"]
+    every = [
+        f
+        for f in findings(doc)
+        if f["subject"] in names and f["bug_class"] is not None and f["verdict"] != "inconclusive"
+    ]
+    providers = sorted(
+        {t for sc in doc["scenarios"].values() if (t := _token(str(sc.get("provider", ""))))}
+    )
+    prov_boxes = "".join(
+        f'<label><input type="checkbox" class="prov" id="p-{p}"> {escape(p)}</label>'
+        for p in providers
+    )
+    class_boxes = "".join(
+        f'<label><input type="checkbox" id="c-{c.id.lower()}"> '
+        f'<span><span class="id">{c.id}</span>{escape(c.name)}</span></label>'
+        for c in bugclasses.CLASSES
+    )
+    provider = {sid: str(sc.get("provider", "")) for sid, sc in doc["scenarios"].items()}
+    items = "".join(
+        _choose_item(doc, n, provider, [f for f in every if f["subject"] == n]) for n in names
+    )
+    head = _head(
+        "Choose an LLM instrumentation library by what you need",
+        "Tick the providers you call and the telemetry bugs you cannot accept, and see which "
+        "instrumentation libraries have none of them at the tested versions.",
+        "choose.html",
+    )
+    meta = (
+        f"spantruth {escape(doc['spantruth'])} · {escape(doc['mode'])} versions · "
+        f"{escape(str(doc['created'])[:10])} · {len(doc['scenarios'])} scenarios"
+    )
+    return f"""{head}{_choose_css(providers)}<h1>Choose a library by what you need</h1>
+<p>Tick the providers your app calls and the bugs you cannot accept. Every library with such a
+finding at the versions below folds to a greyed name. With no provider ticked, a bug on any
+provider counts.</p>
+<p>The list is in alphabetical order. spantruth publishes no ranking and no score: you decide what
+matters to you.</p>
+<p class="muted">{meta} · <a href="index.html">the full report</a> ·
+<a href="latest.html">latest releases</a> · <a href="bugs.html">the ten bug classes</a></p>
+<form class="filters" action="#">
+<fieldset><legend>Providers you call</legend>{prov_boxes}</fieldset>
+<fieldset><legend>Bugs you cannot accept</legend>{class_boxes}</fieldset>
+</form>
+<ul class="choose">{items}</ul>
+<p class="muted">A greyed name does not meet every box you ticked at these versions. A library
+that keeps its details showed none of those bugs in these scenarios. That is a
+measurement, not a guarantee: read its cells in <a href="index.html">the report</a>, and run
+<code>uvx spantruth doctor</code> on your own versions.</p>
 </main></body></html>
 """
 
@@ -608,6 +772,7 @@ def sitemap() -> str:
         "latest.html",
         "bugs.html",
         "fixes.html",
+        "choose.html",
         "method.html",
         "changes.html",
         "double-spans.html",
@@ -835,8 +1000,9 @@ against the wire.</p>
 <p>Pages: <a href="index.html">pinned versions</a> · <a href="latest.html">latest releases</a> ·
 <a href="bugs.html">the ten bug classes</a> ·
 <a href="changes.html">what new releases changed</a> ·
-<a href="fixes.html">fixed upstream, with credit</a>. A fix that ships upstream turns its cell
-green on the latest-releases page first.</p>
+<a href="fixes.html">fixed upstream, with credit</a> ·
+<a href="choose.html">choose a library by what you need</a> (pinned versions). A fix that ships
+upstream turns its cell green on the latest-releases page first.</p>
 <div class="legend">{legend}</div>
 {_matrix(doc, names, first)}
 <p class="muted">The controls run the suite's own reference instrumentation.

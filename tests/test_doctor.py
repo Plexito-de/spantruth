@@ -366,7 +366,15 @@ def test_json_keeps_upstream_as_urls_with_status_and_note_beside_it(known):
     ghost, double = subject["classes"]
     assert ghost["upstream"] == [FIXED["url"]]
     assert ghost["upstream_issues"] == [
-        {"url": FIXED["url"], "status": "fixed-upstream", "note": FIXED["note"], "fixed_in": []}
+        {
+            "url": FIXED["url"],
+            "status": "fixed-upstream",
+            "note": FIXED["note"],
+            "fixed_in": [],
+            "reported_by": None,
+            "fixed_by": None,
+            "fix_url": None,
+        }
     ]
     assert double["upstream"] == [REPORTED["url"]]
     assert double["upstream_issues"][0]["status"] == "reported"
@@ -1015,3 +1023,44 @@ def test_a_provider_counts_when_the_project_has_its_sdk_package(monkeypatch):
     monkeypatch.setattr(doctor.scenarios, "get", fake.__getitem__)
     assert doctor.scenario_ids({"google-genai": "1.0"}) == ["gemini/basic"]
     assert doctor.scenario_ids({"openai": "3.0"}) == ["openai/basic", "azure/basic"]
+
+
+def _cls(id_: str, cost: float | None, scenarios: int) -> dict[str, Any]:
+    return {"id": id_, "largest_cost_error": cost, "scenarios": scenarios}
+
+
+def test_classes_with_the_same_cost_come_by_scenario_count():
+    classes = [_cls("ST03", -50.0, 1), _cls("ST05", 50.0, 4), _cls("ST01", -100.0, 1)]
+    classes.sort(key=doctor._cost_order)
+    assert [c["id"] for c in classes] == ["ST01", "ST05", "ST03"]
+
+
+def test_classes_without_a_cost_come_by_scenario_count_then_id():
+    classes = [_cls("ST06", None, 1), _cls("ST09", None, 3), _cls("ST07", None, 1)]
+    classes.sort(key=doctor._cost_order)
+    assert [c["id"] for c in classes] == ["ST09", "ST06", "ST07"]
+
+
+def test_the_upstream_line_credits_the_reporter_and_the_fixer(monkeypatch):
+    fixed = {**FIXED, "reported_by": "alice", "fixed_by": "bob", "fix_url": "https://e.com/pull/9"}
+    reported = {**REPORTED, "reported_by": "carol"}
+    monkeypatch.setattr(report, "known_issues", lambda: [fixed, reported])
+    text = doctor.render_text(doctor.Found("uv.lock", {}), doctor.summarize(result_doc()), "x")
+    assert f"Fixed upstream: {FIXED['note']} {FIXED['url']}, reported by @alice, fixed by @bob" in (
+        text
+    )
+    assert f"Tracked at {REPORTED['url']}, reported by @carol" in text
+
+
+def test_json_upstream_issues_carry_the_credit(monkeypatch):
+    fixed = {**FIXED, "reported_by": "alice", "fixed_by": "bob", "fix_url": "https://e.com/pull/9"}
+    monkeypatch.setattr(report, "known_issues", lambda: [fixed, REPORTED])
+    ghost, double = doctor.summarize(result_doc())[0]["classes"]
+    issue = ghost["upstream_issues"][0]
+    assert (issue["reported_by"], issue["fixed_by"], issue["fix_url"]) == (
+        "alice",
+        "bob",
+        "https://e.com/pull/9",
+    )
+    issue = double["upstream_issues"][0]
+    assert (issue["reported_by"], issue["fixed_by"], issue["fix_url"]) == (None, None, None)
