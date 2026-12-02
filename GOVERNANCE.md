@@ -11,6 +11,14 @@ in [MAINTAINERS.md](MAINTAINERS.md).
   is always the same: does the cited rule say what the check claims? When the spec is unclear,
   the cell is marked as disputed and we ask the spec owners.
 - The project publishes no ranking and no total score. It shows each finding with its evidence.
+  These four forms are allowed, because none of them orders vendors against each other:
+  - `doctor` orders the findings inside one user's own stack, the largest cost error first.
+  - The [choose page](https://plexito-de.github.io/spantruth/choose.html) filters libraries by
+    criteria that the reader ticks. It lists them in alphabetical order, with no count per library.
+  - Credit goes to people: who reported a bug and who fixed it. A time to fix is shown per fix,
+    never as an average per vendor.
+  - A badge shows one number for one library, on that library's own page. No page puts these
+    numbers side by side.
 
 ## Becoming a maintainer
 

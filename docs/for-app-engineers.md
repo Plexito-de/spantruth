@@ -77,6 +77,14 @@ docker run --rm -v "$PWD:/work:ro" -v spantruth-cache:/cache ghcr.io/plexito-de/
 The image takes every other command too, such as `list` or
 `run --subject openllmetry --out /cache/results.json`.
 
+## Choose a library
+
+The [choose page](https://plexito-de.github.io/spantruth/choose.html) lists every library at the
+pinned versions. Tick the providers your app calls and the bug classes you cannot accept. Every
+library with such a finding folds to a greyed name. The list is alphabetical, and it is no ranking.
+A library that keeps its details showed none of those bugs in the scenarios. That is a measurement, not a
+guarantee, so run `doctor` on your own versions too.
+
 ## What the bug classes cost
 
 Every finding belongs to one of [ten named bug classes](https://plexito-de.github.io/spantruth/bugs.html),

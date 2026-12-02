@@ -97,7 +97,8 @@ Five bets. Every epic below serves at least one of them.
 
 ## Non-goals for year one
 
-- No ranking and no total score. [GOVERNANCE.md](GOVERNANCE.md) says so.
+- No ranking and no total score. [GOVERNANCE.md](GOVERNANCE.md) says so, and it lists the four forms
+  that answer "which library?" without one ([plan](.plans/PLAN_FEAT_no-ranking-alternatives.md)).
 - No hosted service, and no data collected from users.
 - No cost checks. They need a price table, which is opinion and goes stale.
 - No checks of backends such as Langfuse or Datadog. spantruth grades what a library exports.

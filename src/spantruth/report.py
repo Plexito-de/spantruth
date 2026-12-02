@@ -33,6 +33,9 @@ LEGEND = {
 }
 
 NOT_GRADED = ("inconclusive", "n/a")
+# The people behind an upstream issue, as the key in known_issues.toml and the words before the
+# login. Credit goes to people, never to a vendor.
+CREDIT = (("reported_by", "reported by"), ("fixed_by", "fixed by"))
 
 # An absolute address: the action's HTML report is an artifact, with no page beside it.
 BUGS_URL = "https://plexito-de.github.io/spantruth/bugs.html"
@@ -328,11 +331,12 @@ def bugs_html(doc: dict, findings_page: str = "index.html") -> str:
 
 def bug_pages(doc: dict) -> dict[str, str]:
     """The pages that `--bugs` writes beside the bug page, by path from its directory."""
-    from .site import render_class, render_fixes, render_method, sitemap
+    from .site import render_choose, render_class, render_fixes, render_method, sitemap
 
     known = known_issues()
     return {
         "fixes.html": render_fixes(known),
+        "choose.html": render_choose(doc),
         "method.html": render_method(doc, known),
         **{
             f"bugs/{bugclasses.slug(c)}.html": render_class(doc, c, known)

@@ -433,10 +433,13 @@ def upgrade_command(
     return f"{INSTALL.get(source or '', 'pip install')} {quoted}"
 
 
-def _cost_order(c: dict[str, Any]) -> tuple[bool, float]:
-    """Largest cost error first, either sign. A class with no figure comes after, in class order."""
+def _cost_order(c: dict[str, Any]) -> tuple[bool, float, int]:
+    """Largest cost error first, either sign. A class with no figure comes after. Within the same
+    figure, the class that more scenarios show comes first. After that the sort is stable, so the
+    classes keep their ID order. A severity per class would be a weight, which is opinion. The
+    scenario count is measured in this stack."""
     cost = c["largest_cost_error"]
-    return (cost is None, -abs(cost or 0))
+    return (cost is None, -abs(cost or 0), -c["scenarios"])
 
 
 def summarize(doc: dict, source: str | None = None) -> list[dict[str, Any]]:
@@ -480,6 +483,9 @@ def summarize(doc: dict, source: str | None = None) -> list[dict[str, Any]]:
                             "status": issues[u].get("status", "reported"),
                             "note": issues[u].get("note", ""),
                             "fixed_in": fixed_in[u],
+                            "reported_by": issues[u].get("reported_by"),
+                            "fixed_by": issues[u].get("fixed_by"),
+                            "fix_url": issues[u].get("fix_url"),
                         }
                         for u in links
                     ],
@@ -579,12 +585,16 @@ def render_text(found: Found, summary: list[dict[str, Any]], results: str) -> st
     return "\n".join(lines)
 
 
-def _upstream_line(issue: dict[str, str]) -> str:
-    """A fixed-upstream issue says how it was fixed, so the reader knows to upgrade."""
+def _upstream_line(issue: dict[str, Any]) -> str:
+    """A fixed-upstream issue says how it was fixed, so the reader knows to upgrade. Both kinds
+    name the people who reported and fixed the bug: credit goes to people, never to a vendor."""
     if issue["status"] == "fixed-upstream":
         parts = ["    Fixed upstream:", _line(issue["note"]), _line(issue["url"])]
-        return " ".join(p for p in parts if p)
-    return f"    Tracked at {_line(issue['url'])}"
+        line = " ".join(p for p in parts if p)
+    else:
+        line = f"    Tracked at {_line(issue['url'])}"
+    credit = [f"{verb} @{_line(issue[key])}" for key, verb in report.CREDIT if issue.get(key)]
+    return ", ".join([line, *credit])
 
 
 def _last_line(text: str | None) -> str:

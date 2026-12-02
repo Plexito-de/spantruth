@@ -78,6 +78,7 @@ def test_the_bugs_option_writes_the_fixes_page_beside_the_bug_page(tmp_path):
     results.write_text(json.dumps(doc()))
     assert cli.main(["report", str(results), "--bugs", str(tmp_path / "site" / "bugs.html")]) == 0
     assert "fixed upstream" in (tmp_path / "site" / "fixes.html").read_text()
+    assert "Choose a library" in (tmp_path / "site" / "choose.html").read_text()
     assert "Streamed output tokens" in (tmp_path / "site/bugs/phantom-tokens.html").read_text()
     assert "bugs/ghost-span.html" in (tmp_path / "site" / "sitemap.xml").read_text()
 
@@ -135,7 +136,14 @@ def test_the_bug_page_links_each_class_page():
 def test_the_sitemap_lists_every_page_by_its_full_address():
     xml = site.sitemap()
     assert xml.startswith('<?xml version="1.0" encoding="UTF-8"?>')
-    for path in ("index.html", "bugs.html", "fixes.html", "method.html", "bugs/false-ok.html"):
+    for path in (
+        "index.html",
+        "bugs.html",
+        "fixes.html",
+        "choose.html",
+        "method.html",
+        "bugs/false-ok.html",
+    ):
         assert f"<loc>https://plexito-de.github.io/spantruth/{path}</loc>" in xml
 
 
@@ -232,3 +240,131 @@ def test_a_class_page_shows_its_own_card_as_the_link_preview():
     assert '<meta property="og:image:width" content="1200">' in page
     alt = page.split('property="og:image:alt" content="')[1].split('"')[0]
     assert "Streamed output tokens too high" in alt and "The span reports more tokens" in alt
+
+
+def test_a_finding_credits_its_reporter_and_fixer():
+    issue = fixed(subject="lib", scenarios=["anthropic/stream"], check="output_tokens")
+    (f,) = report.findings(doc(), [issue])
+    page = site._finding(f, [])
+    assert 'href="https://github.com/alice">@alice</a>' in page
+    assert 'href="https://github.com/bob">@bob</a>' in page
+    (f,) = report.findings(doc(), [{**issue, "reported_by": HOSTILE, "fixed_by": None}])
+    page = site._finding(f, [])
+    assert HOSTILE not in page and "fixed by" not in page
+
+
+def choose_doc():
+    """Two libraries and a control. `lib` has a ghost span on OpenAI and an inconclusive cell on
+    Anthropic. `beta` ran nothing on OpenAI. `zeta` did not run."""
+    d = doc()
+    d["scenarios"] = {
+        "anthropic/stream": {"title": "S", "catches": "", "provider": "anthropic"},
+        "openai/stream": {"title": "S", "catches": "", "provider": "openai"},
+        "weird/x": {"title": "W", "catches": "", "provider": "Bad Name!"},
+    }
+    ghost = {"id": "span.ended", "verdict": "lost", "expected": True, "got": False}
+    stuck = {"id": "output_tokens", "verdict": "inconclusive", "expected": 1, "got": None}
+    double = {"id": "tokens.single-report", "verdict": "wrong", "expected": 1, "got": 2}
+    lib = d["subjects"]["lib"]
+    lib["cells"] = {
+        "anthropic/stream": {"verdict": "inconclusive", "checks": [stuck]},
+        "openai/stream": {"verdict": "lost", "checks": [ghost]},
+        "weird/x": {"verdict": "wrong", "checks": [double]},
+    }
+    d["subjects"]["beta"] = {
+        **lib,
+        "title": "Beta",
+        "versions": {"beta": "2.0"},
+        "cells": {
+            "anthropic/stream": {"verdict": "pass", "checks": []},
+            "openai/stream": {"verdict": "n/a", "checks": []},
+        },
+    }
+    d["subjects"]["zeta"] = {**lib, "title": "Zeta", "error": "install failed", "cells": {}}
+    return d
+
+
+def lib_item(page: str, name: str) -> str:
+    """The class attribute of one library's item on the choose page."""
+    match = re.search(rf'<li class="([^"]*)" id="lib-{name}">', page)
+    assert match, name
+    return match[1]
+
+
+def test_choose_lists_libraries_alphabetically_without_controls():
+    page = site.render_choose(choose_doc())
+    assert page.index('id="lib-beta"') < page.index('id="lib-lib"') < page.index('id="lib-zeta"')
+    assert "control-honest" not in page
+
+
+def test_choose_marks_findings_by_provider_and_class_and_skips_inconclusive():
+    page = site.render_choose(choose_doc())
+    tokens = lib_item(page, "lib").split()
+    assert {"lib", "c-st01", "f-openai-st01", "has-openai"} <= set(tokens)
+    # The inconclusive output count is no finding. The cell ran, so a ticked Anthropic keeps it.
+    assert "c-st05" not in tokens and "c-st04" not in tokens and "has-anthropic" in tokens
+    # A provider name that is no CSS token is dropped, and its finding still marks the class.
+    assert "c-st02" in tokens and not any("bad" in t.lower() for t in tokens)
+
+
+def test_choose_marks_providers_with_cells_and_libraries_that_did_not_run():
+    page = site.render_choose(choose_doc())
+    assert lib_item(page, "beta").split() == ["lib", "has-anthropic"]
+    assert "not-run" in lib_item(page, "zeta").split()
+    assert "install failed" in page
+
+
+def test_choose_css_hides_by_ticked_criteria():
+    page = site.render_choose(choose_doc())
+    assert 'id="p-openai"' in page and 'id="c-st01"' in page and 'id="p-bad' not in page.lower()
+    assert "main:has(#p-openai:checked):has(#c-st01:checked) .lib.f-openai-st01" in page
+    assert "main:not(:has(.prov:checked)):has(#c-st01:checked) .lib.c-st01" in page
+    assert "main:has(#p-openai:checked) .lib:not(.has-openai)" in page
+    assert "main:has(input:checked) .lib.not-run" in page
+    assert "@supports selector(:has(a))" in page
+
+
+def test_choose_escapes_every_value_and_ships_no_script():
+    d = choose_doc()
+    d["subjects"]["lib"]["versions"] = {"lib": HOSTILE}
+    d["subjects"]["zeta"]["error"] = HOSTILE
+    d["subjects"][HOSTILE] = {**d["subjects"]["beta"]}
+    d["scenarios"]["openai/stream"]["provider"] = HOSTILE
+    d["scenarios"]["anthropic/stream"]["provider"] = "ok;}x"
+    page = site.render_choose(d)
+    assert HOSTILE not in page and "ok;}x" not in "".join(
+        re.findall(r"<style>.*?</style>", page, re.S)
+    )
+    assert "has-ok" not in page and "p-ok" not in page
+    assert "<script" not in page and "src=" not in page
+
+
+def test_choose_folds_a_library_to_its_greyed_name():
+    css = re.findall(r"<style>.*?</style>", site.render_choose(choose_doc()), re.S)[-1]
+    last = "main:has(input:checked) .lib.not-run"
+    assert f"{last}{{{site.FOLDED}}}" in css
+    assert f"{last}>:not(h2){{display:none}}" in css
+    assert f"{last} h2::after{{{site.FOLDED_NOTE}}}" in css
+
+
+def test_choose_keeps_the_findings_of_a_library_with_an_error():
+    d = choose_doc()
+    d["subjects"]["lib"]["error"] = "one provider failed to install"
+    page = site.render_choose(d)
+    tokens = lib_item(page, "lib").split()
+    assert "not-run" not in tokens and "c-st01" in tokens
+    item = page[page.index('id="lib-lib"') :]
+    item = item[: item.index("</li>\n") if "</li>\n" in item else len(item)]
+    assert "Ghost span" in item and "one provider failed to install" in item
+
+
+def test_choose_shows_no_count_per_library():
+    page = site.render_choose(choose_doc())
+    assert not re.search(r"\d+ (of|/) \d+", page)
+    assert "/1 pass" not in page
+
+
+def test_the_report_and_the_bug_page_link_the_choose_page():
+    assert 'href="choose.html"' in report.html(doc())
+    assert 'href="choose.html"' in report.bugs_html(doc())
+    assert "choose.html" in report.bug_pages(doc())

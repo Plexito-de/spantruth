@@ -31,7 +31,8 @@ the project's code.
 | 3 | spantruth could not run something. | This is not a result. Read the message, and do not report a pass. |
 
 Each class has an `id`, a `name`, a `summary`, a `remedy`, a `largest_cost_error` in percent, an `example`,
-`upstream` links, and `upstream_issues` with each link's `status` and `note`. Report them as they are. A
+`upstream` links, and `upstream_issues` with each link's `status`, `note`, `fixed_in`, and the credit:
+`reported_by`, `fixed_by` and `fix_url` (null when not known). Report them as they are. A
 cost figure is for the token mix of one scenario at list price, so do not apply it to the whole
 application.
 
@@ -40,7 +41,8 @@ application.
 them, and give the issue link. It is in every document that `--json` prints. With exit code 2 there may
 be no document, such as for a lock file that cannot be read: then read the message on stderr.
 
-The classes come largest cost error first. When a class has an `upgrade`, the library has released the
+The classes come largest cost error first. Classes with the same figure or with none come by the
+number of scenarios that show them, most first. When a class has an `upgrade`, the library has released the
 fix: suggest it first. It is a command for the project's own tool, such as `uv add`, or for a
 requirements file or a `pyproject.toml` the edit of the file. When an upstream issue has the status
 `fixed-upstream` and the class has no `upgrade`, suggest the upgrade that its `note` names. When
