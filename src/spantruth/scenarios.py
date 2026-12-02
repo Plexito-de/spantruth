@@ -7,7 +7,7 @@ never as a coincidental pass. Model names are placeholders: no request leaves th
 from __future__ import annotations
 
 from dataclasses import replace
-from typing import Any
+from typing import Any, TypedDict
 
 from . import recorded
 from . import wire_anthropic as an
@@ -37,6 +37,34 @@ GEMINI_SERVED = GEMINI_MODEL
 # An Azure request names a deployment. The response names the model behind it.
 AZURE_DEPLOYMENT = "wt-chat-deployment"
 PARTS = ("The capital", " of France", " is Paris.")
+
+
+# The shared response arguments below are unpacked with ** into the wire builders. Typing them
+# lets a type checker match each key to its keyword; a plain dict reads as one value union.
+class _Body(TypedDict):
+    model: str
+    text: str | None
+    finish: str
+
+
+class _Stream(TypedDict):
+    model: str
+    parts: tuple[str, ...]
+    finish: str
+
+
+class _AnBody(TypedDict):
+    model: str
+    text: str | None
+    stop: str
+
+
+class _AnStream(TypedDict):
+    model: str
+    parts: tuple[str, ...]
+    stop: str
+
+
 WEATHER = ("get_weather", {"city": "Paris"})
 TIME = ("get_time", {"zone": "Europe/Paris"})
 
@@ -62,8 +90,12 @@ def _openai() -> list[Scenario]:
             **{"request_model": OPENAI_MODEL} | kw,
         )
 
-    body = dict(model=OPENAI_SERVED, text="The capital of France is Paris.", finish="stop")
-    stream = dict(model=OPENAI_SERVED, parts=PARTS, finish="stop")
+    body: _Body = {
+        "model": OPENAI_SERVED,
+        "text": "The capital of France is Paris.",
+        "finish": "stop",
+    }
+    stream: _Stream = {"model": OPENAI_SERVED, "parts": PARTS, "finish": "stop"}
     return [
         sc(
             "basic",
@@ -265,8 +297,12 @@ def _compat() -> list[Scenario]:
             **kw,
         )
 
-    body = dict(model=COMPAT_SERVED, text="The capital of France is Paris.", finish="stop")
-    stream = dict(model=COMPAT_SERVED, parts=PARTS, finish="stop")
+    body: _Body = {
+        "model": COMPAT_SERVED,
+        "text": "The capital of France is Paris.",
+        "finish": "stop",
+    }
+    stream: _Stream = {"model": COMPAT_SERVED, "parts": PARTS, "finish": "stop"}
     return [
         sc(
             "no-details",
@@ -387,8 +423,12 @@ def _anthropic() -> list[Scenario]:
             **kw,
         )
 
-    body = dict(model=ANTHROPIC_SERVED, text="The capital of France is Paris.", stop="end_turn")
-    stream = dict(model=ANTHROPIC_SERVED, parts=PARTS, stop="end_turn")
+    body: _AnBody = {
+        "model": ANTHROPIC_SERVED,
+        "text": "The capital of France is Paris.",
+        "stop": "end_turn",
+    }
+    stream: _AnStream = {"model": ANTHROPIC_SERVED, "parts": PARTS, "stop": "end_turn"}
     return [
         sc(
             "basic",
@@ -602,9 +642,9 @@ def _plans() -> list[Scenario]:
     weather = (("call_wt_w", WEATHER[0], '{"city":"Paris"}'),)
     time_ = (("call_wt_t", TIME[0], '{"zone":"Europe/Paris"}'),)
     answer = "It is 18 C and sunny in Paris, and the time is 14:05."
-    stream = dict(model=OPENAI_SERVED, parts=PARTS, finish="stop")
-    astream = dict(model=ANTHROPIC_SERVED, parts=PARTS, stop="end_turn")
-    tool = dict(model=OPENAI_SERVED, text=None, finish="tool_calls")
+    stream: _Stream = {"model": OPENAI_SERVED, "parts": PARTS, "finish": "stop"}
+    astream: _AnStream = {"model": ANTHROPIC_SERVED, "parts": PARTS, "stop": "end_turn"}
+    tool: _Body = {"model": OPENAI_SERVED, "text": None, "finish": "tool_calls"}
     openai_loop = (
         oa.completion(
             id="chatcmpl-wt-loop1", prompt=1171, completion_tokens=97, tool_calls=weather, **tool
@@ -627,7 +667,7 @@ def _plans() -> list[Scenario]:
             cached=1279,
         ),
     )
-    use = dict(model=ANTHROPIC_SERVED, text=None, stop="tool_use")
+    use: _AnBody = {"model": ANTHROPIC_SERVED, "text": None, "stop": "tool_use"}
     anthropic_loop = (
         an.message(
             id="msg_wt_loop1",
@@ -736,8 +776,12 @@ def _gemini() -> list[Scenario]:
             **kw,
         )
 
-    body = dict(model=GEMINI_SERVED, text="The capital of France is Paris.", finish="STOP")
-    stream = dict(model=GEMINI_SERVED, parts=PARTS, finish="STOP")
+    body: _Body = {
+        "model": GEMINI_SERVED,
+        "text": "The capital of France is Paris.",
+        "finish": "STOP",
+    }
+    stream: _Stream = {"model": GEMINI_SERVED, "parts": PARTS, "finish": "STOP"}
     return [
         sc(
             "basic",
