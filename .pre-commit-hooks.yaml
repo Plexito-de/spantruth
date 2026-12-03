@@ -1,10 +1,10 @@
 # A hook for other repositories: `doctor --fast` on a commit that changes a dependency file.
 # `files` matches the file names that doctor reads (doctor.LOCKS, pyproject.toml and
-# requirements*.txt). tests/test_precommit_hook.py keeps the two lists the same.
+# requirements*.txt, and any .txt in a requirements/ directory). tests/test_precommit_hook.py keeps the two lists the same.
 - id: spantruth-doctor
   name: spantruth doctor
   description: Show what the instrumentation library versions in this project get wrong.
   entry: spantruth doctor --fast
   language: python
   pass_filenames: false
-  files: (^|/)(uv\.lock|poetry\.lock|pdm\.lock|Pipfile\.lock|pyproject\.toml|requirements[^/]*\.txt)$
+  files: (^|/)(uv\.lock|poetry\.lock|pdm\.lock|Pipfile\.lock|pyproject\.toml|requirements[^/]*\.txt|requirements/[^/]*\.txt)$
