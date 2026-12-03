@@ -1,4 +1,5 @@
-"""One self-contained HTML page for a results document. No scripts, no external assets.
+"""One self-contained HTML page for a results document. No scripts, no external assets, except
+the live badge image on the latest-releases report and on the library pages.
 
 Every string from a results document is escaped: attribute values come from the libraries
 under test, so they are data, never markup. Colors are paired tokens, one value per scheme.
@@ -7,12 +8,24 @@ under test, so they are data, never markup. Colors are paired tokens, one value 
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable
 from datetime import date
 from html import escape
 from typing import Any
 
 from . import bugclasses, impact
-from .report import BUGS_URL, CREDIT, LEGEND, NOT_GRADED, _subjects, findings
+from .report import (
+    BUGS_URL,
+    CREDIT,
+    LEGEND,
+    NOT_GRADED,
+    _subjects,
+    badge_image,
+    badge_markdown,
+    findings,
+    library_url,
+    site_libraries,
+)
 
 ICON = (
     '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' '
@@ -261,15 +274,29 @@ def _finding(f: dict[str, Any], spans: list[dict[str, Any]]) -> str:
     )
 
 
+def _badge_kit(name: str) -> str:
+    """The live badge of a library and the Markdown that shows it in a README."""
+    return (
+        f'<p><img src="{escape(badge_image(name))}" alt="spantruth badge of {escape(name)}" '
+        f'height="20"></p><p class="muted">For your README:</p>'
+        f"<pre><code>{escape(badge_markdown(name))}</code></pre>"
+    )
+
+
 def _versions(doc: dict, names: list[str]) -> str:
+    """Each subject with its versions. A library on the site links its page. On the latest
+    releases it also shows its badge, because the badge counts the latest releases."""
+    on_site = set(site_libraries(doc))
     items = []
     for n in names:
         s = doc["subjects"][n]
         err = f' <span class="v inconclusive">{_error(s)}</span>' if s.get("error") else ""
         notes = f" {escape(s['notes'])}" if s.get("notes") else ""
+        name = _link(escape(n), library_url(n)) if n in on_site else escape(n)
+        kit = _badge_kit(n) if n in on_site and doc.get("mode") == "latest" else ""
         items.append(
-            f"<li><strong>{escape(n)}</strong>: {escape(s['title'])}.{notes} "
-            f'<span class="muted">{escape(_pkgs(s))}</span>{err}</li>'
+            f"<li><strong>{name}</strong>: {escape(s['title'])}.{notes} "
+            f'<span class="muted">{escape(_pkgs(s))}</span>{err}{kit}</li>'
         )
     return f"<ul>{''.join(items)}</ul>"
 
@@ -767,7 +794,7 @@ upstream</a> · <a href="https://github.com/Plexito-de/spantruth">source</a> ·
 """
 
 
-def sitemap() -> str:
+def sitemap(libraries: Iterable[str] = ()) -> str:
     """Every page of the site, by its full address. The site lives under one path."""
     paths = [
         "index.html",
@@ -780,13 +807,144 @@ def sitemap() -> str:
         "double-spans.html",
         "check.html",
         "receipts.html",
+        "spans.html",
         *(f"bugs/{bugclasses.slug(c)}.html" for c in bugclasses.CLASSES),
+        *(f"libraries/{name}.html" for name in libraries),
     ]
     urls = "".join(f"<url><loc>{escape(SITE + p)}</loc></url>\n" for p in paths)
     return (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{urls}</urlset>\n'
     )
+
+
+# The two runs on a library page: what the page calls each one, and the report with its findings.
+RUNS = (("pinned versions", "index.html"), ("latest releases", "latest.html"))
+
+
+def _library_finding(f: dict[str, Any], page: str) -> str:
+    bug = f.get("bug_class")
+    chip = (
+        f' <a class="bug" href="../bugs/{bugclasses.slug(bug)}.html">{escape(bug.name)}</a>'
+        if bug is not None
+        else ""
+    )
+    issue = f.get("issue")
+    upstream = f" · upstream: {_link(escape(issue['status']), issue['url'])}" if issue else ""
+    gist = _gist(f)
+    return (
+        f'<li>{_badge(f["verdict"])} <a href="../{page}#{escape(f["anchor"])}">'
+        f"<code>{escape(f['scenario'])}</code></a> · {escape(f['id'])}{chip}{upstream}"
+        + (f'<br><span class="gist">{escape(gist)}</span>' if gist else "")
+        + "</li>"
+    )
+
+
+def _library_run(name: str, doc: dict | None, known: list[dict[str, Any]], run: int) -> str:
+    """One run of one library: its versions, how many graded cells pass, and each finding."""
+    label, page = RUNS[run]
+    if doc is None or name not in doc["subjects"]:
+        return f"<h2>At the {label}</h2><p>No results at the {label}.</p>"
+    s = doc["subjects"][name]
+    graded = [c["verdict"] for c in s["cells"].values() if c["verdict"] not in NOT_GRADED]
+    found = [f for f in findings(doc, known) if f["subject"] == name]
+    meta = (
+        f"{escape(_pkgs(s))} · run of {escape(_run_day(doc['created']))} · spantruth "
+        f"{escape(doc['spantruth'])}"
+    )
+    error = f"<p>Error: {_error(s)}</p>" if s.get("error") else ""
+    items = "".join(_library_finding(f, page) for f in found)
+    listed = f'<ul class="libs">{items}</ul>' if items else "<p>No findings.</p>"
+    return (
+        f'<h2>At the {label}</h2><p class="muted">{meta}</p>'
+        f"<p>{graded.count('pass')} of {len(graded)} graded cells pass. Each finding links to "
+        f'<a href="../{page}">the report</a>, with the exported spans and the command that '
+        f"reproduces it.</p>{error}{listed}"
+    )
+
+
+def _library_classes(name: str, docs: list[dict | None], known: list[dict[str, Any]]) -> str:
+    """The bug classes that the library shows in either run, with the runs that show each."""
+    runs: dict[str, list[str]] = {}
+    for (label, _), doc in zip(RUNS, docs, strict=True):
+        if doc is None:
+            continue
+        for f in findings(doc, known):
+            if f["subject"] == name and f["bug_class"] is not None:
+                seen = runs.setdefault(f["bug_class"].id, [])
+                if label not in seen:
+                    seen.append(label)
+    items = "".join(
+        f'<li><a href="../bugs/{bugclasses.slug(c)}.html">{c.id} {escape(c.name)}</a>: '
+        f'{escape(c.summary)} <span class="muted">At the {" and the ".join(runs[c.id])}.</span>'
+        "</li>"
+        for c in bugclasses.CLASSES
+        if c.id in runs
+    )
+    return f'<ul class="libs">{items}</ul>' if items else "<p>No bug class in these runs.</p>"
+
+
+def _library_upstream(name: str, known: list[dict[str, Any]]) -> str:
+    """The fixes of this library's bugs, with credit, and the bugs reported and still open."""
+    mine = [k for k in known if k["subject"] == name]
+    fixes = "".join(
+        f'<li><a href="../fixes.html#{escape(_fix_anchor(k))}">{escape(_releases(k))}</a>'
+        f"{_credit(k)}</li>"
+        for k in sorted(mine, key=lambda k: k.get("fixed_on", ""), reverse=True)
+        if k["status"] == "fixed-upstream"
+    )
+    # The credit says "reported by" already, so only another status is named.
+    still_open = "".join(
+        f"<li>{_link(escape(_thread(k['url'])), k['url'])}"
+        + (f", {escape(k['status'])}" if k["status"] != "reported" else "")
+        + f"{_credit(k)}</li>"
+        for k in mine
+        if k["status"] != "fixed-upstream"
+    )
+    out = f"<p>Fixed upstream:</p><ul>{fixes}</ul>" if fixes else "<p>No upstream fix yet.</p>"
+    return out + (f"<p>Reported upstream:</p><ul>{still_open}</ul>" if still_open else "")
+
+
+def render_library(
+    name: str, pinned: dict | None, latest: dict | None, known: list[dict[str, Any]]
+) -> str:
+    """One library: its findings at the pinned versions and at the latest releases, the bug
+    classes it shows, the fixes upstream with credit, and its badge."""
+    s = next(d["subjects"][name] for d in (pinned, latest) if d and name in d["subjects"])
+    title = str(s.get("title") or name)
+    question = f"Does {title} report the right token counts?"
+    description = (
+        f"What {title} reports for token counts, errors and streams, checked value by value "
+        "against what the provider sent, at the pinned versions and at the latest releases."
+    )
+    head = _head(question, description, f"libraries/{name}.html")
+    notes = f" {escape(s['notes'])}" if s.get("notes") else ""
+    home = f" {_link('Its homepage', s.get('homepage'))}." if _url(s.get("homepage")) else ""
+    return f"""{head}<p class="muted"><a href="../index.html">the report</a> ·
+<a href="../latest.html">latest releases</a> · <a href="../bugs.html">the ten bug classes</a></p>
+<h1>{escape(question)}</h1>
+<p>spantruth runs <strong>{escape(name)}</strong> ({escape(title)}) through each scenario
+against a local fake provider, and checks every value on its spans against what the provider
+sent.{notes}{home}</p>
+{_library_run(name, pinned, known, 0)}
+{_library_run(name, latest, known, 1)}
+<h2>Bug classes it shows</h2>
+{_library_classes(name, [pinned, latest], known)}
+<h2>Upstream</h2>
+{_library_upstream(name, known)}
+<h2>Badge</h2>
+<p>The badge counts the graded cells that pass at the latest releases. The nightly run updates
+it.</p>
+{_badge_kit(name)}
+<h2>Check your own versions</h2>
+<p>Run this in your project's directory. It tests the versions in your lock file, with no API
+key.</p>
+<pre><code>uvx spantruth doctor</code></pre>
+<p class="muted"><a href="../index.html">the report</a> · <a href="../fixes.html">fixed
+upstream</a> · <a href="{REPO}">source</a> ·
+<a href="{REPO}">star it on GitHub</a></p>
+</main></body></html>
+"""
 
 
 REPO = "https://github.com/Plexito-de/spantruth"
