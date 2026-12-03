@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shutil
 import subprocess
 import tomllib
 from dataclasses import dataclass, field
@@ -17,6 +18,11 @@ from pathlib import Path
 from . import paths, scenarios
 
 SUBJECTS = paths.data("subjects")
+# The Node driver speaks the same protocol as `spantruth.driver`. See docs/driver-protocol.md.
+NODE_DRIVER = paths.data("drivers") / "node"
+# The providers that drivers/node/calls.mjs can call. Another provider has no Node client yet.
+NODE_PROVIDERS = ("openai", "anthropic")
+DRIVERS = ("python", "node")
 # Part of the environment cache key. Raise it when the content of an environment changes, so no
 # environment built the old way is reused. 2: the driver comes from PYTHONPATH, not an install.
 LAYOUT = 2
@@ -57,6 +63,8 @@ class Subject:
     # the scenarios it can express. Every other scenario is not run, so it has no cell.
     app: bool = False
     scenarios: tuple[str, ...] = ()
+    # "python": instrument.py in a uv environment. "node": instrument.mjs in an npm environment.
+    driver: str = "python"
 
     def content_env(self, mode: str) -> dict[str, str] | None:
         """The variables that set the content switch to `mode`, or None when it cannot be set."""
@@ -140,11 +148,16 @@ def load(ref: str) -> Subject:
         raise SubjectError(
             f"{config}: unknown provider {', '.join(unknown)}; known: {', '.join(sorted(known))}"
         )
-    if not (directory / "instrument.py").is_file():
+    driver = data.get("driver", "python")
+    if driver not in DRIVERS:
+        raise SubjectError(f'{config}: unknown driver "{driver}"; known: {", ".join(DRIVERS)}')
+    if driver == "node":
+        _check_node(config, data)
+    elif not (directory / "instrument.py").is_file():
         raise SubjectError(f"{directory}: no instrument.py")
     if not str(data["homepage"]).startswith(("https://", "http://")):
         raise SubjectError(f"{config}: homepage must be an http or https address")
-    app = (directory / "app.py").is_file()
+    app = (directory / ("app.mjs" if driver == "node" else "app.py")).is_file()
     supported = _supported(config, data, app)
     kind = data.get("kind", "library")
     if kind == "control" and directory.parent != SUBJECTS:
@@ -160,14 +173,52 @@ def load(ref: str) -> Subject:
         kind=kind,
         env=dict(data.get("env", {})),
         notes=data.get("notes", ""),
-        detect=tuple(data.get("detect", data.get("track", ()))),
+        # doctor reads Python manifests, so a Node subject is detected only where it says so.
+        detect=tuple(data.get("detect", data.get("track", ()) if driver == "python" else ())),
         detect_with=tuple(data.get("detect_with", ())),
         ref=ref if is_path(ref) else directory.name,
         content=_content(config, data),
         metrics_docs=_metrics(config, data),
         app=app,
         scenarios=supported,
+        driver=driver,
     )
+
+
+def _check_node(config: Path, data: dict) -> None:
+    """A Node subject pins every package in its own lock, the driver's packages included.
+
+    One `npm ci` then builds the whole environment, and the lock names every version a cell ran
+    with. Node resolves an `import` from the importing file upward and has no search path for ES
+    modules, so a second tree for the driver could not be layered under the subject's.
+    """
+    directory = config.parent
+    if not any((directory / f).is_file() for f in ("instrument.mjs", "app.mjs")):
+        raise SubjectError(f"{directory}: no instrument.mjs or app.mjs")
+    for name in ("package.json", "package-lock.json"):
+        if not (directory / name).is_file():
+            raise SubjectError(f"{directory}: no {name}; a Node subject pins its packages in it")
+    if "packages" in data:
+        raise SubjectError(f"{config}: a Node subject pins its packages in package.json")
+    off = sorted(set(data["providers"]) - set(NODE_PROVIDERS))
+    if off:
+        raise SubjectError(
+            f"{config}: provider {', '.join(off)}: the Node driver runs {', '.join(NODE_PROVIDERS)}"
+        )
+    try:
+        deps = json.loads((directory / "package.json").read_text()).get("dependencies", {})
+    except ValueError as exc:
+        raise SubjectError(f"{directory / 'package.json'}: {exc}") from None
+    missing = sorted(set(_node_driver_packages()) - set(deps))
+    if missing:
+        raise SubjectError(
+            f"{directory / 'package.json'} needs the driver's packages too: {', '.join(missing)}. "
+            f"Copy their versions from {NODE_DRIVER / 'package-lock.json'}"
+        )
+
+
+def _node_driver_packages() -> dict[str, str]:
+    return json.loads((NODE_DRIVER / "package.json").read_text())["dependencies"]
 
 
 def _supported(config: Path, data: dict, app: bool) -> tuple[str, ...]:
@@ -244,6 +295,9 @@ def requirements(subject: Subject, latest: bool, overrides: tuple[str, ...] = ()
     requirement for the same package, for example with a pull request's head:
     `pkg @ git+https://github.com/org/repo@refs/pull/1/head#subdirectory=pkg`.
     """
+    if subject.driver == "node":
+        # A Node subject installs no Python package. Its versions are in its package-lock.json.
+        return []
     common = base()
     own = {package_name(p) for p in subject.packages}
     reqs = [r for r in common["packages"] if package_name(r) not in own] + list(subject.packages)
@@ -253,6 +307,16 @@ def requirements(subject: Subject, latest: bool, overrides: tuple[str, ...] = ()
         reqs = [package_name(r) if package_name(r) in track else r for r in reqs]
     by_name = {package_name(o): o for o in overrides}
     return [by_name.get(package_name(r), r) for r in reqs]
+
+
+def check_overrides(selected: list[Subject], overrides: tuple[str, ...]) -> None:
+    """Refuse `--with` for a Node subject: its lock file decides every version."""
+    for subject in selected:
+        if overrides and subject.driver == "node":
+            raise SubjectError(
+                f"--with does not work for {subject.name}, a Node subject: its versions are in "
+                f"{subject.directory / 'package-lock.json'}. Edit the lock, or run with --latest"
+            )
 
 
 def _uv(args: list[str], cache: Path, **kwargs) -> subprocess.CompletedProcess:
@@ -272,7 +336,13 @@ def _build(venv: Path, python: str, reqs: list[str], cache: Path) -> None:
 def environment(
     subject: Subject, cache: Path, latest: bool = False, overrides: tuple[str, ...] = ()
 ) -> tuple[Path, dict[str, str]]:
-    """Build (or reuse) the subject's virtual environment. Return its python and versions."""
+    """Build (or reuse) the subject's virtual environment. Return its python and versions.
+
+    For a Node subject, return the directory that holds its `node_modules` instead.
+    """
+    if subject.driver == "node":
+        check_overrides([subject], overrides)
+        return node_environment(subject, cache, latest)
     reqs = requirements(subject, latest, overrides)
     # A git ref such as a pull request head moves, and a checkout changes. A version does not.
     moving = any(" @ " in spec for spec in overrides)
@@ -298,3 +368,49 @@ def environment(
             name, version = line.split(sep, 1)
             versions[name] = version
     return py, versions
+
+
+def _npm(args: list[str], cwd: Path) -> None:
+    """Run npm without install scripts: no package needs one to be imported."""
+    if shutil.which("npm") is None or shutil.which("node") is None:
+        raise SubjectError("a Node subject needs node and npm on PATH: https://nodejs.org")
+    subprocess.run(
+        ["npm", *args, "--no-audit", "--no-fund", "--ignore-scripts", "--loglevel=error"],
+        cwd=cwd,
+        check=True,
+        text=True,
+    )
+
+
+def _build_node(env: Path, subject: Subject, latest: bool) -> None:
+    for name in ("package.json", "package-lock.json"):
+        shutil.copyfile(subject.directory / name, env / name)
+    _npm(["ci"], env)
+    if latest and subject.track:
+        _npm(["install", "--no-save", *(f"{name}@latest" for name in subject.track)], env)
+
+
+def node_environment(subject: Subject, cache: Path, latest: bool) -> tuple[Path, dict[str, str]]:
+    """`npm ci` the subject's lock into the cache, keyed by the lock. Return it and the versions.
+
+    `--latest` installs each `track` package at its latest release on top, on every run, as the
+    Python side rebuilds. The versions are the installed ones, read from each package.json.
+    """
+    manifest = (subject.directory / "package.json").read_bytes()
+    lock = (subject.directory / "package-lock.json").read_bytes()
+    key = hashlib.sha256(json.dumps([LAYOUT, "node", latest]).encode() + manifest + lock)
+    env = cache / f"{subject.name}-node-{key.hexdigest()[:12]}"
+    env.mkdir(parents=True, exist_ok=True)
+    ready = env / ".ready"
+    if not ready.exists() or latest:
+        try:
+            _build_node(env, subject, latest)
+        except subprocess.CalledProcessError:
+            # Once more: a maintainer's CI must not fail on one registry hiccup.
+            _build_node(env, subject, latest)
+        ready.write_bytes(lock)
+    versions = {
+        name: json.loads((env / "node_modules" / name / "package.json").read_text())["version"]
+        for name in json.loads(manifest)["dependencies"]
+    }
+    return env, versions

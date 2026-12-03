@@ -65,6 +65,8 @@ def _run(args: argparse.Namespace) -> int:
     try:
         selected = [subjects.load(ref) for ref in args.subject or subjects.all_names()]
         overrides = tuple(subjects.resolve_override(spec) for spec in args.overrides or ())
+        # A run of every subject applies --with to the Python ones; a named Node subject refuses it.
+        subjects.check_overrides(selected if args.subject else [], overrides)
         if args.quick and args.scenario:
             return _usage("--quick and --scenario cannot be used together")
         ids = args.scenario or (quick.scenario_ids() if args.quick else list(scenarios.SCENARIOS))
