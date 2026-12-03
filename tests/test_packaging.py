@@ -50,6 +50,21 @@ def test_the_version_has_one_source():
     assert version("spantruth") == spantruth.__version__
 
 
+def test_every_file_that_names_the_release_names_this_version():
+    """A release bumps them together, or a user copies a pin of the release before."""
+    v = spantruth.__version__
+    plugin = json.loads((REPO / ".claude-plugin/marketplace.json").read_text())
+    assert [p["version"] for p in plugin["plugins"]] == [v]
+    assert json.loads((REPO / "npm/package.json").read_text())["version"] == v
+    assert f"version: {v}\n" in (REPO / "CITATION.cff").read_text()
+    assert f"## [{v}] - " in (REPO / "CHANGELOG.md").read_text()
+    skill = (REPO / "skills/spantruth/SKILL.md").read_text()
+    assert skill.count("spantruth@") == skill.count(f"spantruth@{v} ")
+    for doc in ("docs/for-maintainers.md", "docs/test-your-wrapper.md"):
+        text = (REPO / doc).read_text()
+        assert text.count("Plexito-de/spantruth@v") == text.count(f"Plexito-de/spantruth@v{v}\n"), doc
+
+
 def test_an_environment_build_is_retried_once(tmp_path, monkeypatch):
     calls = []
 
