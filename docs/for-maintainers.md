@@ -113,8 +113,10 @@ The nightly run against the latest releases publishes a [shields.io](https://shi
 endpoint per library, at `https://plexito-de.github.io/spantruth/badges/<subject>.json`:
 
 ```markdown
-[![spantruth](https://img.shields.io/endpoint?url=https://plexito-de.github.io/spantruth/badges/otel-official.json)](https://plexito-de.github.io/spantruth/latest.html)
+[![spantruth](https://img.shields.io/endpoint?url=https://plexito-de.github.io/spantruth/badges/otel-official.json)](https://plexito-de.github.io/spantruth/libraries/otel-official.html)
 ```
+
+Your library's page, `libraries/<subject>.html`, shows the badge with this snippet ready to copy.
 
 ## Follow new releases
 

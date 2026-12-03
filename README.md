@@ -91,7 +91,17 @@ price. The run behind the table is committed as
 - **You cannot run anything right now.** Paste your lock file into the
   [checker](https://plexito-de.github.io/spantruth/check.html). It reads the file in your browser
   and sends nothing.
-- **You want a coding agent to check it.** In Claude Code, run
+- **You have a span dump, not a lock file.** Paste OTLP JSON or console-exporter output into the
+  [span checker](https://plexito-de.github.io/spantruth/spans.html). It also runs in your browser
+  and sends nothing.
+- **You want it on every commit or every dependency bump.** Add the pre-commit hook, or run the
+  action on Dependabot and Renovate pull requests:
+  [editors and hooks](https://github.com/Plexito-de/spantruth/blob/main/docs/editors.md),
+  [dependency bumps](https://github.com/Plexito-de/spantruth/blob/main/docs/for-app-engineers.md#check-each-dependency-bump).
+- **You want it to fix what it finds.** `uvx spantruth doctor --fix` shows the version change or
+  the setting for each finding, and `--write` applies the version edits.
+- **You want a coding agent to check it.** Run `spantruth mcp` as an MCP server in Claude Code,
+  Cursor or Codex ([setup](https://github.com/Plexito-de/spantruth/blob/main/docs/editors.md)). In Claude Code you can also run
   `/plugin marketplace add Plexito-de/spantruth`, then `/plugin install spantruth@spantruth`. The
   [skill](https://github.com/Plexito-de/spantruth/blob/main/skills/spantruth/SKILL.md) runs `doctor` and reads its result.
 
@@ -104,8 +114,8 @@ and after that it needs no network.
 
 ## Coverage
 
-OpenAI Chat Completions, Anthropic Messages, Google Gemini and Azure OpenAI, sync and async, and a
-first OpenAI Responses API scenario: 81 scenarios in all, such as streams the app leaves early,
+OpenAI Chat Completions, Anthropic Messages, Google Gemini, Azure OpenAI and Amazon Bedrock
+Converse, sync and async, and a first OpenAI Responses API scenario: 86 scenarios in all, such as streams the app leaves early,
 dropped connections, 429s, prompt-cache hits, agent loops, concurrent calls, content capture and
 token metrics. [How it works](https://github.com/Plexito-de/spantruth/blob/main/docs/how-it-works.md#coverage) lists them.
 
@@ -125,7 +135,7 @@ the [OpenAI Agents SDK](https://github.com/openai/openai-agents-python) and
 plus the two controls.
 
 Next, from the [plan](PLAN.md): the rest of the OpenAI Responses API, the SDK helpers such as
-`messages.stream()`, AWS Bedrock, and the JavaScript libraries. [Help is welcome](CONTRIBUTING.md#ways-to-help).
+`messages.stream()`, and the JavaScript libraries. [Help is welcome](CONTRIBUTING.md#ways-to-help).
 
 ## Related work
 
