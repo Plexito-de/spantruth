@@ -15,6 +15,7 @@ import re
 import shlex
 import shutil
 import sys
+import tempfile
 import tomllib
 from collections.abc import Mapping
 from dataclasses import dataclass, replace
@@ -538,7 +539,26 @@ def _fix_targets(path: Path) -> list[Path]:
             return [path]
     found = [path / "pyproject.toml", *sorted(path.glob("requirements*.txt"))]
     found += sorted(path.glob("requirements/*.txt"))
-    return [p for p in found if p.is_file()]
+    # --write rewrites these files, so a symbolic link, which could point anywhere, is never one.
+    home = path.resolve()
+    return [
+        p for p in found if p.is_file() and not p.is_symlink() and p.resolve().is_relative_to(home)
+    ]
+
+
+def _replace(target: Path, text: str) -> None:
+    """Write through a new file in the same directory, renamed over the target, so a link that
+    appears between the check and the write is replaced, never followed."""
+    with tempfile.NamedTemporaryFile(
+        "w", dir=target.parent, prefix=f".{target.name}.", delete=False
+    ) as tmp:
+        tmp.write(text)
+    Path(tmp.name).replace(target)
+
+
+def _terminal(text: str) -> str:
+    """A diff of the user's file on the terminal: each line kept, control characters shown as ?."""
+    return re.sub(r"[\x00-\x08\x0b-\x1f\x7f-\x9f]", "?", text)
 
 
 def _edit(path: Path, text: str, name: str, low: str) -> str:
@@ -630,7 +650,7 @@ def write_fixes(path: Path, fixes: list[dict[str, Any]]) -> list[str]:
     changed = []
     for label, text in texts.items():
         if text != targets[label].read_text():
-            targets[label].write_text(text)
+            _replace(targets[label], text)
             changed.append(label)
     return changed
 
@@ -646,7 +666,10 @@ def render_fixes(fixes: list[dict[str, Any]], written: list[str] | None) -> str:
     for f in fixes:
         title = f"{f['subject']} {f['class']} {bugclasses.BY_ID[f['class']].name}"
         if f["kind"] == "upgrade":
-            lines += [f"{title}: require {f['requirement']} in {f['file']}", f["diff"].rstrip("\n")]
+            lines += [
+                f"{title}: require {_line(f['requirement'])} in {f['file']}",
+                _terminal(f["diff"].rstrip("\n")),
+            ]
         elif f["kind"] == "command":
             lines += [
                 f"{title}: no requirement in your files to edit for {f['requirement']}. Instead:",

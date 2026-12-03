@@ -1246,3 +1246,16 @@ def test_json_without_fix_has_no_fixes(tmp_path, capsys, fix_runs):
 def test_fix_refuses_flags_it_cannot_serve(tmp_path, capsys, args):
     assert cli.main(["doctor", str(tmp_path), *args]) == 2
     assert "--fix" in capsys.readouterr().err
+
+
+def test_fix_never_writes_through_a_symbolic_link(tmp_path: Path) -> None:
+    outside = tmp_path / "outside.txt"
+    outside.write_text("openinference-instrumentation-anthropic==3.0.0\n")
+    project = tmp_path / "app"
+    project.mkdir()
+    (project / "requirements.txt").symlink_to(outside)
+    assert doctor._fix_targets(project) == []
+
+
+def test_fix_diff_shows_control_characters_as_question_marks() -> None:
+    assert doctor._terminal("+a\x1b[31mb\n-c") == "+a?[31mb\n-c"
