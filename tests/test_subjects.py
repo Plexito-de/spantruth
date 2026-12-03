@@ -76,7 +76,7 @@ def test_latest_also_unpins_the_sdks():
 def test_openlit_is_pinned_and_tracked():
     lib = subjects.load("openlit")
     assert lib.title == "OpenLIT"
-    assert lib.providers == ("openai", "anthropic", "gemini", "azure")
+    assert lib.providers == ("openai", "anthropic", "gemini", "azure", "bedrock")
     assert lib.homepage == "https://github.com/openlit/openlit"
     assert "openlit==1.45.0" in subjects.requirements(lib, latest=False)
     assert "openai==2.54.0" in subjects.requirements(lib, latest=False)

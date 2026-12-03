@@ -21,3 +21,4 @@ def instrument(tracer_provider, otlp_endpoint):
     mlflow.openai.autolog()
     mlflow.anthropic.autolog()
     mlflow.gemini.autolog()  # the google-genai SDK
+    mlflow.bedrock.autolog()  # boto3 bedrock-runtime

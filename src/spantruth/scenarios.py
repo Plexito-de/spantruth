@@ -12,6 +12,7 @@ from typing import Any, TypedDict
 from . import recorded
 from . import wire_anthropic as an
 from . import wire_azure as az
+from . import wire_bedrock as br
 from . import wire_gemini as ge
 from . import wire_openai as oa
 from .model import Call, Response, Scenario, Truth
@@ -36,6 +37,8 @@ GEMINI_MODEL = "gemini-3.5-flash-lite"
 GEMINI_SERVED = GEMINI_MODEL
 # An Azure request names a deployment. The response names the model behind it.
 AZURE_DEPLOYMENT = "wt-chat-deployment"
+# A Bedrock request names the model in its path. The Converse response names no model.
+BEDROCK_MODEL = "amazon.nova-2-lite-v1:0"
 PARTS = ("The capital", " of France", " is Paris.")
 
 
@@ -902,6 +905,67 @@ def _azure() -> list[Scenario]:
     ]
 
 
+def _bedrock() -> list[Scenario]:
+    """Converse and ConverseStream through boto3. boto3 has no async client, so no async twins."""
+
+    def sc(name: str, title: str, catches: str, response: Response, **kw: Any) -> Scenario:
+        return Scenario(
+            id=f"bedrock/{name}",
+            provider="bedrock",
+            title=title,
+            catches=catches,
+            request_model=BEDROCK_MODEL,
+            response=response,
+            **kw,
+        )
+
+    return [
+        sc(
+            "basic",
+            "One Converse call",
+            "stop reason and tokens",
+            br.response(
+                text="The capital of France is Paris.",
+                stop="end_turn",
+                input_tokens=1201,
+                output_tokens=263,
+            ),
+        ),
+        sc(
+            "stream",
+            "ConverseStream read to the end",
+            "usage read from the metadata event",
+            br.events(parts=PARTS, stop="end_turn", input_tokens=2339, output_tokens=419),
+            stream=True,
+        ),
+        sc(
+            "stream-early-exit",
+            "App closes the stream after two events",
+            "a span that never ends, a drained response",
+            br.events(parts=PARTS, stop="end_turn", input_tokens=1951, output_tokens=353),
+            stream=True,
+            read_events=2,
+        ),
+        sc(
+            "rate-limited",
+            "HTTP 429 ThrottlingException",
+            "a failed call recorded as a success",
+            br.error(
+                429, "ThrottlingException", "Too many requests, please wait before trying again."
+            ),
+        ),
+        sc(
+            "stream-dropped",
+            "Connection drops mid-stream",
+            "an error swallowed into a cut-off answer",
+            br.events(
+                parts=PARTS, stop="end_turn", input_tokens=1447, output_tokens=311, drop_after=2
+            ),
+            stream=True,
+        ),
+    ]
+
+
 # The early exit through a `with` block, for the SDKs whose stream is a context manager. The
 # google-genai stream is a plain generator.
 WITH_BLOCK_PROVIDERS = ("openai", "anthropic")
@@ -966,6 +1030,7 @@ SCENARIOS: dict[str, Scenario] = {
     s.id: s
     for s in _with_content(_with_async(_with_block(_openai() + _anthropic())))
     + _with_async(_with_block(_gemini() + _azure()))
+    + _bedrock()
     + _compat()
     + _recorded()
     + _plans()
@@ -1019,6 +1084,8 @@ def truth(scenario: Scenario) -> Truth:
         derive = ge.truth
     elif scenario.provider == "azure":
         derive = az.truth
+    elif scenario.provider == "bedrock":
+        derive = br.truth
     else:
         derive = oa.truth if scenario.provider == "openai" else an.truth
     return derive(scenario.request_model, scenario.response, scenario.read_events)
