@@ -25,6 +25,12 @@ are in [`.plans/`](.plans/), and the research behind this plan is in
   --fast`, a lock-file checker in the browser, a pytest plugin, Collector remedies and backend
   receipts. 81 scenarios, 16 library subjects. Still open: Bedrock (#4) and the JavaScript driver (#74,
   a contributor's).
+- **2026-12-04.** [Meet engineers where they work](.plans/PLAN_FEAT_where-engineers-work.md): one
+  page per library with a badge and its Markdown, a pre-commit hook, `spantruth mcp`, the action's
+  `only-on-dependency-change`, `doctor --fix`, a span checker in the browser, and Amazon Bedrock
+  Converse as the fifth provider (#4). The semantic-conventions pin stays at `6fd0d76` until the
+  libraries adopt `interrupted`. Open: JavaScript subjects and the Vercel AI SDK, and the adopters
+  list, which waits for openinference#4494.
 
 ## The goal
 
