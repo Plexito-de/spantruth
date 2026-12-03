@@ -146,6 +146,10 @@ def _run(args: argparse.Namespace) -> int:
 def _doctor(args: argparse.Namespace) -> int:
     if args.fast and args.json:
         return _usage("--fast prints text; leave out --json")
+    if args.write and not args.fix:
+        return _usage("--write applies the changes that --fix shows; add --fix")
+    if args.fix and (args.fast or args.base or args.comment or args.summary):
+        return _usage("--fix needs a full run; leave out --fast, --base, --comment and --summary")
     try:
         if args.changed_since:
             return doctor_base.report_changed_since(Path(args.path), args.changed_since)
@@ -177,6 +181,8 @@ def _doctor(args: argparse.Namespace) -> int:
             jobs=args.jobs,
             scenario=args.scenario,
             as_json=args.json,
+            fix=args.fix,
+            write=args.write,
         )
     except doctor.DoctorError as exc:
         return _usage(exc)
@@ -343,6 +349,17 @@ def parser() -> argparse.ArgumentParser:
         "--summary",
         metavar="FILE",
         help="append the comment to this file, such as $GITHUB_STEP_SUMMARY",
+    )
+    doc.add_argument(
+        "--fix",
+        action="store_true",
+        help="after the run, show the change for each finding: a diff of the version in "
+        "pyproject.toml or requirements*.txt, or a setting. It writes nothing",
+    )
+    doc.add_argument(
+        "--write",
+        action="store_true",
+        help="with --fix, apply the version changes. It never edits a lock file",
     )
     doc.set_defaults(func=_doctor)
     wat = sub.add_parser(

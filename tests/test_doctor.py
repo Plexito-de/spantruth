@@ -1072,3 +1072,177 @@ def test_text_ends_with_the_star_ask_and_json_does_not() -> None:
     assert text.splitlines()[-1].endswith(report.REPO_URL)
     document = doctor.json_doc(doctor.Found("uv.lock", {}), summary, "x", 0)
     assert report.REPO_URL not in json.dumps(document)
+
+
+# `doctor --fix`: the change that each finding needs, as a diff of the project's own files.
+
+PYPROJECT = """[project]
+name = "app"
+dependencies = [
+    "anthropic>=2.0",
+    "openinference-instrumentation-anthropic==3.0.0",  # tracing
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+"""
+
+
+def fix_summary(*keep: str) -> list[dict[str, Any]]:
+    """The summary of result_doc with only the scenarios named: stream is ST01, basic is ST02."""
+    doc = result_doc()
+    cells = doc["subjects"]["openinference"]["cells"]
+    for sid in [s for s in cells if s not in keep]:
+        del cells[sid]
+    return doctor.summarize(doc, "uv.lock")
+
+
+def test_fix_shows_a_diff_of_the_pin_in_pyproject_and_the_lock_command(tmp_path, known_fix):
+    root = project(tmp_path, pyproject__toml=PYPROJECT, uv__lock=UV_LOCK)
+    found = doctor.read_versions(root)
+    (fix,) = doctor.fixes(root, found, fix_summary("anthropic/stream"))
+    assert (fix["kind"], fix["class"], fix["file"]) == ("upgrade", "ST01", "pyproject.toml")
+    assert fix["requirement"] == "openinference-instrumentation-anthropic>=3.1.0"
+    assert fix["diff"].startswith("--- a/pyproject.toml\n+++ b/pyproject.toml\n")
+    assert '-    "openinference-instrumentation-anthropic==3.0.0",  # tracing\n' in fix["diff"]
+    assert '+    "openinference-instrumentation-anthropic==3.1.0",  # tracing\n' in fix["diff"]
+    assert fix["lock"] == "uv lock"
+    text = doctor.render_fixes([fix], written=None)
+    assert fix["diff"] in text
+    assert "uv lock" in text
+    assert "--write" in text
+    # Nothing is written without --write, and the lock file is never a target.
+    assert (root / "pyproject.toml").read_text() == PYPROJECT
+    assert (root / "uv.lock").read_text() == UV_LOCK
+
+
+def test_fix_edits_the_constraint_in_a_requirements_file_and_keeps_the_rest(tmp_path, known_fix):
+    text = "anthropic==2.5.0\nOpenInference-Instrumentation-Anthropic >= 3.0, <4  # tracing\n"
+    root = project(tmp_path, requirements__txt=text)
+    found = doctor.read_versions(root)
+    (fix,) = doctor.fixes(root, found, fix_summary("anthropic/stream"))
+    assert fix["file"] == "requirements.txt"
+    assert "-OpenInference-Instrumentation-Anthropic >= 3.0, <4  # tracing\n" in fix["diff"]
+    assert "+OpenInference-Instrumentation-Anthropic >=3.1.0, <4  # tracing\n" in fix["diff"]
+    assert " anthropic==2.5.0\n" in fix["diff"]
+    assert fix["lock"] is None
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        ("pkg==3.0.0", "pkg==3.1.0"),
+        ("pkg>=3.0,<4", "pkg>=3.1.0,<4"),
+        ("pkg~=3.0", "pkg>=3.1.0"),
+        ("pkg", "pkg>=3.1.0"),
+        (
+            "pkg[extra] >=3.0 ; python_version >= '3.10'",
+            "pkg[extra] >=3.1.0 ; python_version >= '3.10'",
+        ),
+        # An upper bound that excludes the fix goes, or the requirement can never be met.
+        ("pkg>=3.0,<3.1", "pkg>=3.1.0"),
+        ("pkg>=3.0,!=3.1.0", "pkg>=3.1.0"),
+        ("pkg>=3.0,!=3.0.5", "pkg>=3.1.0,!=3.0.5"),
+        ("other==1.0", None),
+        ("pkg @ https://example.com/pkg.whl", None),
+    ],
+)
+def test_a_constraint_moves_to_the_fixed_release_and_nothing_else_changes(before, after):
+    assert doctor.require_at_least(before, "pkg", "3.1.0") == after
+
+
+def test_fix_never_edits_a_hashed_requirement(tmp_path, known_fix):
+    text = (
+        "openinference-instrumentation-anthropic==3.0.0 \\\n"
+        "    --hash=sha256:0000000000000000000000000000000000000000000000000000000000000000\n"
+    )
+    root = project(tmp_path, requirements__txt=text)
+    (fix,) = doctor.fixes(root, doctor.read_versions(root), fix_summary("anthropic/stream"))
+    assert fix["kind"] == "command"
+    assert "diff" not in fix
+
+
+def test_fix_gives_the_add_command_for_a_package_only_the_lock_names(tmp_path, known_fix):
+    lock = UV_LOCK + '[[package]]\nname = "openinference-instrumentation-anthropic"\n'
+    lock += 'version = "3.0.0"\n'
+    root = project(tmp_path, pyproject__toml='[project]\nname = "app"\n', uv__lock=lock)
+    found = doctor.read_versions(root)
+    (fix,) = doctor.fixes(root, found, fix_summary("anthropic/stream"))
+    assert fix["kind"] == "command"
+    assert fix["command"] == "uv add 'openinference-instrumentation-anthropic>=3.1.0'"
+    text = doctor.render_fixes([fix], written=None)
+    assert "uv add 'openinference-instrumentation-anthropic>=3.1.0'" in text
+    assert "---" not in text
+
+
+def test_an_environment_remedy_prints_the_setting_and_no_diff(tmp_path, known_fix):
+    root = project(tmp_path, pyproject__toml=PYPROJECT, uv__lock=UV_LOCK)
+    (fix,) = doctor.fixes(root, doctor.read_versions(root), fix_summary("anthropic/basic"))
+    assert fix == {
+        "subject": "openinference",
+        "class": "ST02",
+        "kind": "env",
+        "env": {"ANTHROPIC_OPEN_TELEMETRY": "false"},
+    }
+    text = doctor.render_fixes([fix], written=None)
+    assert "\nANTHROPIC_OPEN_TELEMETRY=false\n" in text
+    assert "---" not in text
+    assert "--write" not in text
+
+
+def test_a_finding_with_no_structured_remedy_prints_nothing(tmp_path, known):
+    root = project(tmp_path, pyproject__toml=PYPROJECT, uv__lock=UV_LOCK)
+    fixes = doctor.fixes(root, doctor.read_versions(root), fix_summary("anthropic/stream"))
+    assert fixes == []
+    assert doctor.render_fixes(fixes, written=None) == ""
+
+
+@pytest.fixture
+def fix_runs(monkeypatch, known_fix):
+    """A run that loses the stream span at the old pin, with a known issue that a release fixed."""
+    monkeypatch.setattr(doctor.runner, "run", fake_run([]))
+
+
+def test_fix_write_changes_the_pin_and_names_the_file(tmp_path, capsys, fix_runs):
+    repo = tmp_path / "app"
+    repo.mkdir()
+    (repo / "requirements.txt").write_text(pins("3.0.0"))
+    code = cli.main(["doctor", str(repo), "--fix", "--write", "--out", str(tmp_path / "r.json")])
+    text = capsys.readouterr().out
+    assert code == 1
+    assert (repo / "requirements.txt").read_text() == pins("3.1.0")
+    assert "Changed requirements.txt." in text
+
+
+def test_fix_without_write_leaves_the_file_alone(tmp_path, capsys, fix_runs):
+    repo = tmp_path / "app"
+    repo.mkdir()
+    (repo / "requirements.txt").write_text(pins("3.0.0"))
+    cli.main(["doctor", str(repo), "--fix", "--out", str(tmp_path / "r.json")])
+    text = capsys.readouterr().out
+    assert (repo / "requirements.txt").read_text() == pins("3.0.0")
+    assert "+openinference-instrumentation-anthropic==3.1.0\n" in text
+
+
+def test_fix_with_json_adds_the_fixes(tmp_path, capsys, fix_runs):
+    repo = tmp_path / "app"
+    repo.mkdir()
+    (repo / "requirements.txt").write_text(pins("3.0.0"))
+    cli.main(["doctor", str(repo), "--fix", "--json", "--out", str(tmp_path / "r.json")])
+    doc = json.loads(capsys.readouterr().out)
+    assert [(f["class"], f["kind"]) for f in doc["fixes"]] == [("ST01", "upgrade")]
+    assert "changed" not in doc
+
+
+def test_json_without_fix_has_no_fixes(tmp_path, capsys, fix_runs):
+    repo = tmp_path / "app"
+    repo.mkdir()
+    (repo / "requirements.txt").write_text(pins("3.0.0"))
+    cli.main(["doctor", str(repo), "--json", "--out", str(tmp_path / "r.json")])
+    assert "fixes" not in json.loads(capsys.readouterr().out)
+
+
+@pytest.mark.parametrize("args", [["--write"], ["--fix", "--fast"], ["--fix", "--base", "HEAD~1"]])
+def test_fix_refuses_flags_it_cannot_serve(tmp_path, capsys, args):
+    assert cli.main(["doctor", str(tmp_path), *args]) == 2
+    assert "--fix" in capsys.readouterr().err
