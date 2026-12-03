@@ -30,6 +30,9 @@ class BugClass:
     dashboard: str  # What a person sees on a dashboard because of this bug.
     instances: tuple[Instance, ...] = ()
     remedy: str = ""  # What an application can do today, when that does not wait for a release.
+    # The remedy as environment variables, when it is one, so `doctor --fix` can print it. Pairs and
+    # not a dict, so the class stays hashable.
+    env: tuple[tuple[str, str], ...] = ()
 
 
 def _i(label: str, url: str, credit: str) -> Instance:
@@ -93,6 +96,7 @@ CLASSES = (
         ),
         "Let one side report the call: set ANTHROPIC_OPEN_TELEMETRY=false, or pass "
         "open_telemetry=False to the client.",
+        env=(("ANTHROPIC_OPEN_TELEMETRY", "false"),),
     ),
     BugClass(
         "ST03",
