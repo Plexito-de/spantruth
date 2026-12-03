@@ -35,13 +35,16 @@ DEFAULT_RELEASES = 5
 # One release of one package costs about 3 CPU-minutes for 45 cells. 10 releases of the 14 packages
 # is about 7 CPU-hours, which a 4-core runner just fits in the job limit of 6 hours.
 MAX_RELEASES = 10
-# Modules that render or read results. A change in them does not change a verdict, so it does not
-# invalidate the entries of an earlier table.
+# Modules that render or read results, and the version string. A change in them does not change a
+# verdict, so it does not invalidate the entries of an earlier table.
 PRESENTATION = {
+    "__init__",
     "cli",
     "doctor",
+    "doctor_base",
     "history",
     "impact",
+    "mcp",
     "paths",
     "report",
     "site",

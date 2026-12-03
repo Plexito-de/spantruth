@@ -65,7 +65,7 @@ Each release from 0.6.0 on is also an image, `ghcr.io/plexito-de/spantruth:<vers
 3.12, uv and spantruth, and runs as a user without root. Use it when you do not want to install uv:
 
 ```sh
-docker run --rm -v "$PWD:/work:ro" -v spantruth-cache:/cache ghcr.io/plexito-de/spantruth:0.6.0 doctor
+docker run --rm -v "$PWD:/work:ro" -v spantruth-cache:/cache ghcr.io/plexito-de/spantruth:0.7.0 doctor
 ```
 
 - `-v "$PWD:/work:ro"` gives `doctor` your project, read-only. It reads the lock file there and writes
@@ -135,8 +135,8 @@ appears on [the changes page](https://plexito-de.github.io/spantruth/changes.htm
 ## Check each dependency bump
 
 Dependabot and Renovate open a pull request for each new release. This workflow runs `doctor` on
-those pull requests and keeps one comment up to date with what the bump fixes or adds. The `only-on-dependency-change`
-input is new after v0.6.0: it ships in v0.7.0, the tag the example uses.
+those pull requests and keeps one comment up to date with what the bump fixes or adds.
+The `only-on-dependency-change` input needs v0.7.0 or later.
 
 ```yaml
 name: spantruth
