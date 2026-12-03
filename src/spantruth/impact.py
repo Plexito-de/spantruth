@@ -67,6 +67,9 @@ PRICED: dict[str, frozenset[str]] = {
             "candidatesTokensDetails.TEXT",
         }
     ),
+    # Bedrock Converse. The cache counts stay unpriced until a scenario sends them and its truth
+    # decides how they relate to `inputTokens`.
+    "bedrock": frozenset({"inputTokens", "outputTokens", "totalTokens"}),
 }
 # Azure OpenAI bills the Chat Completions usage fields, at the deployment's rates.
 PRICED["azure"] = PRICED["openai"]
@@ -88,6 +91,9 @@ STANDARD: dict[str, dict[str, frozenset[str]]] = {
     "gemini": {
         "serviceTier": frozenset({"standard"}),  # `flex` and `priority` have other rates
     },
+    # Converse sends its tier as objects, `serviceTier.type` and `performanceConfig.latency`. No
+    # value is known to be standard yet, so a response that sends either one is named.
+    "bedrock": {"serviceTier": frozenset(), "performanceConfig": frozenset()},
 }
 
 

@@ -1,0 +1,152 @@
+"""Amazon Bedrock Converse wire format (`Converse`, `ConverseStream`): builders, framing and truth.
+
+Shapes follow the Bedrock Runtime service model that botocore ships (`ConverseResponse`, and the
+events of `ConverseStreamOutput`). tests/test_bedrock.py checks every fixture against those shapes
+and parses it with botocore's own parsers, so a fixture the SDK would read differently fails.
+
+`Converse` answers one JSON document. `ConverseStream` answers an AWS event stream
+(`application/vnd.amazon.eventstream`): binary frames, each with a prelude, headers, a JSON payload
+and two CRC32 checksums. The events come in this order: `messageStart`, a `contentBlockDelta` per
+text part, `contentBlockStop`, `messageStop` with the stop reason, and `metadata` with the usage.
+So a stream carries its token counts only in its last event.
+
+Converse names no model and no completion id in its response. The model is the `modelId` of the
+request path, and the request id is an HTTP header, not part of the answer. So the response model
+and the response id are not graded.
+"""
+
+from __future__ import annotations
+
+import binascii
+import json
+import struct
+
+from .model import Event, Response, Truth
+
+# Every Bedrock response carries a request id header. botocore reads it into ResponseMetadata.
+REQUEST_ID = "a1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+HEADERS = {"x-amzn-RequestId": REQUEST_ID}
+CONTENT_TYPE = "application/vnd.amazon.eventstream"
+# Header value type 7 is a string: a two-byte length, then UTF-8 bytes.
+_STRING = 7
+
+
+def _header(name: str, value: str) -> bytes:
+    raw_name, raw_value = name.encode(), value.encode()
+    return (
+        struct.pack("!B", len(raw_name))
+        + raw_name
+        + struct.pack("!BH", _STRING, len(raw_value))
+        + raw_value
+    )
+
+
+def frame(payload: dict, event_type: str) -> bytes:
+    """One event-stream message: the prelude and its CRC, the headers, the payload, the CRC.
+
+    The prelude is the total length and the headers length, as big-endian 32-bit integers. The
+    prelude CRC covers those 8 bytes. The message CRC covers every byte before it.
+    """
+    headers = (
+        _header(":event-type", event_type)
+        + _header(":content-type", "application/json")
+        + _header(":message-type", "event")
+    )
+    body = json.dumps(payload, separators=(",", ":")).encode()
+    total = 4 + 4 + 4 + len(headers) + len(body) + 4
+    prelude = struct.pack("!II", total, len(headers))
+    prelude += struct.pack("!I", binascii.crc32(prelude))
+    message = prelude + headers + body
+    return message + struct.pack("!I", binascii.crc32(message))
+
+
+def _usage(input_tokens: int, output_tokens: int) -> dict:
+    return {
+        "inputTokens": input_tokens,
+        "outputTokens": output_tokens,
+        "totalTokens": input_tokens + output_tokens,
+    }
+
+
+def response(
+    *, text: str, stop: str, input_tokens: int, output_tokens: int, latency_ms: int = 412
+) -> Response:
+    return Response(
+        headers=HEADERS,
+        body={
+            "output": {"message": {"role": "assistant", "content": [{"text": text}]}},
+            "stopReason": stop,
+            "usage": _usage(input_tokens, output_tokens),
+            "metrics": {"latencyMs": latency_ms},
+        },
+    )
+
+
+def events(
+    *,
+    parts: tuple[str, ...],
+    stop: str,
+    input_tokens: int,
+    output_tokens: int,
+    latency_ms: int = 389,
+    drop_after: int | None = None,
+) -> Response:
+    """A ConverseStream answer. Each Event's `event` is the frame's `:event-type` header."""
+    stream = [Event({"role": "assistant"}, "messageStart")]
+    stream += [
+        Event({"delta": {"text": part}, "contentBlockIndex": 0}, "contentBlockDelta")
+        for part in parts
+    ]
+    stream += [
+        Event({"contentBlockIndex": 0}, "contentBlockStop"),
+        Event({"stopReason": stop}, "messageStop"),
+        Event(
+            {"usage": _usage(input_tokens, output_tokens), "metrics": {"latencyMs": latency_ms}},
+            "metadata",
+        ),
+    ]
+    return Response(headers=HEADERS, events=tuple(stream), drop_after=drop_after)
+
+
+def error(status: int, code: str, message: str) -> Response:
+    """An error as Bedrock sends it: the code in `x-amzn-ErrorType`, the text in the body."""
+    return Response(
+        status=status,
+        headers=HEADERS
+        | {"x-amzn-ErrorType": f"{code}:http://internal.amazon.com/coral/com.amazon.bedrock/"},
+        body={"message": message},
+    )
+
+
+def _tokens(usage: dict) -> dict:
+    return {"input_tokens": usage["inputTokens"], "output_tokens": usage["outputTokens"]}
+
+
+def truth(request_model: str, response: Response, read_events: int | None = None) -> Truth:
+    """Derive the truth from what the app received. Only consumed events count in a stream.
+
+    The usage is in the last event, so an app that leaves early has read no count, and both
+    counts are unread: reporting one proves the library read past the point where the app stopped.
+    """
+    if response.status >= 400:
+        return Truth(request_model=request_model, error=f"HTTP {response.status}")
+    if response.body is not None:
+        body = response.body
+        return Truth(
+            request_model=request_model,
+            finish_reasons=(body["stopReason"],),
+            **_tokens(body["usage"]),
+        )
+    if response.reaches_drop(read_events):
+        return Truth(request_model=request_model, error="connection dropped")
+    seen = response.consumed(read_events)
+    stops = tuple(e.json["stopReason"] for e in seen if e.event == "messageStop")
+    usage = [e.json["usage"] for e in seen if e.event == "metadata"]
+    final = _tokens(response.stream[-1].json["usage"])
+    known = _tokens(usage[-1]) if usage else {}
+    return Truth(
+        request_model=request_model,
+        finish_reasons=stops or None,
+        unread_counts=() if usage else tuple(final.values()),
+        **known,
+    )

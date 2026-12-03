@@ -84,6 +84,7 @@ def test_a_subject_with_no_package_of_its_own_tracks_its_sdk():
         "opentelemetry-instrumentation-openai",
         "opentelemetry-instrumentation-anthropic",
         "opentelemetry-instrumentation-google-generativeai",
+        "opentelemetry-instrumentation-bedrock",
     ]
 
 
@@ -450,12 +451,14 @@ def test_fast_says_when_the_projects_sdk_differs_from_the_tables():
 def test_the_table_names_the_sdk_versions_each_subject_ran_with():
     assert history.sdk_pins(subjects.load("openlit")) == {
         "anthropic": "0.125.0",
+        "boto3": "1.44.18",
         "google-genai": "3.6.1",
         "openai": "2.54.0",
     }
     # The google-genai instrumentation that Logfire calls declares google-genai < 3.
     assert history.sdk_pins(subjects.load("logfire")) == {
         "anthropic": "2.4.0",
+        "boto3": "1.44.18",
         "google-genai": "2.34.0",
         "openai": "3.42.1",
     }

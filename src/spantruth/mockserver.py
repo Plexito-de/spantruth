@@ -12,11 +12,12 @@ import json
 import socket
 import sys
 import threading
+import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from types import TracebackType
 from typing import cast
 
-from . import scenarios
+from . import scenarios, wire_bedrock
 from .model import Event, Response, Scenario
 
 
@@ -66,6 +67,19 @@ def _azure_route(sc: Scenario, path: str) -> str | None:
     return None
 
 
+def _bedrock_route(sc: Scenario, path: str) -> str | None:
+    """Why a Bedrock request went to the wrong operation or model, or None when it is right.
+
+    A stream is `/model/{modelId}/converse-stream`, a single response `/model/{modelId}/converse`.
+    botocore escapes the model id in the path, so the `:` of a version arrives as `%3A`.
+    """
+    route = urllib.parse.unquote(path.partition("?")[0])
+    operation = "converse-stream" if sc.stream else "converse"
+    if not route.endswith(f"/model/{sc.request_model}/{operation}"):
+        return f"{sc.id} expects /model/{sc.request_model}/{operation}, not {route}"
+    return None
+
+
 class _Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
@@ -95,6 +109,10 @@ class _Handler(BaseHTTPRequestHandler):
         if sc.provider == "azure" and (problem := _azure_route(sc, self.path)):
             self._json(404, {"error": {"code": "DeploymentNotFound", "message": problem}})
             return
+        if sc.provider == "bedrock" and (problem := _bedrock_route(sc, self.path)):
+            headers = {"x-amzn-ErrorType": "UnknownOperationException"}
+            self._json(404, {"message": problem}, headers)
+            return
         self.owner.record(sc.id, self.path, request)
         retry_header = self.headers.get("x-stainless-retry-count")
         retry_count = (
@@ -107,7 +125,7 @@ class _Handler(BaseHTTPRequestHandler):
         if response.body is not None:
             self._json(response.status, response.body, response.headers)
         else:
-            self._stream(response)
+            self._stream(response, sc.provider)
 
     def _json(self, status: int, body: dict, headers: dict[str, str] | None = None) -> None:
         payload = json.dumps(body).encode()
@@ -120,9 +138,12 @@ class _Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(payload)
 
-    def _stream(self, response: Response) -> None:
+    def _stream(self, response: Response, provider: str) -> None:
+        bedrock = provider == "bedrock"
         self.send_response(response.status)
-        self.send_header("content-type", "text/event-stream")
+        self.send_header(
+            "content-type", wire_bedrock.CONTENT_TYPE if bedrock else "text/event-stream"
+        )
         self.send_header("transfer-encoding", "chunked")
         self.send_header("x-request-id", "req_spantruth")
         for k, v in response.headers.items():
@@ -131,7 +152,7 @@ class _Handler(BaseHTTPRequestHandler):
         events = response.events or ()
         drop = response.drop_after
         for event in events[:drop]:
-            chunk = _sse(event)
+            chunk = wire_bedrock.frame(event.json, event.event or "") if bedrock else _sse(event)
             self.wfile.write(f"{len(chunk):x}\r\n".encode() + chunk + b"\r\n")
             self.wfile.flush()
         if drop is not None:

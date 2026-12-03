@@ -12,7 +12,7 @@ from opentelemetry.sdk.trace import TracerProvider
 from opentelemetry.sdk.trace.export import SimpleSpanProcessor
 from opentelemetry.trace import StatusCode
 
-from spantruth import scenarios
+from spantruth import calls, scenarios
 from spantruth.mockserver import MockServer
 from spantruth.receiver import Receiver
 
@@ -27,6 +27,15 @@ def mock():
 
 def _consume(sc, mock):
     """Run the scenario through the real SDK. Return (events or response, exception)."""
+    if sc.provider == "bedrock":
+        client = calls._bedrock_client(mock.base_url(sc))
+        kw = {"modelId": sc.request_model, "messages": calls.BEDROCK_PROMPT}
+        try:
+            if sc.stream:
+                return list(client.converse_stream(**kw)["stream"]), None
+            return client.converse(**kw), None
+        except Exception as exc:
+            return None, exc
     if sc.provider == "gemini":
         client = genai.Client(
             api_key="test", http_options=genai.types.HttpOptions(base_url=mock.base_url(sc))
@@ -88,6 +97,8 @@ def test_every_fixture_round_trips_through_the_real_sdk(sc, mock):
     if sc.response.status == 429:
         if sc.provider == "gemini":
             assert type(exc).__name__ == "ClientError" and exc.status == "RESOURCE_EXHAUSTED"
+        elif sc.provider == "bedrock":
+            assert type(exc).__name__ == "ThrottlingException"
         else:
             assert type(exc).__name__ == "RateLimitError"
     elif sc.expects_error:
@@ -98,6 +109,8 @@ def test_every_fixture_round_trips_through_the_real_sdk(sc, mock):
         )
     elif sc.provider == "gemini":
         assert exc is None and result.response_id == sc.response.body["responseId"]
+    elif sc.provider == "bedrock":
+        assert exc is None and result["usage"] == sc.response.body["usage"]
     else:
         assert exc is None and result.id == sc.response.body["id"]
 
