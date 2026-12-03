@@ -3,6 +3,7 @@
 import json
 import re
 import struct
+from html import escape
 from pathlib import Path
 
 from test_report import doc
@@ -370,3 +371,142 @@ def test_the_report_and_the_bug_page_link_the_choose_page():
     assert 'href="choose.html"' in report.html(doc())
     assert 'href="choose.html"' in report.bugs_html(doc())
     assert "choose.html" in report.bug_pages(doc())
+
+
+def latest_doc(verdict: str = "pass") -> dict:
+    """The same library at its latest release, where the finding of `doc()` may be gone."""
+    d = doc()
+    d["mode"] = "latest"
+    d["subjects"]["lib"]["versions"] = {"lib": "2.0"}
+    cell = d["subjects"]["lib"]["cells"]["anthropic/stream"]
+    cell["verdict"] = verdict
+    if verdict == "pass":
+        cell["checks"] = []
+    return d
+
+
+ENDPOINT = "https://plexito-de.github.io/spantruth/badges/lib.json"
+
+
+def test_one_library_page_per_library_and_none_for_a_control():
+    pages = report.library_pages(doc(), latest_doc())
+    assert set(pages) == {"libraries/lib.html"}
+
+
+def test_a_directory_subject_or_an_unsafe_name_gets_no_library_page():
+    d = doc()
+    d["subjects"]["lib"]["ref"] = "./my-lib"
+    d["subjects"]["../x"] = {**doc()["subjects"]["lib"], "ref": "../x"}
+    d["subjects"]["Bad Name"] = {**doc()["subjects"]["lib"], "ref": "Bad Name"}
+    assert report.library_pages(d) == {}
+
+
+def test_a_library_page_has_its_question_as_title_and_a_description_naming_it():
+    d = doc()
+    d["subjects"]["lib"]["title"] = "OpenLLMetry"
+    page = report.library_pages(d)["libraries/lib.html"]
+    assert "<title>Does OpenLLMetry report the right token counts?</title>" in page
+    assert re.search(r'<meta name="description" content="[^"]*OpenLLMetry', page)
+    assert (
+        '<link rel="canonical" href="https://plexito-de.github.io/spantruth/libraries/lib.html">'
+        in page
+    )
+
+
+def test_a_library_page_shows_the_findings_at_pinned_and_at_latest_versions():
+    page = report.library_pages(doc(), latest_doc("wrong"))["libraries/lib.html"]
+    anchor = report.finding_id("lib", "anthropic/stream", "output_tokens")
+    assert f'href="../index.html#{anchor}"' in page
+    assert f'href="../latest.html#{anchor}"' in page
+    assert "lib 1.0" in page and "lib 2.0" in page
+
+
+def test_a_library_page_says_when_the_latest_release_passes_or_did_not_run():
+    page = report.library_pages(doc(), latest_doc())["libraries/lib.html"]
+    assert "../latest.html#" not in page
+    assert "1 of 1 graded cells pass" in page
+    assert "No results at the latest releases" in report.library_pages(doc())["libraries/lib.html"]
+
+
+def test_a_library_page_links_the_bug_classes_it_shows():
+    page = report.library_pages(doc(), latest_doc())["libraries/lib.html"]
+    (bug,) = {f["bug_class"] for f in report.findings(doc(), [])}
+    assert f'href="../bugs/{bugclasses.slug(bug)}.html"' in page
+
+
+def test_a_library_page_credits_its_upstream_fixes():
+    page = site.render_library("lib", doc(), latest_doc(), [fixed(), fixed(subject="other")])
+    assert "alice" in page and "bob" in page
+    assert 'href="../fixes.html#lib-12"' in page
+    assert page.count("lib-anthropic 3.1.0") == 1
+
+
+def test_a_library_page_escapes_every_value_and_has_the_site_footer():
+    d = doc()
+    d["subjects"]["lib"]["notes"] = HOSTILE
+    d["subjects"]["lib"]["versions"] = {HOSTILE: HOSTILE}
+    d["subjects"]["lib"]["error"] = HOSTILE
+    page = site.render_library("lib", d, latest_doc(), [fixed(fixed_by="x", note=HOSTILE)])
+    assert HOSTILE not in page
+    assert "<script" not in page
+    assert 'href="https://github.com/Plexito-de/spantruth">source</a>' in page
+    assert "star it on GitHub</a>" in page
+
+
+def test_the_badge_snippet_names_the_endpoint_of_its_subject():
+    snippet = report.badge_markdown("lib")
+    assert f"https://img.shields.io/endpoint?url={ENDPOINT}" in snippet
+    assert snippet.startswith("[![spantruth](")
+    assert "libraries/lib.html" in snippet
+
+
+def test_a_library_page_shows_the_badge_and_its_snippet():
+    page = report.library_pages(doc(), latest_doc())["libraries/lib.html"]
+    assert f'<img src="https://img.shields.io/endpoint?url={ENDPOINT}"' in page
+    assert f"<code>{escape(report.badge_markdown('lib'))}</code>" in page
+
+
+def test_the_latest_report_shows_each_library_badge_and_links_its_page():
+    page = report.html(latest_doc("wrong"))
+    assert f'<img src="https://img.shields.io/endpoint?url={ENDPOINT}"' in page
+    assert f"<code>{escape(report.badge_markdown('lib'))}</code>" in page
+    assert "badges/control-honest.json" not in page
+    assert 'href="https://plexito-de.github.io/spantruth/libraries/lib.html"' in page
+
+
+def test_the_pinned_report_links_each_library_page_and_loads_no_badge():
+    page = report.html(doc())
+    assert 'href="https://plexito-de.github.io/spantruth/libraries/lib.html"' in page
+    assert "src=" not in page
+
+
+def test_the_sitemap_lists_each_library_page_and_the_span_checker():
+    xml = site.sitemap(["lib", "other"])
+    for path in ("spans.html", "libraries/lib.html", "libraries/other.html"):
+        assert f"<loc>https://plexito-de.github.io/spantruth/{path}</loc>" in xml
+    assert "libraries/lib.html" in report.bug_pages(doc())["sitemap.xml"]
+
+
+def test_the_report_command_writes_the_library_pages(tmp_path):
+    pinned, latest = tmp_path / "pinned.json", tmp_path / "latest.json"
+    pinned.write_text(json.dumps(doc()))
+    latest.write_text(json.dumps(latest_doc()))
+    out = tmp_path / "site"
+    args = ["report", str(pinned), "--libraries", str(out), "--latest-results", str(latest)]
+    assert cli.main(args) == 0
+    page = (out / "libraries" / "lib.html").read_text()
+    assert "lib 2.0" in page
+    assert not (out / "libraries" / "control-honest.html").exists()
+
+
+def test_the_nightly_job_writes_the_library_pages_from_both_runs():
+    import yaml
+
+    workflow = Path(__file__).parent.parent / ".github" / "workflows" / "report.yml"
+    steps = yaml.safe_load(workflow.read_text())["jobs"]["run"]["steps"]
+    (render,) = [s for s in steps if s.get("name") == "Render"]
+    command = " ".join(render["run"].replace("\\\n", " ").split())
+    assert (
+        "spantruth report site/pinned.json --html site/index.html --bugs site/bugs.html "
+        "--libraries site --latest-results site/latest.json" in command
+    )
