@@ -1,0 +1,14 @@
+/* The span checker's findings table. The page's other styles are check.css. */
+.findings td:nth-child(4) code{overflow-wrap:normal;white-space:nowrap}
+.findings td:nth-child(1){min-width:9em}
+.findings code.name{overflow-wrap:normal}
+@media (min-width:641px){.findings td:nth-child(5){white-space:nowrap}}
+@media (max-width:640px){
+.findings thead{display:none}
+.findings tr,.findings td{display:block}
+.findings tr{padding:10px 0;border-bottom:1px solid var(--line)}
+.findings tr:last-child{border-bottom:0}
+.findings td{border:0;padding:3px 12px}
+.findings td::before{content:attr(data-label);display:block;font-size:12px;font-weight:600;
+color:var(--muted)}
+}

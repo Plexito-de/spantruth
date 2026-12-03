@@ -1,0 +1,338 @@
+{
+    "name": "Messages.create",
+    "context": {
+        "trace_id": "0xc6bafb0747ec07c4076ddf6303edc313",
+        "span_id": "0x31834ced05769ac7",
+        "trace_state": "[]"
+    },
+    "kind": "SpanKind.INTERNAL",
+    "parent_id": "0xf4f1a36abb2d8613",
+    "start_time": "2025-11-24T16:00:00.000100Z",
+    "end_time": "2025-11-24T16:00:00.001100Z",
+    "status": {
+        "status_code": "UNSET"
+    },
+    "attributes": {
+        "http.request.method": "POST"
+    },
+    "events": [],
+    "links": [],
+    "resource": {
+        "attributes": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "c8efb32b-7299-47f7-af82-f596e725c232",
+            "service.name": "demo"
+        },
+        "schema_url": ""
+    }
+}
+{
+    "name": "chat claude-sonnet-4-5",
+    "context": {
+        "trace_id": "0xc6bafb0747ec07c4076ddf6303edc313",
+        "span_id": "0xf4f1a36abb2d8613",
+        "trace_state": "[]"
+    },
+    "kind": "SpanKind.INTERNAL",
+    "parent_id": null,
+    "start_time": "2025-11-24T16:00:00.000000Z",
+    "end_time": "2025-11-24T16:00:00.005000Z",
+    "status": {
+        "status_code": "UNSET"
+    },
+    "attributes": {
+        "gen_ai.operation.name": "chat",
+        "gen_ai.provider.name": "anthropic",
+        "gen_ai.usage.input_tokens": 1000,
+        "gen_ai.usage.output_tokens": 200,
+        "gen_ai.response.finish_reasons": [
+            "end_turn"
+        ]
+    },
+    "events": [],
+    "links": [],
+    "resource": {
+        "attributes": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "c8efb32b-7299-47f7-af82-f596e725c232",
+            "service.name": "demo"
+        },
+        "schema_url": ""
+    }
+}
+{
+    "name": "chat claude-sonnet-4-5",
+    "context": {
+        "trace_id": "0x35323491163edc8169ca9639ec455067",
+        "span_id": "0x5067666fcc97dc90",
+        "trace_state": "[]"
+    },
+    "kind": "SpanKind.INTERNAL",
+    "parent_id": "0x8731ac8ec11bd5da",
+    "start_time": "2025-11-24T16:00:00.000000Z",
+    "end_time": "2025-11-24T16:00:00.001000Z",
+    "status": {
+        "status_code": "UNSET"
+    },
+    "attributes": {
+        "gen_ai.operation.name": "chat",
+        "gen_ai.provider.name": "anthropic",
+        "gen_ai.usage.input_tokens": 1000,
+        "gen_ai.usage.output_tokens": 200,
+        "gen_ai.response.finish_reasons": [
+            "end_turn"
+        ]
+    },
+    "events": [],
+    "links": [],
+    "resource": {
+        "attributes": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "c8efb32b-7299-47f7-af82-f596e725c232",
+            "service.name": "demo"
+        },
+        "schema_url": ""
+    }
+}
+{
+    "name": "chat claude-sonnet-4-5",
+    "context": {
+        "trace_id": "0x35323491163edc8169ca9639ec455067",
+        "span_id": "0x29a47e58c5d9a400",
+        "trace_state": "[]"
+    },
+    "kind": "SpanKind.INTERNAL",
+    "parent_id": "0x8731ac8ec11bd5da",
+    "start_time": "2025-11-24T16:00:00.002000Z",
+    "end_time": "2025-11-24T16:00:00.003000Z",
+    "status": {
+        "status_code": "UNSET"
+    },
+    "attributes": {
+        "gen_ai.operation.name": "chat",
+        "gen_ai.provider.name": "anthropic",
+        "gen_ai.usage.input_tokens": 1000,
+        "gen_ai.usage.output_tokens": 200,
+        "gen_ai.response.finish_reasons": [
+            "end_turn"
+        ]
+    },
+    "events": [],
+    "links": [],
+    "resource": {
+        "attributes": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "c8efb32b-7299-47f7-af82-f596e725c232",
+            "service.name": "demo"
+        },
+        "schema_url": ""
+    }
+}
+{
+    "name": "invoke_agent planner",
+    "context": {
+        "trace_id": "0x35323491163edc8169ca9639ec455067",
+        "span_id": "0x8731ac8ec11bd5da",
+        "trace_state": "[]"
+    },
+    "kind": "SpanKind.INTERNAL",
+    "parent_id": null,
+    "start_time": "2025-11-24T16:00:00.000000Z",
+    "end_time": "2025-11-24T16:00:00.005000Z",
+    "status": {
+        "status_code": "UNSET"
+    },
+    "attributes": {
+        "gen_ai.operation.name": "invoke_agent"
+    },
+    "events": [],
+    "links": [],
+    "resource": {
+        "attributes": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "c8efb32b-7299-47f7-af82-f596e725c232",
+            "service.name": "demo"
+        },
+        "schema_url": ""
+    }
+}
+{
+    "name": "chat claude-haiku-4-5",
+    "context": {
+        "trace_id": "0xa86cef9712958d621e36460e011a49ce",
+        "span_id": "0x4b7acc4913abe005",
+        "trace_state": "[]"
+    },
+    "kind": "SpanKind.INTERNAL",
+    "parent_id": null,
+    "start_time": "2025-11-24T16:00:00.000000Z",
+    "end_time": "2025-11-24T16:00:00.001000Z",
+    "status": {
+        "status_code": "UNSET"
+    },
+    "attributes": {
+        "gen_ai.operation.name": "chat",
+        "gen_ai.provider.name": "anthropic",
+        "gen_ai.response.finish_reasons": [
+            "end_turn"
+        ],
+        "gen_ai.usage.input_tokens": 1000,
+        "gen_ai.usage.cache_read.input_tokens": 900,
+        "gen_ai.usage.output_tokens": 20
+    },
+    "events": [],
+    "links": [],
+    "resource": {
+        "attributes": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "c8efb32b-7299-47f7-af82-f596e725c232",
+            "service.name": "demo"
+        },
+        "schema_url": ""
+    }
+}
+{
+    "name": "chat gpt-4.1",
+    "context": {
+        "trace_id": "0xfe5ef1ce87af9cdaa651bfb5b60c7cde",
+        "span_id": "0x36d541bb7027bcd5",
+        "trace_state": "[]"
+    },
+    "kind": "SpanKind.INTERNAL",
+    "parent_id": null,
+    "start_time": "2025-11-24T16:00:00.000000Z",
+    "end_time": "2025-11-24T16:00:00.001000Z",
+    "status": {
+        "status_code": "UNSET"
+    },
+    "attributes": {
+        "gen_ai.operation.name": "chat",
+        "gen_ai.provider.name": "anthropic",
+        "gen_ai.usage.input_tokens": 1000,
+        "gen_ai.usage.output_tokens": 200,
+        "gen_ai.response.finish_reasons": [
+            "max_tokens"
+        ]
+    },
+    "events": [],
+    "links": [],
+    "resource": {
+        "attributes": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "c8efb32b-7299-47f7-af82-f596e725c232",
+            "service.name": "demo"
+        },
+        "schema_url": ""
+    }
+}
+{
+    "name": "chat gpt-4.1-mini",
+    "context": {
+        "trace_id": "0x2ede4e8a22ee7bf73af4bebf30c2f447",
+        "span_id": "0x9798062eb685c024",
+        "trace_state": "[]"
+    },
+    "kind": "SpanKind.INTERNAL",
+    "parent_id": null,
+    "start_time": "2025-11-24T16:00:00.000000Z",
+    "end_time": "2025-11-24T16:00:00.001000Z",
+    "status": {
+        "status_code": "ERROR",
+        "description": "429"
+    },
+    "attributes": {
+        "gen_ai.operation.name": "chat",
+        "gen_ai.provider.name": "anthropic",
+        "error.type": "RateLimitError"
+    },
+    "events": [],
+    "links": [],
+    "resource": {
+        "attributes": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "c8efb32b-7299-47f7-af82-f596e725c232",
+            "service.name": "demo"
+        },
+        "schema_url": ""
+    }
+}
+{
+    "name": "chat gpt-4.1-nano",
+    "context": {
+        "trace_id": "0x7cd9f2c7ef5cc0669f63109fd3abba2f",
+        "span_id": "0x5a200f4748a8a23a",
+        "trace_state": "[]"
+    },
+    "kind": "SpanKind.INTERNAL",
+    "parent_id": null,
+    "start_time": "2025-11-24T16:00:00.000000Z",
+    "end_time": "2025-11-24T16:00:00.001000Z",
+    "status": {
+        "status_code": "ERROR",
+        "description": "429"
+    },
+    "attributes": {
+        "gen_ai.operation.name": "chat",
+        "gen_ai.provider.name": "anthropic",
+        "error.type": "APIConnectionError"
+    },
+    "events": [],
+    "links": [],
+    "resource": {
+        "attributes": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "c8efb32b-7299-47f7-af82-f596e725c232",
+            "service.name": "demo"
+        },
+        "schema_url": ""
+    }
+}
+{
+    "name": "chat gpt-4.1 stream",
+    "context": {
+        "trace_id": "0xfa15cddc5471a2789ec7b950258ef8fb",
+        "span_id": "0xd1b1e7081d907c3e",
+        "trace_state": "[]"
+    },
+    "kind": "SpanKind.INTERNAL",
+    "parent_id": null,
+    "start_time": "2025-11-24T16:00:00.000000Z",
+    "end_time": "2025-11-24T16:00:00.001000Z",
+    "status": {
+        "status_code": "UNSET"
+    },
+    "attributes": {
+        "gen_ai.operation.name": "chat",
+        "gen_ai.provider.name": "anthropic"
+    },
+    "events": [],
+    "links": [],
+    "resource": {
+        "attributes": {
+            "telemetry.sdk.language": "python",
+            "telemetry.sdk.name": "opentelemetry",
+            "telemetry.sdk.version": "1.45.2",
+            "service.instance.id": "c8efb32b-7299-47f7-af82-f596e725c232",
+            "service.name": "demo"
+        },
+        "schema_url": ""
+    }
+}
