@@ -1,6 +1,6 @@
 {
   "name": "spantruth",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Check the token counts and spans of your LLM instrumentation against the provider wire. Runs the spantruth Python CLI through uvx.",
   "license": "Apache-2.0",
   "homepage": "https://github.com/Plexito-de/spantruth",

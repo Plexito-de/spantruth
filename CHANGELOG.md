@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-04
+
 ### Added
 
 - A subject can run on Node.js with `driver = "node"`: npm builds its environment from its lock file, and the Node driver runs its `instrument.mjs` and `app.mjs`.
@@ -37,6 +39,8 @@ All notable changes to this project are documented here. The format follows
 
 - `doctor` orders classes with the same cost figure, and classes with no figure, by the number of
   scenarios that show them, most first. Before, they kept class order.
+- The version table keeps its entries when only the version string, `mcp` or `doctor_base` changes.
+  None of them changes a verdict, so a release no longer runs every library again.
 
 ### Fixed
 
@@ -362,7 +366,8 @@ All notable changes to this project are documented here. The format follows
 - Subjects: the OpenTelemetry GenAI instrumentation, OpenLLMetry and OpenInference.
 - A Markdown and a static HTML report.
 
-[Unreleased]: https://github.com/Plexito-de/spantruth/compare/v0.6.0...HEAD
+[Unreleased]: https://github.com/Plexito-de/spantruth/compare/v0.7.0...HEAD
+[0.7.0]: https://github.com/Plexito-de/spantruth/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Plexito-de/spantruth/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Plexito-de/spantruth/compare/v0.4.2...v0.5.0
 [0.4.2]: https://github.com/Plexito-de/spantruth/compare/v0.4.1...v0.4.2
