@@ -449,13 +449,26 @@ _REQUIREMENT = re.compile(
 )
 
 
-def _keeps(clause: str, low: str) -> bool:
-    """An upper bound or an exclusion stays, unless it shuts out the fixed release."""
+def _keeps(clause: str, low: str) -> bool | None:
+    """Whether a clause stays beside `>=low`. None when it shuts out `low` and cannot be dropped.
+
+    An upper bound or an exclusion that shuts out the fixed release is dropped. A compatible
+    release (`~=`), a wildcard (`==1.*`) or an arbitrary equality (`===`) also bounds the version
+    from above, so dropping it would widen the range silently: then there is no safe edit.
+    """
     want = _release(low)
     for op in ("<=", "!=", "<"):
         if clause.startswith(op):
             have = _release(clause[len(op) :])
             return {"<=": have >= want, "!=": have != want, "<": have > want}[op]
+    if clause.startswith("~="):
+        base = _release(clause[2:])
+        return (want >= base and want[: len(base) - 1] == base[:-1]) or None
+    if clause.startswith("==="):
+        return clause[3:] == low or None
+    if clause.startswith("==") and clause.endswith(".*"):
+        prefix = _release(clause[2:-2])
+        return want[: len(prefix)] == prefix or None
     return False
 
 
@@ -479,7 +492,10 @@ def require_at_least(requirement: str, name: str, low: str) -> str | None:
     if any(c.startswith("==") and not c.startswith("===") and "*" not in c for c in clauses):
         new = [f"=={low}"]
     else:
-        new = [f">={low}", *(c for c in clauses if _keeps(c.replace(" ", ""), low))]
+        kept = {c: _keeps(c.replace(" ", ""), low) for c in clauses}
+        if None in kept.values():
+            return None
+        new = [f">={low}", *(c for c, keep in kept.items() if keep)]
     joined = (", " if ", " in spec else ",").join(new)
     return f"{m['name']}{m['extras'] or ''}{lead}{joined}{trail}{m['rest'] or ''}"
 
@@ -536,7 +552,7 @@ def _fix_targets(path: Path) -> list[Path]:
         if path.name in LOCKS:
             path = path.parent
         else:
-            return [path]
+            return [] if path.is_symlink() else [path]
     found = [path / "pyproject.toml", *sorted(path.glob("requirements*.txt"))]
     found += sorted(path.glob("requirements/*.txt"))
     # --write rewrites these files, so a symbolic link, which could point anywhere, is never one.
@@ -550,10 +566,17 @@ def _replace(target: Path, text: str) -> None:
     """Write through a new file in the same directory, renamed over the target, so a link that
     appears between the check and the write is replaced, never followed."""
     with tempfile.NamedTemporaryFile(
-        "w", dir=target.parent, prefix=f".{target.name}.", delete=False
+        "w", dir=target.parent, prefix=f".{target.name}.", delete=False, newline=""
     ) as tmp:
         tmp.write(text)
+    shutil.copymode(target, tmp.name)
     Path(tmp.name).replace(target)
+
+
+def _read(target: Path) -> str:
+    """The file as it is on disk, line endings included, so --write keeps a CRLF file CRLF."""
+    with target.open(newline="") as f:
+        return f.read()
 
 
 def _terminal(text: str) -> str:
@@ -589,7 +612,7 @@ def _upgrade_fixes(path: Path, found: Found, spec: str) -> list[dict[str, Any]]:
     if m:
         home = path.parent if path.is_file() else path
         for target in _fix_targets(path):
-            old = target.read_text()
+            old = _read(target)
             new = _edit(target, old, m[1], m[2])
             if new != old:
                 label = _line(target.relative_to(home).as_posix())
@@ -645,11 +668,11 @@ def write_fixes(path: Path, fixes: list[dict[str, Any]]) -> list[str]:
     )
     for f in edits:
         target = targets[f["file"]]
-        old = texts.get(f["file"], target.read_text())
+        old = texts.get(f["file"], _read(target))
         texts[f["file"]] = _edit(target, old, f["package"], f["version"])
     changed = []
     for label, text in texts.items():
-        if text != targets[label].read_text():
+        if text != _read(targets[label]):
             _replace(targets[label], text)
             changed.append(label)
     return changed

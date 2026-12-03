@@ -1133,7 +1133,7 @@ def test_fix_edits_the_constraint_in_a_requirements_file_and_keeps_the_rest(tmp_
     [
         ("pkg==3.0.0", "pkg==3.1.0"),
         ("pkg>=3.0,<4", "pkg>=3.1.0,<4"),
-        ("pkg~=3.0", "pkg>=3.1.0"),
+        ("pkg~=3.0", "pkg>=3.1.0,~=3.0"),
         ("pkg", "pkg>=3.1.0"),
         (
             "pkg[extra] >=3.0 ; python_version >= '3.10'",
@@ -1259,3 +1259,34 @@ def test_fix_never_writes_through_a_symbolic_link(tmp_path: Path) -> None:
 
 def test_fix_diff_shows_control_characters_as_question_marks() -> None:
     assert doctor._terminal("+a\x1b[31mb\n-c") == "+a?[31mb\n-c"
+
+
+@pytest.mark.parametrize(
+    ("requirement", "expected"),
+    [
+        ("pkg~=1.2", "pkg>=1.3, ~=1.2".replace(", ", ",")),
+        ("pkg~=1.2.0", None),
+        ("pkg==1.*", "pkg>=1.3,==1.*"),
+        ("pkg==2.*", None),
+        ("pkg===1.2", None),
+    ],
+)
+def test_fix_never_widens_a_compatible_or_wildcard_bound(requirement, expected) -> None:
+    assert doctor.require_at_least(requirement, "pkg", "1.3") == expected
+
+
+def test_fix_write_keeps_crlf_and_the_file_mode(tmp_path: Path) -> None:
+    target = tmp_path / "requirements.txt"
+    target.write_bytes(b"pkg>=1.0\r\nother==2\r\n")
+    target.chmod(0o644)
+    doctor._replace(target, doctor._edit(target, doctor._read(target), "pkg", "1.3"))
+    assert target.read_bytes() == b"pkg>=1.3\r\nother==2\r\n"
+    assert target.stat().st_mode & 0o777 == 0o644
+
+
+def test_fix_refuses_an_explicit_symbolic_link(tmp_path: Path) -> None:
+    real = tmp_path / "real.txt"
+    real.write_text("pkg==1\n")
+    link = tmp_path / "requirements.txt"
+    link.symlink_to(real)
+    assert doctor._fix_targets(link) == []

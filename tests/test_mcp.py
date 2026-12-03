@@ -1,5 +1,6 @@
 """`spantruth mcp`: a coding agent asks doctor and reads the bug classes over MCP on stdio."""
 
+import io
 import json
 import subprocess
 import sys
@@ -168,3 +169,30 @@ def test_a_scripted_stdio_session_keeps_serving_after_a_bad_line(tmp_path):
     assert by_id[4]["error"]["code"] == -32601
     assert by_id[5]["result"] == {}
     assert tool_text(by_id[6])["exit_code"] == 2
+
+
+def test_deep_nesting_is_a_parse_error_not_a_crash() -> None:
+    out = mcp.handle("[" * 100_000 + "]" * 100_000)
+    assert out is not None
+    answer = json.loads(out)
+    assert answer["error"]["code"] == mcp.PARSE_ERROR
+
+
+def test_a_batch_gets_an_array_of_answers() -> None:
+    batch = [
+        {"jsonrpc": "2.0", "id": 1, "method": "ping"},
+        {"jsonrpc": "2.0", "method": "notifications/initialized"},
+        {"jsonrpc": "2.0", "id": 2, "method": "nope"},
+    ]
+    out = mcp.handle(json.dumps(batch))
+    assert out is not None
+    answers = json.loads(out)
+    assert [a["id"] for a in answers] == [1, 2]
+    assert "result" in answers[0] and answers[1]["error"]["code"] == mcp.METHOD_NOT_FOUND
+
+
+def test_bytes_that_are_not_utf8_get_a_parse_error() -> None:
+    raw = io.TextIOWrapper(io.BytesIO(b"\xff\xfe{\n"), encoding="utf-8", errors="replace")
+    out = io.StringIO()
+    mcp.serve(raw, out)
+    assert json.loads(out.getvalue())["error"]["code"] == mcp.PARSE_ERROR
