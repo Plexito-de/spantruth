@@ -38,6 +38,7 @@ NOT_GRADED = ("inconclusive", "n/a")
 CREDIT = (("reported_by", "reported by"), ("fixed_by", "fixed by"))
 
 # An absolute address: the action's HTML report is an artifact, with no page beside it.
+REPO_URL = "https://github.com/Plexito-de/spantruth"
 BUGS_URL = "https://plexito-de.github.io/spantruth/bugs.html"
 
 

@@ -142,6 +142,8 @@ def test_the_sitemap_lists_every_page_by_its_full_address():
         "fixes.html",
         "choose.html",
         "method.html",
+        "check.html",
+        "receipts.html",
         "bugs/false-ok.html",
     ):
         assert f"<loc>https://plexito-de.github.io/spantruth/{path}</loc>" in xml

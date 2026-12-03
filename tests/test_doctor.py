@@ -1064,3 +1064,11 @@ def test_json_upstream_issues_carry_the_credit(monkeypatch):
     )
     issue = double["upstream_issues"][0]
     assert (issue["reported_by"], issue["fixed_by"], issue["fix_url"]) == (None, None, None)
+
+
+def test_text_ends_with_the_star_ask_and_json_does_not() -> None:
+    summary = doctor.summarize(result_doc())
+    text = doctor.render_text(doctor.Found("uv.lock", {}), summary, "x")
+    assert text.splitlines()[-1].endswith(report.REPO_URL)
+    document = doctor.json_doc(doctor.Found("uv.lock", {}), summary, "x", 0)
+    assert report.REPO_URL not in json.dumps(document)
