@@ -1,0 +1,20 @@
+title = "Vercel AI SDK"
+homepage = "https://github.com/vercel/ai"
+providers = ["openai", "anthropic"]
+driver = "node"
+track = ["ai", "@ai-sdk/openai", "@ai-sdk/anthropic", "@ai-sdk/otel"]
+notes = "A framework on Node: the app calls generateText, or streamText and reads textStream, over @ai-sdk/openai in chat mode or @ai-sdk/anthropic, with baseURL at the fake provider. The documented setup since AI SDK 7: registerTelemetry(new OpenTelemetry()) from @ai-sdk/otel, which records every call once it is registered, on the global tracer provider. The app sets maxRetries to the scenario's retries (the AI SDK default is 2) and collects a stream error with onError, the callback the docs name for it, then raises it. The versions are pinned in package-lock.json. Not run yet: tools, cache, reasoning and thinking scenarios, the async scenarios (every Node call is async), the OpenAI Responses API and the SDK helpers, which are not AI SDK calls."
+# A first set: one answer, a stream, a stream the app leaves early, and the errors.
+scenarios = [
+  "openai/basic",
+  "openai/stream",
+  "openai/stream-early-exit",
+  "openai/rate-limited",
+  "openai/stream-dropped",
+  "anthropic/basic",
+  "anthropic/stream",
+  "anthropic/stream-early-exit",
+  "anthropic/rate-limited",
+  "anthropic/stream-error-event",
+  "anthropic/stream-dropped",
+]

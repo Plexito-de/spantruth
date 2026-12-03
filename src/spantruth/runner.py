@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -44,9 +45,12 @@ def _env(
     subject: subjects.Subject, otlp: str, shim: Path, content: dict[str, str] | None = None
 ) -> dict[str, str]:
     keep = {k: v for k, v in os.environ.items() if k in ("PATH", "HOME", "LANG", "TMPDIR")}
+    # Node's fetch ignores the proxy variables unless this is set (Node 22.21 and later).
+    node = {"NODE_USE_ENV_PROXY": "1"} if subject.driver == "node" else {}
     return (
         keep
         | OFFLINE
+        | node
         | {
             "OTEL_EXPORTER_OTLP_ENDPOINT": otlp,
             "OTEL_EXPORTER_OTLP_PROTOCOL": "http/protobuf",
@@ -60,12 +64,32 @@ def _env(
     )
 
 
+def launcher(subject: subjects.Subject, env: Path, tmp: Path) -> tuple[list[str], Path]:
+    """The command that starts the subject's driver, and the subject directory to give it.
+
+    `env` is the subject's environment: a python for a Python subject, the directory with
+    `node_modules` for a Node subject. Node resolves a bare `import` upward from the importing
+    file, so the driver and the subject's files are copied next to a link to that `node_modules`.
+    """
+    if subject.driver != "node":
+        return [str(env), "-P", "-m", "spantruth.driver"], subject.directory
+    work = tmp / "node"
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "node_modules").symlink_to(env / "node_modules", target_is_directory=True)
+    skip = shutil.ignore_patterns("node_modules", "package*.json")
+    shutil.copytree(subjects.NODE_DRIVER, work / "driver", ignore=skip)
+    shutil.copytree(subject.directory, work / "subject", ignore=skip)
+    return ["node", str(work / "driver" / "driver.mjs")], work / "subject"
+
+
 def _driver(
-    py: Path, args: list[str], env: dict[str, str], cwd: Path
+    py: Path | list[str], args: list[str], env: dict[str, str], cwd: Path
 ) -> subprocess.CompletedProcess:
+    """Run the driver: `py` is a python, or the whole command from `launcher`."""
+    command = py if isinstance(py, list) else [str(py), "-P", "-m", "spantruth.driver"]
     # -P and a scratch working directory: nothing in the caller's directory can shadow a module.
     return subprocess.run(
-        [str(py), "-P", "-m", "spantruth.driver", *args],
+        [*command, *args],
         env=env,
         cwd=cwd,
         capture_output=True,
@@ -106,22 +130,26 @@ def run_subject(
     if not ids:
         return out
     try:
-        py, versions = subjects.environment(subject, cache, latest, overrides)
-    except subprocess.CalledProcessError as exc:
+        # --with names Python packages. A Node subject's lock decides its versions.
+        own = () if subject.driver == "node" else overrides
+        env, versions = subjects.environment(subject, cache, latest, own)
+    except (subprocess.CalledProcessError, subjects.SubjectError) as exc:
         out["error"] = f"environment build failed: {exc}"
         return out
+    named = {subjects.package_name(r) for r in subjects.requirements(subject, False)}
     out["versions"] = {
+        # A Node environment reports only the subject's own dependencies already.
         k: v
         for k, v in versions.items()
-        if subjects.package_name(k)
-        in {subjects.package_name(r) for r in subjects.requirements(subject, False)}
+        if subject.driver == "node" or subjects.package_name(k) in named
     }
     with tempfile.TemporaryDirectory() as tmp:
         base_file = Path(tmp) / "baseline.json"
+        py, directory = launcher(subject, env, Path(tmp))
         try:
             proc = _driver(
                 py,
-                baseline_args(subject, ids, mock.url, base_file),
+                baseline_args(subject, ids, mock.url, base_file, directory),
                 _env(subject, "http://127.0.0.1:9", shim),
                 Path(tmp),
             )
@@ -131,18 +159,27 @@ def run_subject(
             out["error"] = "baseline timed out"
         baselines = _read(base_file) or {}
         for sid in ids:
-            out["cells"][sid] = _cell(subject, sid, py, mock, Path(tmp), shim, baselines.get(sid))
+            out["cells"][sid] = _cell(
+                subject, sid, py, directory, mock, Path(tmp), shim, baselines.get(sid)
+            )
     _downgrade_unsupported_streams(out["cells"])
     return out
 
 
-def baseline_args(subject: subjects.Subject, ids: list[str], mock: str, out: Path) -> list[str]:
-    """The driver's baseline command. Only a subject with an app.py names its directory."""
+def baseline_args(
+    subject: subjects.Subject, ids: list[str], mock: str, out: Path, directory: Path | None = None
+) -> list[str]:
+    """The driver's baseline command. Only a subject with an app names its directory.
+
+    `directory` is where the driver finds the subject's files, when `launcher` copied them.
+    """
     args = ["baseline", *ids, "--mock", mock, "--out", str(out)]
-    return [*args, "--subject", str(subject.directory)] if subject.app else args
+    return [*args, "--subject", str(directory or subject.directory)] if subject.app else args
 
 
-def _cell(subject, sid, py, mock, tmp: Path, shim: Path, base: dict | None) -> dict[str, Any]:
+def _cell(
+    subject, sid, py, directory: Path, mock, tmp: Path, shim: Path, base: dict | None
+) -> dict[str, Any]:
     sc = scenarios.get(sid)
     obs_file = tmp / f"{sc.key}.json"
     stderr = ""
@@ -160,7 +197,7 @@ def _cell(subject, sid, py, mock, tmp: Path, shim: Path, base: dict | None) -> d
                     "--otlp",
                     rx.url,
                     "--subject",
-                    str(subject.directory),
+                    str(directory),
                     "--out",
                     str(obs_file),
                 ],
