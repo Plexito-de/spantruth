@@ -77,6 +77,7 @@ def test_the_action_passes_quick_through():
 GAPS = {
     "azure": {"ST01", "ST03", "ST04", "ST06", "ST07", "ST08", "ST09", "ST10"},
     "gemini": {"ST08", "ST09", "ST10"},
+    "bedrock": {"ST03", "ST06", "ST08", "ST09", "ST10"},
 }
 
 

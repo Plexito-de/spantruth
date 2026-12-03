@@ -5,7 +5,7 @@ import http.client
 import json
 from typing import Any
 
-from spantruth import cli, pack, scenarios
+from spantruth import cli, pack, scenarios, wire_bedrock
 from spantruth.mockserver import MockServer
 from spantruth.model import Call, Event, Response, Scenario, Truth
 
@@ -116,6 +116,9 @@ def _route(entry: dict) -> str:
         return f"/v1beta/models/{entry['request_model']}:{method}"
     if entry["provider"] == "azure":
         return f"/openai/deployments/{entry['request_model']}/chat/completions?api-version=1"
+    if entry["provider"] == "bedrock":
+        operation = "converse-stream" if entry["stream"] else "converse"
+        return f"/model/{entry['request_model']}/{operation}"
     return "/x"
 
 
@@ -132,10 +135,16 @@ def _served(url: str, path: str, request: bytes = b"{}") -> tuple[int, bytes]:
     return reply.status, body
 
 
-def _wire(response: dict) -> bytes:
-    """The bytes of a pack response, framed as docs/scenario-pack.md says."""
+def _wire(response: dict, provider: str = "") -> bytes:
+    """The bytes of a pack response, framed as docs/scenario-pack.md says.
+
+    A Bedrock stream is an AWS event stream: one binary frame per event, not server-sent events.
+    """
     if "body" in response:
         return json.dumps(response["body"]).encode()
+    if provider == "bedrock":
+        events = response["events"][: response["drop_after"]]
+        return b"".join(wire_bedrock.frame(e["data"], e["event"]) for e in events)
     out = ""
     for e in response["events"][: response["drop_after"]]:
         data = e["data"] if isinstance(e["data"], str) else json.dumps(e["data"])
@@ -150,7 +159,10 @@ def test_the_mock_server_sends_what_the_pack_says():
             # A scenario with several calls answers by the request, so its calls are sent below.
             for response in [] if entry["calls"] else entry["responses"]:
                 status, body = _served(mock.url, entry["path"] + _route(entry))
-                assert (status, body) == (response["status"], _wire(response)), entry["id"]
+                assert (status, body) == (
+                    response["status"],
+                    _wire(response, entry["provider"]),
+                ), entry["id"]
             seen: dict[str, int] = {}
             for call in entry["calls"]:
                 # The request names the model and sends back one assistant message per answer
@@ -162,7 +174,10 @@ def test_the_mock_server_sends_what_the_pack_says():
                 ).encode()
                 status, body = _served(mock.url, entry["path"] + _route(entry), request)
                 response = call["response"]
-                assert (status, body) == (response["status"], _wire(response)), entry["id"]
+                assert (status, body) == (
+                    response["status"],
+                    _wire(response, entry["provider"]),
+                ), entry["id"]
 
 
 def test_export_writes_the_pack_and_the_call_plans(tmp_path, capsys):

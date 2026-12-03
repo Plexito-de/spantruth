@@ -6,12 +6,13 @@ packages = [
   "openai==3.42.1",
   "anthropic==2.4.0",
   "google-genai==3.6.1",
+  "boto3==1.44.18",
   "opentelemetry-sdk==1.45.2",
   "opentelemetry-exporter-otlp-proto-http==1.45.2",
 ]
 # `--latest` unpins these too, so the nightly run of the latest releases also runs the SDKs that
 # people install today.
-track = ["openai", "anthropic", "google-genai"]
+track = ["openai", "anthropic", "google-genai", "boto3"]
 
 # Variables for every subject process. A subject's own `env` wins.
 [env]
@@ -19,3 +20,9 @@ track = ["openai", "anthropic", "google-genai"]
 # Off here, so each library is graded on its own spans. The `anthropic-sdk` subject grades the
 # SDK's spans alone.
 ANTHROPIC_OPEN_TELEMETRY = "false"
+# boto3 looks for credentials and a region before a call. Dummy values, and no instance metadata
+# lookup, so no Bedrock call and no credential lookup reaches the network.
+AWS_ACCESS_KEY_ID = "wt-test"
+AWS_SECRET_ACCESS_KEY = "wt-test"
+AWS_DEFAULT_REGION = "us-east-1"
+AWS_EC2_METADATA_DISABLED = "true"

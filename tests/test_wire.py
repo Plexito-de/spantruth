@@ -2,8 +2,11 @@
 
 import json
 import re
+from typing import Any
 
 import anthropic.types
+import botocore.parsers
+import botocore.session
 import google.genai.types
 import openai.resources.chat.completions as oc
 import openai.types.chat
@@ -23,6 +26,11 @@ ALL = list(scenarios.SCENARIOS.values())
 RECORDED = {s.id for s in scenarios._recorded()}
 ANTHROPIC_EVENT = pydantic.TypeAdapter(anthropic.types.RawMessageStreamEvent)
 RESPONSES_EVENT = pydantic.TypeAdapter(openai.types.responses.ResponseStreamEvent)
+BEDROCK_RUNTIME = botocore.session.get_session().get_service_model("bedrock-runtime")
+CONVERSE = BEDROCK_RUNTIME.operation_model("Converse")
+CONVERSE_STREAM_EVENTS = (
+    BEDROCK_RUNTIME.operation_model("ConverseStream").output_shape.members["stream"].members
+)
 
 
 def _undeclared(parsed, path=""):
@@ -45,10 +53,70 @@ def _undeclared(parsed, path=""):
     return sorted(found)
 
 
+def _off_shape(value: Any, shape: Any, path: str = "") -> list[str]:
+    """The fields and values of a fixture that a botocore shape does not declare, as dotted paths.
+
+    botocore has no typed models: its parser skips a member it does not know, so a fixture with an
+    invented field still parses. This walk over the service model finds it, and a value of the
+    wrong JSON type or outside an enum too.
+    """
+    kind = shape.type_name
+    if kind == "structure":
+        if shape.metadata.get("document"):
+            return []
+        if not isinstance(value, dict):
+            return [f"{path} is not an object"]
+        return [
+            p
+            for key, inner in value.items()
+            for p in (
+                _off_shape(inner, shape.members[key], f"{path}{key}.")
+                if key in shape.members
+                else [f"{path}{key}"]
+            )
+        ]
+    if kind == "list":
+        if not isinstance(value, list):
+            return [f"{path} is not a list"]
+        return [p for i, v in enumerate(value) for p in _off_shape(v, shape.member, f"{path}{i}.")]
+    if kind == "map":
+        return [p for k, v in value.items() for p in _off_shape(v, shape.value, f"{path}{k}.")]
+    types = {"string": str, "integer": int, "long": int, "boolean": bool, "double": float}
+    if kind in types and not isinstance(value, types[kind]):
+        return [f"{path} is not of type {kind}"]
+    if kind == "string" and shape.enum and value not in shape.enum:
+        return [f"{path} {value!r} is not in the enum"]
+    return []
+
+
+def _bedrock_fixture(r: Response) -> None:
+    """Check one Bedrock response against the Converse shapes, and parse it as botocore does."""
+    if r.status >= 400:
+        # A rest-json error: the code in a header, the text as the body's only field.
+        assert r.body is not None and set(r.body) == {"message"}
+        code = r.headers["x-amzn-ErrorType"].split(":")[0]
+        assert code in {e.name for e in CONVERSE.error_shapes}
+        return
+    if r.body is not None:
+        assert _off_shape(r.body, CONVERSE.output_shape) == []
+        raw = {"status_code": 200, "headers": r.headers, "body": json.dumps(r.body).encode()}
+        parsed = botocore.parsers.RestJSONParser().parse(raw, CONVERSE.output_shape)
+        assert parsed["usage"] == r.body["usage"]
+        return
+    for e in r.stream:
+        shape = CONVERSE_STREAM_EVENTS[e.event or ""]
+        assert shape.serialization.get("event"), e.event
+        assert _off_shape(e.json, shape) == [], e.event
+
+
 @pytest.mark.parametrize("sc", ALL, ids=lambda s: s.id)
 def test_fixtures_parse_with_sdk_types(sc):
     parsed = []
     for r in sc.responses:
+        if sc.provider == "bedrock":
+            # botocore has no typed models, so the walk over its service model stands in for them.
+            _bedrock_fixture(r)
+            continue
         if r.status >= 400:
             assert r.body is not None and "error" in r.body
             continue
@@ -94,6 +162,15 @@ def test_fixtures_parse_with_sdk_types(sc):
             p for p in _undeclared(parsed) if re.sub(r"(^|\.)\d+\.", r"\1", p) not in allowed
         ]
         assert undeclared == [], f"{sc.id} sends fields the SDK types do not declare"
+
+
+def test_the_bedrock_shape_walk_sees_an_invented_field_and_a_wrong_type():
+    body = scenarios.get("bedrock/basic").response.document
+    invented = body | {"usage": body["usage"] | {"reasoningTokens": 7, "inputTokens": "9"}}
+    assert _off_shape(invented, CONVERSE.output_shape) == [
+        "usage.inputTokens. is not of type integer",
+        "usage.reasoningTokens",
+    ]
 
 
 def test_the_fixture_check_sees_a_field_the_sdk_type_does_not_declare():
