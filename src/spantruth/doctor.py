@@ -7,6 +7,7 @@ imports or runs the project's own code, and it never reads anything but the depe
 
 from __future__ import annotations
 
+import difflib
 import fnmatch
 import json
 import os
@@ -433,6 +434,240 @@ def upgrade_command(
     return f"{INSTALL.get(source or '', 'pip install')} {quoted}"
 
 
+# `doctor --fix`. The fix for an upgrade is an edit of the one requirement in the file the user
+# writes. A lock file is the tool's output, so the tool updates it, and doctor names the command.
+LOCK_COMMAND = {
+    "uv.lock": "uv lock",
+    "poetry.lock": "poetry lock",
+    "pdm.lock": "pdm lock",
+    "Pipfile.lock": "pipenv lock",
+}
+_REQUIREMENT = re.compile(
+    r"(?P<name>[A-Za-z0-9][A-Za-z0-9._-]*)(?P<extras>\s*\[[^\]]*\])?(?P<spec>[^;]*)(?P<rest>;.*)?",
+    re.DOTALL,
+)
+
+
+def _keeps(clause: str, low: str) -> bool:
+    """An upper bound or an exclusion stays, unless it shuts out the fixed release."""
+    want = _release(low)
+    for op in ("<=", "!=", "<"):
+        if clause.startswith(op):
+            have = _release(clause[len(op) :])
+            return {"<=": have >= want, "!=": have != want, "<": have > want}[op]
+    return False
+
+
+def require_at_least(requirement: str, name: str, low: str) -> str | None:
+    """The requirement with its lower bound at `low`. None when it names another package.
+
+    An exact pin stays an exact pin, at the fixed release. Any other lower bound becomes `>=low`.
+    An upper bound or an exclusion stays, unless it shuts out the fixed release. The extras, the
+    marker and the spacing stay as they are. A direct reference (`pkg @ url`) has no version to
+    move, so it is left alone.
+    """
+    m = _REQUIREMENT.fullmatch(requirement)
+    if not m or subjects.package_name(m["name"]) != subjects.package_name(name):
+        return None
+    spec = m["spec"]
+    if "@" in spec:
+        return None
+    lead = spec[: len(spec) - len(spec.lstrip())]
+    trail = spec[len(spec.rstrip()) :]
+    clauses = [c.strip() for c in spec.split(",") if c.strip()]
+    if any(c.startswith("==") and not c.startswith("===") and "*" not in c for c in clauses):
+        new = [f"=={low}"]
+    else:
+        new = [f">={low}", *(c for c in clauses if _keeps(c.replace(" ", ""), low))]
+    joined = (", " if ", " in spec else ",").join(new)
+    return f"{m['name']}{m['extras'] or ''}{lead}{joined}{trail}{m['rest'] or ''}"
+
+
+def _edit_requirements(text: str, name: str, low: str) -> str:
+    """The requirements file with the package's line moved to `low`. A hashed line stays as it is:
+    new hashes need the tool that wrote them."""
+    lines = text.splitlines(keepends=True)
+    for i, line in enumerate(lines):
+        body = line.rstrip("\r\n")
+        cut = re.search(r"\s#", body)
+        code, comment = (body[: cut.start()], body[cut.start() :]) if cut else (body, "")
+        if not code.strip() or code.lstrip().startswith(("#", "-")):
+            continue
+        if code.rstrip().endswith("\\") or "--hash" in code:
+            continue
+        indent = code[: len(code) - len(code.lstrip())]
+        new = require_at_least(code.lstrip(), name, low)
+        if new is not None:
+            lines[i] = indent + new + comment + line[len(body) :]
+    return "".join(lines)
+
+
+def _dependency_strings(data: dict[str, Any]) -> list[str]:
+    """Every requirement in [project] dependencies, its optional groups and [dependency-groups]."""
+    project = data.get("project", {})
+    groups = [project.get("dependencies", []), *project.get("optional-dependencies", {}).values()]
+    groups += data.get("dependency-groups", {}).values()
+    return [r for group in groups if isinstance(group, list) for r in group if isinstance(r, str)]
+
+
+def _edit_pyproject(text: str, name: str, low: str) -> str:
+    """pyproject.toml with the package's requirement strings moved to `low`.
+
+    It replaces the quoted string where it stands, so comments, order and layout stay. A string
+    written with escapes is not found as it reads, so it stays, and doctor prints a command.
+    """
+    try:
+        data = tomllib.loads(text)
+    except tomllib.TOMLDecodeError:
+        return text
+    for requirement in _dependency_strings(data):
+        new = require_at_least(requirement, name, low)
+        if new is None or new == requirement:
+            continue
+        for quote in ('"', "'"):
+            text = text.replace(f"{quote}{requirement}{quote}", f"{quote}{new}{quote}")
+    return text
+
+
+def _fix_targets(path: Path) -> list[Path]:
+    """The files a user writes requirements in: never a lock file."""
+    if path.is_file():
+        if path.name in LOCKS:
+            path = path.parent
+        else:
+            return [path]
+    found = [path / "pyproject.toml", *sorted(path.glob("requirements*.txt"))]
+    found += sorted(path.glob("requirements/*.txt"))
+    return [p for p in found if p.is_file()]
+
+
+def _edit(path: Path, text: str, name: str, low: str) -> str:
+    if path.name == "pyproject.toml":
+        return _edit_pyproject(text, name, low)
+    return _edit_requirements(text, name, low)
+
+
+def _diff(old: str, new: str, label: str) -> str:
+    lines = difflib.unified_diff(
+        old.splitlines(keepends=True),
+        new.splitlines(keepends=True),
+        fromfile=f"a/{label}",
+        tofile=f"b/{label}",
+    )
+    return "".join(line if line.endswith("\n") else line + "\n" for line in lines)
+
+
+def _lock_command(path: Path) -> str | None:
+    home = path.parent if path.is_file() else path
+    return next((c for name, c in LOCK_COMMAND.items() if (home / name).is_file()), None)
+
+
+def _upgrade_fixes(path: Path, found: Found, spec: str) -> list[dict[str, Any]]:
+    """The edits for one needed requirement: one per file that names the package, or a command."""
+    m = re.fullmatch(r"\s*([A-Za-z0-9._-]+)\s*>=\s*([0-9][^\s,;]*)\s*", spec)
+    out: list[dict[str, Any]] = []
+    if m:
+        home = path.parent if path.is_file() else path
+        for target in _fix_targets(path):
+            old = target.read_text()
+            new = _edit(target, old, m[1], m[2])
+            if new != old:
+                label = _line(target.relative_to(home).as_posix())
+                out.append(
+                    {
+                        "kind": "upgrade",
+                        "requirement": spec,
+                        "file": label,
+                        "diff": _diff(old, new, label),
+                        "lock": _lock_command(path),
+                        "package": m[1],
+                        "version": m[2],
+                    }
+                )
+    # No file of the user's names the package, as with one that only the lock file holds because
+    # another package brings it. Then the package manager adds it as a direct requirement.
+    return out or [
+        {"kind": "command", "requirement": spec, "command": upgrade_command(found.source, [spec])}
+    ]
+
+
+def fixes(path: Path, found: Found, summary: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """The concrete change for each finding whose class has a structured remedy.
+
+    An upgrade goes only to a release that known_issues.toml names in `fixed_in`. An environment
+    variable is a setting for the app, so it is printed and never written. A class with neither
+    gets no entry.
+    """
+    out: list[dict[str, Any]] = []
+    for s in summary:
+        for c in s["classes"]:
+            head = {"subject": s["name"], "class": c["id"]}
+            specs = [
+                spec
+                for issue in c["upstream_issues"]
+                if issue["status"] == "fixed-upstream"
+                for spec in issue["fixed_in"]
+            ]
+            for spec in _needed(specs, s["versions"]):
+                out += [{**head, **fix} for fix in _upgrade_fixes(path, found, spec)]
+            if env := bugclasses.BY_ID[c["id"]].env:
+                out.append({**head, "kind": "env", "env": dict(env)})
+    return out
+
+
+def write_fixes(path: Path, fixes: list[dict[str, Any]]) -> list[str]:
+    """Apply every upgrade edit and return the files that changed. The highest bound wins."""
+    home = path.parent if path.is_file() else path
+    targets = {_line(t.relative_to(home).as_posix()): t for t in _fix_targets(path)}
+    texts: dict[str, str] = {}
+    edits = sorted(
+        (f for f in fixes if f["kind"] == "upgrade"), key=lambda f: _release(f["version"])
+    )
+    for f in edits:
+        target = targets[f["file"]]
+        old = texts.get(f["file"], target.read_text())
+        texts[f["file"]] = _edit(target, old, f["package"], f["version"])
+    changed = []
+    for label, text in texts.items():
+        if text != targets[label].read_text():
+            targets[label].write_text(text)
+            changed.append(label)
+    return changed
+
+
+def render_fixes(fixes: list[dict[str, Any]], written: list[str] | None) -> str:
+    """The fixes as text: a diff per edit, a command, or a setting. Nothing when there is none.
+
+    `written` is the files `--write` changed, or None when nothing was to be written.
+    """
+    if not fixes:
+        return ""
+    lines = ["Fixes:"]
+    for f in fixes:
+        title = f"{f['subject']} {f['class']} {bugclasses.BY_ID[f['class']].name}"
+        if f["kind"] == "upgrade":
+            lines += [f"{title}: require {f['requirement']} in {f['file']}", f["diff"].rstrip("\n")]
+        elif f["kind"] == "command":
+            lines += [
+                f"{title}: no requirement in your files to edit for {f['requirement']}. Instead:",
+                f"    {_line(f['command'])}",
+            ]
+        else:
+            lines.append(f"{title}: set this where the app runs, before the client is created:")
+            lines += [f"{k}={v}" for k, v in f["env"].items()]
+        lines.append("")
+    upgrades = [f for f in fixes if f["kind"] == "upgrade"]
+    if upgrades:
+        files = ", ".join(dict.fromkeys(f["file"] for f in upgrades))
+        if written is None:
+            lines.append(f"Nothing written. Add --write to change {files}.")
+        elif written:
+            lines.append(f"Changed {', '.join(written)}.")
+        if lock := next((f["lock"] for f in upgrades if f["lock"]), None):
+            lines.append(f"Then update the lock file: {lock}")
+    return "\n".join(lines).rstrip("\n") + "\n"
+
+
 def _cost_order(c: dict[str, Any]) -> tuple[bool, float, int]:
     """Largest cost error first, either sign. A class with no figure comes after. Within the same
     figure, the class that more scenarios show comes first. After that the sort is stable, so the
@@ -641,16 +876,27 @@ def _known_packages() -> str:
 
 
 def json_doc(
-    found: Found, summary: list[dict[str, Any]], results: str | None, code: int
+    found: Found,
+    summary: list[dict[str, Any]],
+    results: str | None,
+    code: int,
+    fixes: list[dict[str, Any]] | None = None,
+    changed: list[str] | None = None,
 ) -> dict[str, Any]:
-    """What `--json` prints. `results` is None when nothing ran."""
-    return {
+    """What `--json` prints. `results` is None when nothing ran. `fixes` and `changed` are there
+    only with `--fix` and `--write`, so a reader without them sees the document it knows."""
+    out: dict[str, Any] = {
         "source": found.source,
         "results": results,
         "exit_code": code,
         "subjects": summary,
         "uncovered": uncovered(found.versions),
     }
+    if fixes is not None:
+        out["fixes"] = fixes
+    if changed is not None:
+        out["changed"] = changed
+    return out
 
 
 def nothing_to_check(found: Found, as_json: bool) -> None:
@@ -708,7 +954,10 @@ def run(
     scenario: list[str] | None = None,
     as_json: bool = False,
     only: list[str] | None = None,
+    fix: bool = False,
+    write: bool = False,
 ) -> int:
+    """Grade the project. With `fix`, show the change for each finding; `write` applies it."""
     found = read_versions(directory)
     selected = match(found.versions)
     if only is not None:  # `--fast` runs only the libraries the version table lacks.
@@ -720,8 +969,13 @@ def run(
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
     summary = summarize(doc, found.source)
+    code = exit_code(doc, summary)
+    changes = fixes(Path(directory), found, summary) if fix else None
+    written = write_fixes(Path(directory), changes) if changes is not None and write else None
     if as_json:
-        print(json.dumps(json_doc(found, summary, str(out), exit_code(doc, summary)), indent=1))
+        print(json.dumps(json_doc(found, summary, str(out), code, changes, written), indent=1))
     else:
         print(render_text(found, summary, str(out)))
-    return exit_code(doc, summary)
+        if changes:
+            print("\n" + render_fixes(changes, written), end="")
+    return code
