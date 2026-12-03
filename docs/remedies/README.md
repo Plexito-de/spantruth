@@ -8,7 +8,8 @@ the span, flag it, or not help at all. Where it can, it gives a config that you 
 A Collector sees only the spans that reach it. It does not see the provider's response. So it
 cannot restore a span that was never exported, and it cannot know the right token count. For
 those classes, upgrade the library: `spantruth doctor` in your project names the version that
-fixes it.
+fixes it. `spantruth doctor --fix` shows the change to your `pyproject.toml` or `requirements*.txt`
+as a diff, and `--write` applies it. Then update your lock file with your package manager.
 
 Every recipe below was tested on **otelcol-contrib 0.166.0** (linux amd64). The test feeds the
 Collector the spans that spantruth recorded, and it checks what the file exporter writes. See
