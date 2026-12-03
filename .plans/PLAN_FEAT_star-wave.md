@@ -1,7 +1,9 @@
 # PLAN_FEAT: the star wave (2026-12-03)
 
-Status: approved by Christopher on 2026-12-03 (items 1, 2, 4, 5, 6, 8 of the traffic review). Items 3
-(Show HN) and 7 (Reddit) are on hold until he has more karma there. Parent plan: [PLAN.md](../PLAN.md).
+Status: items 1, 2, 6 and 8 shipped on 2026-12-03 in 8e265ab, CI green. Ten open "Add X" issues carry
+`good first issue` and `help wanted`. Items 4 and 5 are drafts in the outreach pipeline
+(`plexito-oss-contribution/.drafts/`), behind openinference#4494. Items 3 (Show HN) and 7 (Reddit) are
+on hold until Christopher has more karma there. Parent plan: [PLAN.md](../PLAN.md).
 
 ## Why
 
@@ -13,7 +15,7 @@ reason to star it, and nothing asks them to.
 
 | # | Idea | Where | Outcome |
 | --- | --- | --- | --- |
-| 1 | Ask for the star where the user just got value | `doctor.render_text`, the GitHub step summary, the site footers | One line, with the repo link. Not in `--json`. |
+| 1 | Ask for the star where the user just got value | `doctor.render_text`, the site footers | One line, with the repo link. Not in `--json`. Not in the pull request comment or the step summary: that text lands in a maintainer's repository. |
 | 2 | Lead the README with the finding | `README.md` | One concrete sentence above the install line. |
 | 6 | Search engine basics | `src/spantruth/site.py`, the static `docs/site/*.html` | Check sitemap, title and description per page. |
 | 8 | Label the open "Add X" issues | GitHub issues | `good first issue` and `help wanted`. A GitHub write: needs `gitok`. |
