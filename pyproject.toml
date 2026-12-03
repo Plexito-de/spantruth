@@ -79,6 +79,13 @@ packages = ["src/spantruth"]
 "prices.toml" = "spantruth/prices.toml"
 # The version table that `doctor` reads offline. scripts/refresh-versions.sh refreshes it.
 "versions.json" = "spantruth/versions.json"
+# The Node driver for a subject with driver = "node", file by file, so no node_modules goes along.
+"drivers/node/driver.mjs" = "spantruth/drivers/node/driver.mjs"
+"drivers/node/calls.mjs" = "spantruth/drivers/node/calls.mjs"
+"drivers/node/probe.mjs" = "spantruth/drivers/node/probe.mjs"
+"drivers/node/seen.mjs" = "spantruth/drivers/node/seen.mjs"
+"drivers/node/scenarios.json" = "spantruth/drivers/node/scenarios.json"
+"drivers/node/package.json" = "spantruth/drivers/node/package.json"
 
 [tool.uv]
 default-groups = ["test", "lint"]
