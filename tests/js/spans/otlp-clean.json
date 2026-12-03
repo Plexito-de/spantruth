@@ -1,0 +1,424 @@
+{
+  "resourceSpans": [
+    {
+      "resource": {
+        "attributes": [
+          {
+            "key": "telemetry.sdk.language",
+            "value": {
+              "stringValue": "python"
+            }
+          },
+          {
+            "key": "telemetry.sdk.name",
+            "value": {
+              "stringValue": "opentelemetry"
+            }
+          },
+          {
+            "key": "telemetry.sdk.version",
+            "value": {
+              "stringValue": "1.45.2"
+            }
+          },
+          {
+            "key": "service.instance.id",
+            "value": {
+              "stringValue": "c8efb32b-7299-47f7-af82-f596e725c232"
+            }
+          },
+          {
+            "key": "service.name",
+            "value": {
+              "stringValue": "demo"
+            }
+          }
+        ]
+      },
+      "scopeSpans": [
+        {
+          "scope": {
+            "name": "demo"
+          },
+          "spans": [
+            {
+              "traceId": "c6bafb0747ec07c4076ddf6303edc313",
+              "spanId": "31834ced05769ac7",
+              "parentSpanId": "f4f1a36abb2d8613",
+              "name": "Messages.create",
+              "kind": "SPAN_KIND_INTERNAL",
+              "startTimeUnixNano": "1764000000000100000",
+              "endTimeUnixNano": "1764000000001100000",
+              "attributes": [
+                {
+                  "key": "http.request.method",
+                  "value": {
+                    "stringValue": "POST"
+                  }
+                }
+              ],
+              "status": {},
+              "flags": 256
+            },
+            {
+              "traceId": "c6bafb0747ec07c4076ddf6303edc313",
+              "spanId": "f4f1a36abb2d8613",
+              "name": "chat claude-sonnet-4-5",
+              "kind": "SPAN_KIND_INTERNAL",
+              "startTimeUnixNano": "1764000000000000000",
+              "endTimeUnixNano": "1764000000005000000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "chat"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "anthropic"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": "1000"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": "200"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "end_turn"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "status": {},
+              "flags": 256
+            },
+            {
+              "traceId": "35323491163edc8169ca9639ec455067",
+              "spanId": "5067666fcc97dc90",
+              "parentSpanId": "8731ac8ec11bd5da",
+              "name": "chat claude-sonnet-4-5",
+              "kind": "SPAN_KIND_INTERNAL",
+              "startTimeUnixNano": "1764000000000000000",
+              "endTimeUnixNano": "1764000000001000000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "chat"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "anthropic"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": "1000"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": "200"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "end_turn"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "status": {},
+              "flags": 256
+            },
+            {
+              "traceId": "35323491163edc8169ca9639ec455067",
+              "spanId": "29a47e58c5d9a400",
+              "parentSpanId": "8731ac8ec11bd5da",
+              "name": "chat claude-sonnet-4-5",
+              "kind": "SPAN_KIND_INTERNAL",
+              "startTimeUnixNano": "1764000000002000000",
+              "endTimeUnixNano": "1764000000003000000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "chat"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "anthropic"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": "1000"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": "200"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "end_turn"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "status": {},
+              "flags": 256
+            },
+            {
+              "traceId": "35323491163edc8169ca9639ec455067",
+              "spanId": "8731ac8ec11bd5da",
+              "name": "invoke_agent planner",
+              "kind": "SPAN_KIND_INTERNAL",
+              "startTimeUnixNano": "1764000000000000000",
+              "endTimeUnixNano": "1764000000005000000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "invoke_agent"
+                  }
+                }
+              ],
+              "status": {},
+              "flags": 256
+            },
+            {
+              "traceId": "a86cef9712958d621e36460e011a49ce",
+              "spanId": "4b7acc4913abe005",
+              "name": "chat claude-haiku-4-5",
+              "kind": "SPAN_KIND_INTERNAL",
+              "startTimeUnixNano": "1764000000000000000",
+              "endTimeUnixNano": "1764000000001000000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "chat"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "anthropic"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "end_turn"
+                        }
+                      ]
+                    }
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": "1000"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.cache_read.input_tokens",
+                  "value": {
+                    "intValue": "900"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": "20"
+                  }
+                }
+              ],
+              "status": {},
+              "flags": 256
+            },
+            {
+              "traceId": "fe5ef1ce87af9cdaa651bfb5b60c7cde",
+              "spanId": "36d541bb7027bcd5",
+              "name": "chat gpt-4.1",
+              "kind": "SPAN_KIND_INTERNAL",
+              "startTimeUnixNano": "1764000000000000000",
+              "endTimeUnixNano": "1764000000001000000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "chat"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "anthropic"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.input_tokens",
+                  "value": {
+                    "intValue": "1000"
+                  }
+                },
+                {
+                  "key": "gen_ai.usage.output_tokens",
+                  "value": {
+                    "intValue": "200"
+                  }
+                },
+                {
+                  "key": "gen_ai.response.finish_reasons",
+                  "value": {
+                    "arrayValue": {
+                      "values": [
+                        {
+                          "stringValue": "max_tokens"
+                        }
+                      ]
+                    }
+                  }
+                }
+              ],
+              "status": {},
+              "flags": 256
+            },
+            {
+              "traceId": "2ede4e8a22ee7bf73af4bebf30c2f447",
+              "spanId": "9798062eb685c024",
+              "name": "chat gpt-4.1-mini",
+              "kind": "SPAN_KIND_INTERNAL",
+              "startTimeUnixNano": "1764000000000000000",
+              "endTimeUnixNano": "1764000000001000000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "chat"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "anthropic"
+                  }
+                },
+                {
+                  "key": "error.type",
+                  "value": {
+                    "stringValue": "RateLimitError"
+                  }
+                }
+              ],
+              "status": {
+                "message": "429",
+                "code": "STATUS_CODE_ERROR"
+              },
+              "flags": 256
+            },
+            {
+              "traceId": "7cd9f2c7ef5cc0669f63109fd3abba2f",
+              "spanId": "5a200f4748a8a23a",
+              "name": "chat gpt-4.1-nano",
+              "kind": "SPAN_KIND_INTERNAL",
+              "startTimeUnixNano": "1764000000000000000",
+              "endTimeUnixNano": "1764000000001000000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "chat"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "anthropic"
+                  }
+                },
+                {
+                  "key": "error.type",
+                  "value": {
+                    "stringValue": "APIConnectionError"
+                  }
+                }
+              ],
+              "status": {
+                "message": "429",
+                "code": "STATUS_CODE_ERROR"
+              },
+              "flags": 256
+            },
+            {
+              "traceId": "fa15cddc5471a2789ec7b950258ef8fb",
+              "spanId": "d1b1e7081d907c3e",
+              "name": "chat gpt-4.1 stream",
+              "kind": "SPAN_KIND_INTERNAL",
+              "startTimeUnixNano": "1764000000000000000",
+              "endTimeUnixNano": "1764000000001000000",
+              "attributes": [
+                {
+                  "key": "gen_ai.operation.name",
+                  "value": {
+                    "stringValue": "chat"
+                  }
+                },
+                {
+                  "key": "gen_ai.provider.name",
+                  "value": {
+                    "stringValue": "anthropic"
+                  }
+                }
+              ],
+              "status": {},
+              "flags": 256
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

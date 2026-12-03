@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'">
+<meta name="referrer" content="no-referrer">
+<title>Check your spans: spantruth</title>
+<meta name="description" content="Paste an OTLP JSON or ConsoleSpanExporter dump of your LLM spans and see the double spans, cache-blind input counts, missing finish reasons, wrong error status and open spans in it. The dump stays in your browser.">
+<meta property="og:title" content="Does your LLM telemetry tell the truth? Check your spans">
+<meta property="og:image" content="https://raw.githubusercontent.com/Plexito-de/spantruth/main/docs/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231a6b37'/%3E%3Cpath d='M4 8l3 3 5-6' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="check.css">
+<link rel="stylesheet" href="spans.css">
+<script type="module" src="spans.js"></script>
+</head>
+<body><main>
+<h1>Check your spans</h1>
+<p>Paste or drop a dump of your LLM spans: OTLP JSON (<code>resourceSpans</code>, as the collector's
+file exporter or an OTLP/HTTP JSON body has it), or the output of the OpenTelemetry Python
+<code>ConsoleSpanExporter</code>. The page lists what the spans themselves show is wrong, with the
+rule each finding breaks and its bug class.</p>
+<p class="private"><strong>Your dump stays in your browser.</strong> This page reads it here and
+sends it nowhere. It makes no request at all, and its policy blocks one. It has no third-party
+script, no analytics and no cookies.</p>
+<p class="muted"><a href="index.html">The report</a> · <a href="check.html">check your lock file</a> ·
+<a href="bugs.html">the ten bug classes</a> · <a href="https://github.com/Plexito-de/spantruth">source</a> · <a href="https://github.com/Plexito-de/spantruth">star it on GitHub</a></p>
+<form id="form" novalidate>
+<label for="dump">Span dump: OTLP JSON or ConsoleSpanExporter output</label>
+<textarea id="dump" name="dump" spellcheck="false" autocomplete="off" autocapitalize="off"
+placeholder="Paste the spans here, or drop the file on this box."></textarea>
+<div class="row">
+<button type="submit">Check</button>
+<label class="file">or choose a file <input id="file" type="file" accept=".json,.jsonl,.txt,.log,application/json,text/plain"></label>
+</div>
+</form>
+<p id="status" role="status" aria-live="polite"></p>
+<div id="result" tabindex="-1" aria-live="polite"></div>
+<h2 class="more">What the page checks</h2>
+<ul class="classes">
+<li><a href="bugs/double-span.html">ST02 Double span</a>: two spans of one call both carry its
+token usage. They are one call when they have the same counts and one is the other's parent or
+ancestor, or they are siblings that overlap in time. Rule <a href="method.html"><code>tokens.single-report</code></a>.</li>
+<li><a href="bugs/cache-blind-tokens.html">ST03 Cache-blind tokens</a>: cache reads and writes
+together are more than the input count, which includes them for every provider. Rule
+<a href="https://github.com/open-telemetry/semantic-conventions-genai/blob/6fd0d763a092db245a54104fc1124031eb3c51d2/model/gen-ai/spans.yaml#L842-L866"><code>input_tokens</code></a>.</li>
+<li><a href="bugs/silent-stop.html">ST09 Silent stop</a>: a chat or completion span reports output
+tokens and no error, so the response finished, and it has no finish reason. Rule
+<a href="https://github.com/open-telemetry/semantic-conventions-genai/blob/6fd0d763a092db245a54104fc1124031eb3c51d2/model/gen-ai/registry.yaml#L210-L221"><code>finish_reasons</code></a>.</li>
+<li><a href="bugs/false-ok.html">ST07 False OK</a>: an LLM span has <code>error.type</code> and a
+status of OK or unset (rule <a href="https://github.com/open-telemetry/semantic-conventions/blob/v1.44.0/docs/general/recording-errors.md"><code>error.status</code></a>),
+or a status of Error and no <code>error.type</code> (rule
+<a href="https://github.com/open-telemetry/semantic-conventions-genai/blob/6fd0d763a092db245a54104fc1124031eb3c51d2/model/gen-ai/spans.yaml#L3-L12"><code>error.type</code></a>).</li>
+<li><a href="bugs/ghost-span.html">ST01 Ghost span</a>: a span has no end time. Rule
+<a href="https://github.com/open-telemetry/semantic-conventions-genai/blob/6fd0d763a092db245a54104fc1124031eb3c51d2/docs/gen-ai/gen-ai-spans.md#L29-L31"><code>span.ended</code></a>.
+An exporter receives a span only when it ends, so most dumps do not have the span at all. This
+check finds an open span only in a dump of live spans, such as <code>span.to_json()</code>.</li>
+</ul>
+<h2 class="more">For a full answer, run doctor on your machine</h2>
+<p>A dump shows what your library recorded, not what the provider sent. <code>doctor</code> runs
+your library against a local fake provider and compares each span with the response it got:</p>
+<pre><code>uvx spantruth doctor</code></pre>
+<p class="muted">It never runs your application code.
+<a href="https://github.com/Plexito-de/spantruth#readme">How it works</a>.</p>
+</main></body></html>
