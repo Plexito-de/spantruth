@@ -212,7 +212,14 @@ def _report(args: argparse.Namespace) -> int:
         for name, badge in report.badges(doc).items():
             (out / f"{name}.json").write_text(json.dumps(badge) + "\n")
         print(f"wrote badges to {out}")
-    if args.markdown or not (args.html or args.badges or args.bugs):
+    if args.libraries:
+        latest = json.loads(Path(args.latest_results).read_text()) if args.latest_results else None
+        for name, page in report.library_pages(doc, latest).items():
+            out = Path(args.libraries) / name
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(page)
+            print(f"wrote {out}")
+    if args.markdown or not (args.html or args.badges or args.bugs or args.libraries):
         print(report.markdown(doc))
     return 0
 
@@ -373,6 +380,17 @@ def parser() -> argparse.ArgumentParser:
         "--bugs",
         help="write the page of bug classes to this path, and the site pages that go with it, "
         "such as fixes.html, to the same directory",
+    )
+    rep.add_argument(
+        "--libraries",
+        metavar="DIR",
+        help="write one page per library to DIR/libraries/, from these results and from "
+        "--latest-results",
+    )
+    rep.add_argument(
+        "--latest-results",
+        metavar="FILE",
+        help="the results at the latest releases, for the library pages",
     )
     rep.add_argument("--markdown", action="store_true", help="print the Markdown matrix")
     rep.set_defaults(func=_report)
