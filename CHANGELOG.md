@@ -8,6 +8,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- A subject can run on Node.js with `driver = "node"`: npm builds its environment from its lock file, and the Node driver runs its `instrument.mjs` and `app.mjs`.
+- A `vercel-ai` subject grades the OpenTelemetry integration of the Vercel AI SDK 7 on OpenAI chat and Anthropic calls.
+- An npm package `spantruth`, kept in [`npm/`](npm/) and not yet published, runs the CLI through `uvx`: `npx spantruth doctor`.
 - Amazon Bedrock Converse as a provider: boto3 `converse` and `converse_stream` (AWS event stream), with plain, stream, early-exit, dropped-stream and throttling scenarios, run by OpenLLMetry, OpenInference, OpenTelemetry GenAI, MLflow, OpenLIT and ddtrace (#4).
 - One page per library: `libraries/<subject>.html` shows the library's findings at the pinned versions and at the latest releases, the bug classes it shows, the upstream fixes with credit, and its badge. The sitemap lists every page, and the report links them. `spantruth report --libraries DIR --latest-results FILE` writes them.
 - Badge kit: each library's section on `latest.html` and its library page show the live spantruth badge and the Markdown to paste into a README.

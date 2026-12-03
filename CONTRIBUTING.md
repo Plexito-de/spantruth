@@ -96,6 +96,17 @@ must call `seen.add(one, start_ns, end_ns)` once per call, with what the app saw
 when it ran, and send the message history from call to call the way `calls._loop` does. No app does
 that yet, so `subject.toml` cannot list such a scenario for a subject with an `app.py`.
 
+### A subject on Node.js
+
+A JavaScript library is a subject with `driver = "node"` in `subject.toml`. It ships `package.json`
+and `package-lock.json` instead of `instrument.py`, and its `package.json` also lists the Node
+driver's own packages, so one `npm ci` builds the whole environment. `instrument.mjs` attaches the
+library, and a framework brings `app.mjs`, the counterpart of `app.py`, with the same `settle()`
+rule. Pin exact versions and commit the lock file. The runner sets `NODE_USE_ENV_PROXY=1`, so
+Node's fetch honors the dead proxy. A client that ignores it is not stopped, so check a new
+subject's outbound calls. `--with` does not apply to a Node subject yet. See
+[`subjects/vercel-ai/`](subjects/vercel-ai/) and the [driver protocol](docs/driver-protocol.md).
+
 ## Add a scenario
 
 1. Build the response in `src/spantruth/scenarios.py` with the builders in `wire_openai.py` or
