@@ -73,7 +73,8 @@ section:target{outline:2px solid var(--link);outline-offset:6px;border-radius:4p
 section h2{margin:0 0 6px}.id{color:var(--muted);font-weight:400;font-size:14px;margin-right:8px}
 .num{white-space:nowrap;text-align:right}
 pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;
-overflow-x:auto}pre code{font-size:14px}.libs li{margin:10px 0;overflow-wrap:anywhere}
+overflow-x:auto}pre code{font-size:14px}pre.wrap-code{white-space:pre-wrap;
+overflow-wrap:anywhere}.libs li{margin:10px 0;overflow-wrap:anywhere}
 @media (max-width:640px){.stack table,.stack tbody,.stack tr,.stack th,.stack td{display:block}
 .stack thead{display:none}.stack tr{border-bottom:1px solid var(--line);padding:8px 0}
 .stack th,.stack td{border:0;padding:2px 12px}.stack td[data-label]::before{
@@ -279,7 +280,7 @@ def _badge_kit(name: str) -> str:
     return (
         f'<p><img src="{escape(badge_image(name))}" alt="spantruth badge of {escape(name)}" '
         f'height="20"></p><p class="muted">For your README:</p>'
-        f"<pre><code>{escape(badge_markdown(name))}</code></pre>"
+        f'<pre class="wrap-code"><code>{escape(badge_markdown(name))}</code></pre>'
     )
 
 
@@ -926,6 +927,9 @@ def render_library(
 <p>spantruth runs <strong>{escape(name)}</strong> ({escape(title)}) through each scenario
 against a local fake provider, and checks every value on its spans against what the provider
 sent.{notes}{home}</p>
+<p>Do your versions have these bugs? Run this in your project's directory. It reads your lock
+file and needs no API key:</p>
+<pre><code>uvx spantruth doctor</code></pre>
 {_library_run(name, pinned, known, 0)}
 {_library_run(name, latest, known, 1)}
 <h2>Bug classes it shows</h2>
@@ -936,10 +940,6 @@ sent.{notes}{home}</p>
 <p>The badge counts the graded cells that pass at the latest releases. The nightly run updates
 it.</p>
 {_badge_kit(name)}
-<h2>Check your own versions</h2>
-<p>Run this in your project's directory. It tests the versions in your lock file, with no API
-key.</p>
-<pre><code>uvx spantruth doctor</code></pre>
 <p class="muted"><a href="../index.html">the report</a> · <a href="../fixes.html">fixed
 upstream</a> · <a href="{REPO}">source</a> ·
 <a href="{REPO}">star it on GitHub</a></p>
