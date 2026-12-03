@@ -145,6 +145,26 @@ rules:
 - Add a test with every change in behavior. A test must fail when you revert the change.
 - Update `CHANGELOG.md` under **Unreleased**.
 
+## Cut a release
+
+For maintainers. A release is a tag `vX.Y.Z`. The tag must match `__version__`, or the Release
+workflow stops.
+
+1. Move **Unreleased** in `CHANGELOG.md` to a section `## [X.Y.Z] - date`, and add its compare
+   link at the end of the file.
+2. Set the version in `src/spantruth/__init__.py`, `CITATION.cff` (also `date-released`),
+   `.claude-plugin/marketplace.json`, `npm/package.json`, the `uvx spantruth@` pins in
+   `skills/spantruth/SKILL.md`, and the action refs in `docs/`. `tests/test_packaging.py` fails
+   when one of them names another version. Push to `main`.
+3. Ship the version table that this version makes. A run on push keeps the old table, so start the
+   Report workflow by hand (`gh workflow run report.yml`). When it has deployed, run
+   `scripts/refresh-versions.sh` and commit `versions.json`. `doctor --fast` and `spantruth mcp`
+   answer from this table. A later change to grading code (any module not in
+   `history.PRESENTATION`, a fixture or a subject) makes the table stale again.
+4. Push the tag. The Release workflow creates the GitHub release and publishes the wheel to PyPI.
+   The Container workflow publishes the image. The release also opens an issue for the GitHub
+   Marketplace listing, which a maintainer completes by hand with 2FA.
+
 ## Contributor License Agreement
 
 Before we can merge your first pull request, you sign the
