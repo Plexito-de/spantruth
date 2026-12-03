@@ -3,15 +3,13 @@
 Status: built on 2026-11-26 under Christopher's `/do` ("ok lets do all of them pls", "do in parallel as
 much as possible"). Every stream was reviewed by a separate instance, and its blocking findings were
 fixed before the merge. The streams land together in one integration pull request, because the
-GitHub-write grant ran out after 100 writes (see "What landed"). Parent plan: [PLAN.md](../PLAN.md). The ranked list of 50 ideas is in the session that
-wrote this plan. This file maps every idea to a work stream, a file set and an outcome.
+GitHub-write grant ran out after 100 writes (see "What landed"). Parent plan: [PLAN.md](../PLAN.md). This file maps every idea to a work stream, a file set and an outcome.
 
 ## Why
 
-Measured on 2026-11-26: 5 stars, 31 unique visitors in 14 days (1 from Google), 557 PyPI downloads in
-the last month, and no repository outside Plexito runs the action. The bottleneck is distribution and
-trust, not features. So the wave builds what an application engineer meets first (`doctor`, a browser
-checker, pages titled by symptom), what a maintainer needs to trust a gate (credibility page, faster
+On 2026-11-26 no repository outside Plexito ran the action, and an application engineer had few ways in.
+So the wave builds what an application engineer meets first (`doctor`, a browser
+checker, pages titled by symptom), what a maintainer needs to trust a gate (method page, faster
 gate, fixes credited), and the coverage that most real projects need (frameworks, Gemini,
 OpenAI-compatible servers).
 
@@ -26,7 +24,7 @@ stream adds its own small hunk, and the lead resolves conflicts at merge, as CON
 | --- | --- | --- |
 | W1 doctor | 7 dead end, 18 fix first, 39 first-run failures, 5 doctor in the action for application repos | `doctor.py`, `tests/test_doctor.py`, `action.yml`, `tests/test_action.py` |
 | W2 history | 3 version history and instant answers, 4 browser lock-file checker, 34 dated snapshots | new `history.py`, `.github/workflows/report.yml`, new `docs/site/check.*` |
-| W3 site | 8 hall of fixes, 9 symptom pages, 30 credibility page, 33 preview card per finding | `site.py`, `known_issues.toml`, `bugclasses.py` text |
+| W3 site | 8 hall of fixes, 9 symptom pages, 30 method page, 33 preview card per finding | `site.py`, `known_issues.toml`, `bugclasses.py` text |
 | W4 providers | 11 Gemini, 37 Azure OpenAI (Bedrock when time allows) | new `wire_gemini.py`, `mockserver.py`, `calls.py`, Gemini parts of `scenarios.py` and `reference.py` |
 | W5 scenarios | 14 OpenAI-compatible usage shapes, 36 agent loop and concurrent calls | `wire_openai.py`, OpenAI and Anthropic parts of `scenarios.py` |
 | W6 checks | 13 content capture, 35 token metrics | `checks.py`, `rules.py`, `receiver.py`, `conventions.py`, control instrument files |
@@ -35,7 +33,6 @@ stream adds its own small hunk, and the lead resolves conflicts at merge, as CON
 | W9 remedies | 19 Collector fixes per bug class | new `docs/remedies/`, its test |
 | W10 docs | 46 docs per audience, 32 recording, 38 plugin marketplace, 49 container image | `README.md`, `docs/*.md`, `Dockerfile`, `release.yml`, `.claude-plugin/` |
 | W11 receipts | 16 wrong numbers in each backend, measured | new `results/<date>-receipts/` |
-| W12 outreach | 1, 2, 15, 17, 21, 22, 23, 24, 26, 44, 48 as drafts; posts only through the pipeline | `plexito-oss-contribution/.drafts/` |
 | W13 upstream | 10 fix pull requests, 1 the action proven on an OpenInference checkout | clones outside this repository |
 
 Shared contracts, fixed before the fan-out:
@@ -51,7 +48,6 @@ Shared contracts, fixed before the fan-out:
 - 12 (JavaScript) and 27 (Logfire): another session owns #74 and merged #14 on 2026-11-26.
 - 25 co-maintainers, 40 a neutral home, 41 DCO instead of the CLA, 43 an email digest (needs a vendor
   account), 50 a talk: Christopher's decisions. They go into the report as `[NEXT]` with the tradeoff.
-- 21 Hacker News and 22 newsletters are posted by Christopher by hand. W12 writes the text.
 
 ## Decisions
 
@@ -78,8 +74,6 @@ the subject's app instead of to `calls.py`, and a subject lists the scenarios it
   it.
 - **A framework subject can call the network on import** (telemetry, model lists). Its environment gets
   the dead proxy, and the stream checks for raw-socket calls.
-- **Outward posts share one pace budget with the running OSS sweep**: one spantruth link per day across the
-  maintainer groups. W12 and W13 prepare and register, and post only what `oss-pace-gate.py` allows.
 
 ## What landed
 
@@ -96,7 +90,6 @@ the subject's app instead of to `calls.py`, and a subject lists the scenarios it
 | W9 remedies | Built: Collector recipes, tested in otelcol-contrib 0.166.0. |
 | W10 docs | Built: README landing page and guides, the `doctor` recording, plugin marketplace, container image. |
 | W11 receipts | Built: six bug classes in Phoenix, MLflow and Jaeger. Not measured: Langfuse, Tempo, Opik. |
-| W12 outreach | Drafts and a dated schedule in `plexito-oss-contribution/.drafts/`. Nothing posted: the pace caps were full on 2026-11-26. |
 | W13 upstream | Every open finding already had a fix in flight, so one new fix is ready (mlflow, Anthropic finish reasons), not posted. The action is proven on an OpenInference checkout. |
 | W14 sentry | Added during the wave: the Sentry subject reads Sentry SDK 3.x. |
 
@@ -111,9 +104,7 @@ GitHub Marketplace. What is still open, and who owns it:
 
 | Item | Owner | State |
 | --- | --- | --- |
-| mlflow fix: Anthropic `gen_ai.response.finish_reasons` (branch `anthropic-semconv-finish-reasons` in `~/oss-scratch/w13-mlflow/mlflow`, text in `plexito-oss-contribution/.drafts/pr_mlflow_new_w13_anthropic-semconv-finish-reasons.md`) | agent, with a fresh `gitok` | Held by the pace cap on 2026-11-26. Post on 2026-11-27 or later: duplicate check, `/thorough-review` of the text, both pace gates, then push and open. Update the test times in the draft. |
-| Outreach schedule (CI-gate issue to OpenInference on 11-27, badge issue, semconv-genai issue, vendor docs PRs) | agent, under the standing go | `plexito-oss-contribution/.drafts/SCHEDULE_spantruth_adoption-wave.md` |
-| Hacker News and newsletters | Christopher | Skipped for now, his decision of 2026-11-26. |
+| mlflow fix: Anthropic `gen_ai.response.finish_reasons` | agent | Ready, not yet opened upstream. |
 | `ghcr.io/plexito-de/spantruth` package visibility | Christopher | Make it public once in the package settings, if GitHub created it private. |
 | Co-maintainer invite (recommended: Yash990-bit now) | Christopher | Decision open. |
 | Neutral home for the repository (recommended: later, with a second co-maintaining org) | Christopher | Decision open. |

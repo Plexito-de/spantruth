@@ -23,8 +23,8 @@ are in [`.plans/`](.plans/), and the research behind this plan is in
   fixes page (second half of E2), and from E3 the OpenAI-compatible usage shapes, agent loops and
   concurrent calls. For application engineers it adds `doctor --base` in the action, `doctor
   --fast`, a lock-file checker in the browser, a pytest plugin, Collector remedies and backend
-  receipts. 81 scenarios, 16 library subjects. Still open: Bedrock (#4), the JavaScript driver (#74,
-  a contributor's), and every outreach item, which waits for the pace caps and for Christopher.
+  receipts. 81 scenarios, 16 library subjects. Still open: Bedrock (#4) and the JavaScript driver (#74,
+  a contributor's).
 
 ## The goal
 
@@ -264,8 +264,8 @@ Leading measures, checked every month:
 | Findings fixed upstream | 2 | 20 |
 | Days to the first review of a contributor pull request | 7 | 3 at most |
 
-Lagging measures: GitHub stars, PyPI downloads, pull requests from library maintainers, and links from
-OpenTelemetry documentation.
+Lagging measures: PyPI downloads, pull requests from library maintainers, and links from OpenTelemetry
+documentation.
 
 ## Risks
 

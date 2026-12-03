@@ -5,9 +5,8 @@ Status: approved by Christopher on 2026-11-06 ("i like all ideas"). Started the 
 
 ## Why
 
-spantruth has 4 stars and 25 unique visitors in 14 days. About 50 maintainers decide whether it is
-credible, but stars and adoption need thousands of application engineers. Today the tool has nothing to
-say to an engineer who does not maintain an instrumentation library: the report grades libraries, not
+The people who read the report are mostly library maintainers, but the people who pay for a wrong number
+are application engineers. Today the tool has nothing to say to an engineer who does not maintain an instrumentation library: the report grades libraries, not
 their stack, and it speaks in check IDs, not in money.
 
 So 0.4 answers one question for a new audience: **what does my dashboard get wrong, and how much is that
@@ -28,9 +27,7 @@ Each item is one pull request, and each one is useful without the next.
 | 7 | The write-up and its assets | "Your Anthropic spans are counted twice", with a measured backend receipt. Social preview image | `docs/site/`, `docs/assets/` |
 | 8 | Release 0.4.0 | PyPI and the action tag | version, CHANGELOG |
 
-Outside this repository, in `plexito-oss-contribution`: the OpenTelemetry blog draft, the joint post with
-Tymur, the SIG agenda item, the newsletter text, the X and LinkedIn text, and the link pack for Hacker
-News. The State of LLM Telemetry report comes in Q1 2027, from the history that item 4 starts to collect.
+The State of LLM Telemetry report comes in Q1 2027, from the history that item 4 starts to collect.
 
 ## Decisions
 
