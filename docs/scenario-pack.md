@@ -119,7 +119,9 @@ A driver that uses spantruth's mock server gets two things that the pack does no
 
 - Every response also has the header `x-request-id: req_spantruth`. A JSON body has
   `content-type: application/json` and `content-length`. A stream has
-  `content-type: text/event-stream` and `transfer-encoding: chunked`.
+  `content-type: text/event-stream` and `transfer-encoding: chunked`. A Bedrock stream is the
+  exception: it is `application/vnd.amazon.eventstream`, binary AWS event-stream frames with both
+  checksums.
 - A scenario with more than one response gives them in order, one per request, and starts again
   after the last. When the request has the header `x-stainless-retry-count: N`, which the OpenAI and
   Anthropic SDKs send, the server gives response N instead (the last one, when N is larger).

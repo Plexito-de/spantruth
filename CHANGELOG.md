@@ -8,6 +8,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Amazon Bedrock Converse as a provider: boto3 `converse` and `converse_stream` (AWS event stream), with plain, stream, early-exit, dropped-stream and throttling scenarios, run by OpenLLMetry, OpenInference, OpenTelemetry GenAI, MLflow, OpenLIT and ddtrace (#4).
+- One page per library: `libraries/<subject>.html` shows the library's findings at the pinned versions and at the latest releases, the bug classes it shows, the upstream fixes with credit, and its badge. The sitemap lists every page, and the report links them. `spantruth report --libraries DIR --latest-results FILE` writes them.
+- Badge kit: each library's section on `latest.html` and its library page show the live spantruth badge and the Markdown to paste into a README.
+- `spantruth doctor --fix` shows the change for each finding. For an upgrade that a fixed upstream issue proves, it shows a diff of the version in `pyproject.toml` or `requirements*.txt` (never a lock file) and the lock command. For a setting such as `ANTHROPIC_OPEN_TELEMETRY=false`, it shows the line to set. `--write` applies the version edits, and `--json` adds a `fixes` list.
+- `spans.html` checks a pasted OTLP JSON or ConsoleSpanExporter dump in the browser for double spans, cache tokens above the input count, missing finish reasons, error status without `error.type` and the reverse, and spans with no end time, each with its rule and bug class. The dump is never sent anywhere.
+- Action input `only-on-dependency-change`: with `command: doctor`, the step skips doctor and succeeds when the pull request changes no dependency file. A missing base commit fails the step and asks for `fetch-depth: 0`. `spantruth doctor --changed-since REF` answers the same question locally (exit 0 changed, 1 unchanged).
+- A pre-commit hook, `spantruth-doctor`, runs `spantruth doctor --fast` when a commit changes a lock file, `pyproject.toml` or a `requirements*.txt` file. See [docs/editors.md](docs/editors.md).
+- `spantruth mcp` is an MCP server on stdio for coding agents, with the tools `doctor` (answers from the version table, with no environment build and no network) and `bug_classes`. See [docs/editors.md](docs/editors.md).
 - `doctor` ends its text output with a one-line ask to star the repository, and the site footers link to it. `--json` is unchanged.
 - The sitemap lists `check.html` and `receipts.html`.
 - Node.js driver foundations for running scenarios against JavaScript instrumentation libraries (#5).
