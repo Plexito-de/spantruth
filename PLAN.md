@@ -28,9 +28,10 @@ are in [`.plans/`](.plans/), and the research behind this plan is in
 - **2026-12-04.** [Meet engineers where they work](.plans/PLAN_FEAT_where-engineers-work.md): one
   page per library with a badge and its Markdown, a pre-commit hook, `spantruth mcp`, the action's
   `only-on-dependency-change`, `doctor --fix`, a span checker in the browser, and Amazon Bedrock
-  Converse as the fifth provider (#4). The semantic-conventions pin stays at `6fd0d76` until the
-  libraries adopt `interrupted`. Open: JavaScript subjects and the Vercel AI SDK, and the adopters
-  list, which waits for openinference#4494.
+  Converse as the fifth provider (#4), and subjects on Node.js with the Vercel AI SDK as the first.
+  The semantic-conventions pin stays at `6fd0d76` until the libraries adopt `interrupted`. Open: the
+  npm package is staged in `npm/` and not published, and the adopters list waits for
+  openinference#4494.
 
 ## The goal
 

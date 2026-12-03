@@ -130,12 +130,12 @@ The subjects are the [OpenTelemetry GenAI instrumentation](https://github.com/op
 [MLflow Tracing](https://github.com/mlflow/mlflow), the built-in tracing of the
 [Anthropic SDK](https://github.com/anthropics/anthropic-sdk-python), and the frameworks
 [LiteLLM](https://github.com/BerriAI/litellm), [Pydantic AI](https://github.com/pydantic/pydantic-ai),
-the [OpenAI Agents SDK](https://github.com/openai/openai-agents-python) and
-[LangChain](https://github.com/langchain-ai/langchain) (with OpenInference and with OpenLLMetry),
-plus the two controls.
+the [OpenAI Agents SDK](https://github.com/openai/openai-agents-python),
+[LangChain](https://github.com/langchain-ai/langchain) (with OpenInference and with OpenLLMetry) and,
+on Node.js, the [Vercel AI SDK](https://github.com/vercel/ai), plus the two controls.
 
 Next, from the [plan](PLAN.md): the rest of the OpenAI Responses API, the SDK helpers such as
-`messages.stream()`, and the JavaScript libraries. [Help is welcome](CONTRIBUTING.md#ways-to-help).
+`messages.stream()`, and more JavaScript libraries. [Help is welcome](CONTRIBUTING.md#ways-to-help).
 
 ## Related work
 
