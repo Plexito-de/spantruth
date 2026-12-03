@@ -132,6 +132,51 @@ Every night spantruth runs the latest release of each library. When a new releas
 appears on [the changes page](https://plexito-de.github.io/spantruth/changes.html) and in
 [the feed](https://plexito-de.github.io/spantruth/feed.xml).
 
+## Check each dependency bump
+
+Dependabot and Renovate open a pull request for each new release. This workflow runs `doctor` on
+those pull requests and keeps one comment up to date with what the bump fixes or adds:
+
+```yaml
+name: spantruth
+on: pull_request
+
+jobs:
+  doctor:
+    if: github.actor == 'dependabot[bot]' || github.actor == 'renovate[bot]'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write                           # for comment: "true"
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0                             # the base commit, to compare with
+          persist-credentials: false
+      - uses: Plexito-de/spantruth@v0.7.0
+        with:
+          command: doctor
+          comment: "true"
+          only-on-dependency-change: "true"
+```
+
+- `command: doctor` compares your versions with the versions on the base commit. The step fails only
+  when the bump adds a finding.
+- `only-on-dependency-change: "true"` skips `doctor` when the pull request changes no dependency file
+  that `doctor` reads, such as a bump of a GitHub Action. The step logs one line and succeeds.
+- `fetch-depth: 0` gives the step the base commit. Without it, the step can fail with a message that
+  asks for it. It never skips because the base commit is missing.
+- To run it on every pull request that changes a dependency file, remove the `if:` line.
+- A pull request from a fork has a read-only token, so the step warns that it cannot comment, and the
+  job goes on.
+
+You can ask the same question on your own machine. It runs nothing, and exits 0 when a dependency file
+changed and 1 when none did:
+
+```sh
+uvx spantruth doctor --changed-since origin/main
+```
+
 ## Let a coding agent check it
 
 The [spantruth skill](../skills/spantruth/SKILL.md) tells a coding agent when to run `doctor` and how to
