@@ -76,9 +76,11 @@ jobs:
           elif [ ! -f site/versions.json ] && [ -f versions.json ]; then
             cp versions.json site/versions.json
           fi
+      # Each library page shows the findings of both runs, so it renders from both documents.
       - name: Render
         run: |
-          uv run spantruth report site/pinned.json --html site/index.html --bugs site/bugs.html
+          uv run spantruth report site/pinned.json --html site/index.html --bugs site/bugs.html \
+            --libraries site --latest-results site/latest.json
           uv run spantruth report site/latest.json --html site/latest.html --badges site/badges
           cp -R docs/site/. site/
       # Dated copies of the report, so a link to a finding still shows it after the fix lands.

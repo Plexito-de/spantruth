@@ -39,7 +39,10 @@ CREDIT = (("reported_by", "reported by"), ("fixed_by", "fixed by"))
 
 # An absolute address: the action's HTML report is an artifact, with no page beside it.
 REPO_URL = "https://github.com/Plexito-de/spantruth"
-BUGS_URL = "https://plexito-de.github.io/spantruth/bugs.html"
+SITE_URL = "https://plexito-de.github.io/spantruth/"
+BUGS_URL = SITE_URL + "bugs.html"
+# A subject name that is safe as it is in a file name and in an address.
+SITE_NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
 
 
 def _subjects(doc: dict) -> list[str]:
@@ -175,6 +178,34 @@ def badges(doc: dict) -> dict[str, dict[str, Any]]:
             "color": "brightgreen" if graded and passed == len(graded) else "orange",
         }
     return out
+
+
+def site_libraries(*docs: dict) -> list[str]:
+    """The libraries with a page on the site: built-in subjects that are not controls.
+
+    A directory subject only shares a name with a built-in one, so it gets no page.
+    """
+    names = set()
+    for doc in docs:
+        for name, subject in doc["subjects"].items():
+            built_in = (subject.get("ref") or name) == name
+            if subject["kind"] != "control" and built_in and SITE_NAME.fullmatch(name):
+                names.add(name)
+    return sorted(names)
+
+
+def library_url(name: str) -> str:
+    return f"{SITE_URL}libraries/{name}.html"
+
+
+def badge_image(name: str) -> str:
+    """The shields.io image for the endpoint document that the nightly run publishes."""
+    return f"https://img.shields.io/endpoint?url={SITE_URL}badges/{name}.json"
+
+
+def badge_markdown(name: str) -> str:
+    """The Markdown a maintainer pastes into a README: the badge, linked to the library's page."""
+    return f"[![spantruth]({badge_image(name)})]({library_url(name)})"
 
 
 def _link(issue: dict | None) -> str:
@@ -343,5 +374,17 @@ def bug_pages(doc: dict) -> dict[str, str]:
             f"bugs/{bugclasses.slug(c)}.html": render_class(doc, c, known)
             for c in bugclasses.CLASSES
         },
-        "sitemap.xml": sitemap(),
+        "sitemap.xml": sitemap(site_libraries(doc)),
+    }
+
+
+def library_pages(pinned: dict, latest: dict | None = None) -> dict[str, str]:
+    """One page per library, by path from the site's root, from the pinned and the latest run."""
+    from .site import render_library
+
+    known = known_issues()
+    docs = [d for d in (pinned, latest) if d is not None]
+    return {
+        f"libraries/{name}.html": render_library(name, pinned, latest, known)
+        for name in site_libraries(*docs)
     }
