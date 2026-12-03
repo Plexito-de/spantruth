@@ -201,6 +201,58 @@ async def _run_gemini_async(sc: Scenario, base_url: str, seen: Seen) -> None:
     await stream.aclose()
 
 
+BEDROCK_PROMPT = [{"role": "user", "content": [{"text": "What is the capital of France?"}]}]
+BEDROCK_REGION = "us-east-1"
+
+
+def _bedrock_client(base_url: str) -> Any:
+    """A boto3 `bedrock-runtime` client pointed at the fake provider, with dummy credentials.
+
+    One attempt in total: botocore retries a throttling error by default, and a planned 429 is a
+    failed call, not a retry. `total_max_attempts` counts the first attempt. `max_attempts` does
+    not, so `max_attempts=1` sends the request twice.
+    SigV4 is set in code: otherwise a host's AWS_BEARER_TOKEN_BEDROCK makes botocore send that
+    real token, and it refuses a bearer token over plain HTTP.
+    """
+    import boto3
+    from botocore.config import Config
+
+    return boto3.client(
+        "bedrock-runtime",
+        endpoint_url=base_url,
+        region_name=BEDROCK_REGION,
+        aws_access_key_id="wt-test",
+        aws_secret_access_key="wt-test",
+        config=Config(
+            signature_version="v4",
+            retries={"total_max_attempts": 1},
+            connect_timeout=10,
+            read_timeout=10,
+        ),
+    )
+
+
+def _bedrock_event(event: dict, seen: Seen) -> None:
+    seen.events += 1
+    if "contentBlockDelta" in event:
+        seen.text += event["contentBlockDelta"]["delta"].get("text", "")
+    elif "metadata" in event:
+        seen.usage = event["metadata"]["usage"]
+
+
+def _run_bedrock(sc: Scenario, base_url: str, seen: Seen) -> None:
+    client = _bedrock_client(base_url)
+    kw: dict[str, Any] = {"modelId": sc.request_model, "messages": BEDROCK_PROMPT}
+    if not sc.stream:
+        r = client.converse(**kw)
+        seen.text = "".join(b.get("text", "") for b in r["output"]["message"]["content"])
+        seen.usage = r["usage"]
+        return
+    stream = client.converse_stream(**kw)["stream"]
+    _read(stream, sc, seen, _bedrock_event)
+    stream.close()
+
+
 def run(sc: Scenario, base_url: str, seen: Seen) -> None:
     """Run one scenario the way an application would. Exceptions propagate to the caller."""
     if sc.calls:
@@ -208,6 +260,9 @@ def run(sc: Scenario, base_url: str, seen: Seen) -> None:
             asyncio.run(_gather(sc, base_url, seen))
         else:
             _loop(sc, base_url, seen)
+        return
+    if sc.provider == "bedrock":
+        _run_bedrock(sc, base_url, seen)
         return
     if sc.provider == "gemini":
         if sc.asynchronous:

@@ -12,6 +12,7 @@ from pathlib import Path
 
 import anthropic
 import anthropic.resources.messages as am
+import botocore.client
 import google.genai.models as gm
 import openai
 import openai.resources.chat.completions as oc
@@ -45,6 +46,8 @@ def attach(monkeypatch, spantruth):
         for cls in (gm.Models, gm.AsyncModels):
             for name in ("generate_content", "generate_content_stream"):
                 monkeypatch.setattr(cls, name, getattr(cls, name))
+        api_call = botocore.client.BaseClient._make_api_call
+        monkeypatch.setattr(botocore.client.BaseClient, "_make_api_call", api_call)
         reference.instrument(spantruth.tracer_provider, faults=faults)
 
     return attach_reference

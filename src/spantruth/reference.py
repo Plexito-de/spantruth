@@ -1,4 +1,4 @@
-"""A small, deliberately plain instrumentation of the OpenAI, Anthropic and google-genai SDKs.
+"""A small, plain instrumentation of the openai, anthropic, google-genai and boto3 SDKs.
 
 It exists to test the suite, not to be used. `control-honest` runs it as written and has to
 pass every check. `control-faulty` runs it with known faults switched on and has to fail
@@ -420,6 +420,80 @@ def _instrument_gemini(tracer: Tracer, faults: set[str], meters: _Meters | None 
     gm.AsyncModels.generate_content_stream = astream(gm.AsyncModels.generate_content_stream)
 
 
+def _bedrock_event(call: _Call, event: dict) -> None:
+    """One ConverseStream event, as botocore yields it: `{event type: payload}`."""
+    if "contentBlockDelta" in event:
+        call.add_text(event["contentBlockDelta"]["delta"].get("text", ""))
+    elif "messageStop" in event:
+        call.finish = [event["messageStop"]["stopReason"]]
+    elif "metadata" in event:
+        u = event["metadata"]["usage"]
+        call.usage(u["inputTokens"], u["outputTokens"])
+
+
+class _BedrockStream:
+    """botocore's EventStream: iterated, then closed with `close()`, which ends the span."""
+
+    def __init__(self, inner: Any, call: _Call) -> None:
+        self._inner, self._call = inner, call
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._inner, name)
+
+    def __iter__(self):
+        try:
+            for event in self._inner:
+                _bedrock_event(self._call, event)
+                yield event
+        except Exception as exc:
+            self._call.fail(exc)
+            raise
+        self._call.end()
+
+    def close(self) -> None:
+        self._inner.close()
+        if "close-leaks-span" not in self._call.faults:
+            self._call.end()
+
+
+def _instrument_bedrock(tracer: Tracer, faults: set[str], meters: _Meters | None = None) -> None:
+    """Wrap botocore's API call for the `bedrock-runtime` operations Converse and ConverseStream.
+
+    boto3 makes its client classes at run time, so the wrapper sits on the base class that every
+    client calls through. The conventions name the provider `aws.bedrock`
+    (model/gen-ai/registry.yaml#L49-L52 at the pinned commit), and a Converse call is a `chat`.
+    """
+    import botocore.client
+
+    original = botocore.client.BaseClient._make_api_call
+    operations = {"Converse", "ConverseStream"}
+
+    @functools.wraps(original)
+    def wrapper(self, operation_name: str, api_params: dict) -> Any:
+        service = self.meta.service_model.service_name
+        if service != "bedrock-runtime" or operation_name not in operations:
+            return original(self, operation_name, api_params)
+        model = api_params.get("modelId", "")
+        call = _Call(tracer, "aws.bedrock", model, faults, meters=meters)
+        try:
+            result = original(self, operation_name, api_params)
+        except Exception as exc:
+            call.fail(exc)
+            raise
+        if operation_name == "ConverseStream":
+            result["stream"] = _BedrockStream(result["stream"], call)
+            return result
+        for block in result["output"]["message"]["content"]:
+            call.add_text(block.get("text", ""))
+        call.finish = [result["stopReason"]]
+        u = result["usage"]
+        call.usage(u["inputTokens"], u["outputTokens"])
+        call.end()
+        return result
+
+    botocore.client.BaseClient._make_api_call = wrapper
+
+
 class _Stream:
     def __init__(self, inner: Any, call: _Call, on_event) -> None:
         self._inner, self._call, self._on_event = inner, call, on_event
@@ -563,6 +637,7 @@ def instrument(
     tracer = tracer_provider.get_tracer("spantruth.reference")
     meters = _Meters(meter_provider) if meter_provider is not None else None
     _instrument_gemini(tracer, set(faults), meters)
+    _instrument_bedrock(tracer, set(faults), meters)
     import anthropic.resources.messages as am
     import openai.resources.chat.completions as oc
     import openai.resources.responses as orr
