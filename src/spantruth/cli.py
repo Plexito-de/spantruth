@@ -147,6 +147,8 @@ def _doctor(args: argparse.Namespace) -> int:
     if args.fast and args.json:
         return _usage("--fast prints text; leave out --json")
     try:
+        if args.changed_since:
+            return doctor_base.report_changed_since(Path(args.path), args.changed_since)
         if args.fast and (args.base or args.comment or args.summary):
             return _usage(
                 "--fast answers from the version table; leave out --base, --comment and --summary"
@@ -319,6 +321,12 @@ def parser() -> argparse.ArgumentParser:
         metavar="REF",
         help="compare with the project's dependency files at this git ref, such as origin/main; "
         "exit 1 only when the change adds a finding",
+    )
+    doc.add_argument(
+        "--changed-since",
+        metavar="REF",
+        help="run nothing: exit 0 when a dependency file below the path differs between this "
+        "git ref and HEAD, and 1 when none does",
     )
     doc.add_argument(
         "--comment", metavar="FILE", help="write a short pull request comment to this file"

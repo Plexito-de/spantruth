@@ -11,7 +11,7 @@ import fnmatch
 import json
 import subprocess
 import tempfile
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 from . import doctor, report, runner, scenarios, subjects
@@ -24,18 +24,85 @@ def _git(args: list[str], cwd: Path) -> str:
     try:
         proc = subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True)
     except FileNotFoundError:
-        raise CannotRun("--base needs git, and git is not on PATH") from None
+        raise CannotRun("comparing with a git ref needs git, and git is not on PATH") from None
     if proc.returncode != 0:
         raise DoctorError(f"git {' '.join(args)}: {doctor._line(proc.stderr)[:300]}")
     return proc.stdout
 
 
-def _wanted(name: str) -> bool:
+def is_dependency_file(path: str) -> bool:
+    """True for a file that doctor reads versions from, by its name, as `doctor._read_file` does.
+
+    `path` is relative and uses `/`, as git prints it. A .venv is never in git, so it is not one.
+    """
+    p = PurePosixPath(path)
     return (
-        name in doctor.LOCKS
-        or name == "pyproject.toml"
-        or fnmatch.fnmatch(name, "requirements*.txt")
+        p.name in doctor.LOCKS
+        or p.name == "pyproject.toml"
+        or fnmatch.fnmatch(p.name, "requirements*.txt")
+        or (p.suffix == ".txt" and p.parent.name == "requirements")
     )
+
+
+def changed_since(path: Path, ref: str) -> list[str]:
+    """The dependency files below `path` that differ between `ref` and HEAD.
+
+    A dependency bump pull request changes one of them, so the action skips doctor when the list
+    is empty. A missing ref is an error, never an empty list: a shallow checkout has no base
+    commit, and "nothing changed" would then skip doctor on every pull request.
+    """
+    path = Path(path)
+    where = path.parent if path.is_file() else path
+    if not where.is_dir():
+        raise DoctorError(f"no such file or directory: {doctor._line(where)}")
+    _commit(ref, where)
+    names = _git(
+        ["diff", "--name-only", "--no-renames", "--relative", "-z", ref, "HEAD", "--", "."],
+        where,
+    ).split("\0")
+    if path.is_file():
+        return [n for n in names if n == path.name]
+    return sorted(n for n in names if n and is_dependency_file(n))
+
+
+def report_changed_since(path: Path, ref: str) -> int:
+    """`doctor --changed-since REF`: print the changed dependency files. Exit 0 when there is
+    one, else 1, so that a script runs doctor on 0. An error exits 2, never 1.
+    """
+    changed = changed_since(path, ref)
+    for name in changed:
+        print(doctor._line(name))
+    if not changed:
+        print(f"no dependency file changed since {doctor._line(ref)}")
+    return 0 if changed else 1
+
+
+def _commit(ref: str, where: Path) -> None:
+    """Refuse a ref that is an option or that names no commit in the repository of `where`."""
+    if ref.startswith("-"):
+        # A ref is never an option, so `--upload-pack=...` and the like cannot reach git.
+        raise DoctorError(f"a git ref, not an option: {doctor._line(ref)}")
+    check = subprocess.run(
+        ["git", "rev-parse", "--verify", "--quiet", "--end-of-options", f"{ref}^{{commit}}"],
+        cwd=where,
+        capture_output=True,
+        text=True,
+    )
+    if check.returncode == 0:
+        return
+    shallow = subprocess.run(
+        ["git", "rev-parse", "--is-shallow-repository"],
+        cwd=where,
+        capture_output=True,
+        text=True,
+    )
+    message = f"no commit {doctor._line(ref)} in the git repository of {doctor._line(where)}. "
+    if shallow.stdout.strip() == "true":
+        raise DoctorError(
+            message + "The checkout is shallow. Fetch the full history: in GitHub Actions, set "
+            "fetch-depth: 0 on actions/checkout, or run git fetch --unshallow"
+        )
+    raise DoctorError(message + f"Fetch it first, such as: git fetch origin {doctor._line(ref)}")
 
 
 def read_at(path: Path, ref: str, tmp: Path) -> Found:
@@ -48,22 +115,9 @@ def read_at(path: Path, ref: str, tmp: Path) -> Found:
     where = path.parent if path.is_file() else path
     if not where.is_dir():
         raise DoctorError(f"no such file or directory: {doctor._line(where)}")
-    if ref.startswith("-"):
-        # A ref is never an option, so `--upload-pack=...` and the like cannot reach git.
-        raise DoctorError(f"--base takes a git ref, not an option: {doctor._line(ref)}")
-    check = subprocess.run(
-        ["git", "rev-parse", "--verify", "--quiet", "--end-of-options", f"{ref}^{{commit}}"],
-        cwd=where,
-        capture_output=True,
-        text=True,
-    )
-    if check.returncode != 0:
-        raise DoctorError(
-            f"no commit {doctor._line(ref)} in the git repository of {doctor._line(where)}. "
-            f"Fetch it first, such as: git fetch origin {doctor._line(ref)}"
-        )
+    _commit(ref, where)
     names = _git(["ls-tree", "--name-only", ref, "--", "."], where).splitlines()
-    names = [n for n in names if (n == path.name if path.is_file() else _wanted(n))]
+    names = [n for n in names if (n == path.name if path.is_file() else is_dependency_file(n))]
     if not names:
         return Found(doctor._line(f"nothing at {ref}"), {})
     # A file keeps its directory's name, so `requirements/dev.txt` is still a requirements file.
