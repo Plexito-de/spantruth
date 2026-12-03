@@ -1,6 +1,8 @@
 # spantruth
 
-**Does your LLM telemetry tell the truth?** spantruth replays provider responses through LLM
+**Does your LLM telemetry tell the truth?** Sometimes it does not. One library overcounts the output
+tokens of a streamed Anthropic response, another never ends the span when a stream drops, and a
+cost dashboard shows the wrong number without an error. spantruth replays provider responses through LLM
 instrumentation libraries and checks the values they report against what the provider actually
 sent: tokens, cache tokens, models, finish reasons, errors, and whether the span ends at all.
 
@@ -35,6 +37,7 @@ OpenLLMetry  (anthropic 2.4.0, openai 3.42.1, opentelemetry-instrumentation-anth
 
 </details>
 
+[![GitHub stars](https://img.shields.io/github/stars/Plexito-de/spantruth?style=flat)](https://github.com/Plexito-de/spantruth/stargazers)
 [![CI](https://github.com/Plexito-de/spantruth/actions/workflows/ci.yml/badge.svg)](https://github.com/Plexito-de/spantruth/actions/workflows/ci.yml)
 [![Report](https://github.com/Plexito-de/spantruth/actions/workflows/report.yml/badge.svg)](https://plexito-de.github.io/spantruth/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)

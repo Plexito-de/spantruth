@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `doctor` ends its text output with a one-line ask to star the repository, and the site footers link to it. `--json` is unchanged.
+- The sitemap lists `check.html` and `receipts.html`.
 - Node.js driver foundations for running scenarios against JavaScript instrumentation libraries (#5).
 - Scenario call-plan serialization protocol (`Scenario.call_plan()` and `all_call_plans()`).
 - Support for chunked transfer-encoding requests in `spantruth.receiver`.

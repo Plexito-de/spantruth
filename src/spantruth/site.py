@@ -392,7 +392,8 @@ project.</p>
 <a href="fixes.html">fixed upstream</a> ·
 <a href="choose.html">choose a library by what you need</a> ·
 <a href="method.html">how we know a check is right</a> ·
-<a href="https://github.com/Plexito-de/spantruth">source</a></p>
+<a href="https://github.com/Plexito-de/spantruth">source</a> ·
+<a href="https://github.com/Plexito-de/spantruth">star it on GitHub</a></p>
 {"".join(sections)}
 <p class="muted">{_cost_note()}</p>
 </main></body></html>
@@ -760,7 +761,8 @@ its own. A finding of this kind is named <strong>{name}</strong>.</p>
 {_class_fixes(bug, known)}{article}
 {f"<p>Reported in public:</p><ul>{reported}</ul>" if reported else ""}
 <p class="muted"><a href="../index.html">the report</a> · <a href="../fixes.html">fixed
-upstream</a> · <a href="https://github.com/Plexito-de/spantruth">source</a></p>
+upstream</a> · <a href="https://github.com/Plexito-de/spantruth">source</a> ·
+<a href="https://github.com/Plexito-de/spantruth">star it on GitHub</a></p>
 </main></body></html>
 """
 
@@ -776,6 +778,8 @@ def sitemap() -> str:
         "method.html",
         "changes.html",
         "double-spans.html",
+        "check.html",
+        "receipts.html",
         *(f"bugs/{bugclasses.slug(c)}.html" for c in bugclasses.CLASSES),
     ]
     urls = "".join(f"<url><loc>{escape(SITE + p)}</loc></url>\n" for p in paths)
@@ -996,7 +1000,8 @@ Wire traffic replayed through instrumentation libraries, checked value by value.
 <p>Does the telemetry an LLM instrumentation library reports match what the provider actually
 sent? Each cell replays one provider response through one library and checks every reported value
 against the wire.</p>
-<p class="muted">{meta} · <a href="https://github.com/Plexito-de/spantruth">source</a></p>
+<p class="muted">{meta} · <a href="https://github.com/Plexito-de/spantruth">source</a> ·
+<a href="https://github.com/Plexito-de/spantruth">star it on GitHub</a></p>
 <p>Pages: <a href="index.html">pinned versions</a> · <a href="latest.html">latest releases</a> ·
 <a href="bugs.html">the ten bug classes</a> ·
 <a href="changes.html">what new releases changed</a> ·

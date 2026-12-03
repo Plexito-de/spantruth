@@ -581,6 +581,8 @@ def render_text(found: Found, summary: list[dict[str, Any]], results: str) -> st
         "knows nothing about your backend.",
         f"Results: {results}",
         f"Open a report: spantruth report {results} --html report.html",
+        "",
+        f"Did this find something? A star helps other people find spantruth: {report.REPO_URL}",
     ]
     return "\n".join(lines)
 
