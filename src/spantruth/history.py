@@ -361,7 +361,12 @@ def main(args: argparse.Namespace) -> int:
     except subjects.SubjectError as exc:
         print(f"spantruth: {exc}", file=sys.stderr)
         return 2
-    selected = [s for s in selected if s.kind == "library" and not subjects.is_path(s.ref)]
+    # The releases come from PyPI, so a Node subject (npm packages) has no history yet.
+    selected = [
+        s
+        for s in selected
+        if s.kind == "library" and not subjects.is_path(s.ref) and s.driver == "python"
+    ]
     previous = load(Path(args.previous)) if args.previous else None
     packages = sorted({p for s in selected for p in tracked(s)})
     releases = {p: recent(fetch(p), args.last) for p in packages}

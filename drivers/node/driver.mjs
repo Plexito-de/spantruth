@@ -25,7 +25,23 @@ function loadScenariosRegistry() {
   return {};
 }
 
+// The providers calls.mjs can call. Any other provider, bedrock and gemini included, is refused
+// with "unsupported provider", so the runner never lists it for a Node subject.
 const SUPPORTED_PROVIDERS = new Set(["openai", "anthropic"]);
+
+/**
+ * The subject's app.mjs, or null when the app calls the SDK the way calls.mjs does.
+ *
+ * A framework subject brings an app.mjs with `run(plan, baseUrl, seen)`, the counterpart of
+ * app.py. The driver calls it in both modes, so `app.unchanged` still compares the two runs.
+ */
+export async function loadApp(subjectDir) {
+  const file = subjectDir ? path.resolve(subjectDir, "app.mjs") : null;
+  if (!file || !fs.existsSync(file)) {
+    return null;
+  }
+  return import(pathToFileURL(file).href);
+}
 
 function resolvePlan(scenarioId, planArg, registry) {
   let plan;
@@ -65,7 +81,7 @@ function startWatchdog(outFile, scenarioId) {
   }, HANG_MS);
 }
 
-export async function observe(plan, mockUrl) {
+export async function observe(plan, mockUrl, app = null) {
   const seen = new Seen();
   const start = Number(process.hrtime.bigint());
   let exception = null;
@@ -73,7 +89,7 @@ export async function observe(plan, mockUrl) {
   const baseUrl = `${mockUrl.replace(/\/$/, "")}/s/${key}/v1`;
 
   try {
-    await run(plan, baseUrl, seen);
+    await (app ? app.run(plan, baseUrl, seen) : run(plan, baseUrl, seen));
   } catch (err) {
     const mod = plan.provider;
     const clsName = err?.constructor?.name || err?.name || "Error";
@@ -89,11 +105,12 @@ export async function observe(plan, mockUrl) {
   };
 }
 
-async function runBaseline(scenarioIds, mockUrl, outFile, planArg, registry) {
+async function runBaseline(scenarioIds, mockUrl, outFile, planArg, registry, subjectDir) {
+  const app = await loadApp(subjectDir);
   const results = {};
   for (const sid of scenarioIds) {
     const plan = resolvePlan(sid, planArg, registry);
-    results[sid] = await observe(plan, mockUrl);
+    results[sid] = await observe(plan, mockUrl, app);
   }
   writeJson(outFile, results);
   return 0;
@@ -137,11 +154,21 @@ async function runInstrumented(scenarioId, mockUrl, otlpUrl, subjectDir, outFile
   trace.setGlobalTracerProvider(provider);
 
   const timer = startWatchdog(outFile, scenarioId);
+  let app;
+  try {
+    // After instrument(), as an app's own code loads after the setup at its start.
+    app = await loadApp(subjectDir);
+  } catch (err) {
+    clearTimeout(timer);
+    result.instrument_error = err?.stack || String(err);
+    writeJson(outFile, result);
+    return 2;
+  }
   const tracer = trace.getTracer("spantruth.driver");
 
   await tracer.startActiveSpan("spantruth.scenario", async (parentSpan) => {
     const ctx = parentSpan.spanContext();
-    const obs = await observe(plan, mockUrl);
+    const obs = await observe(plan, mockUrl, app);
     Object.assign(result, obs);
     result.parent = {
       trace_id: ctx.traceId,
@@ -150,6 +177,11 @@ async function runInstrumented(scenarioId, mockUrl, otlpUrl, subjectDir, outFile
     parentSpan.end();
   });
 
+  // A framework that ends its spans after the call returns finishes them here, before the probe
+  // is read, as app.py's settle() does.
+  if (app && typeof app.settle === "function") {
+    await app.settle();
+  }
   clearTimeout(timer);
   result.probe = { ...spans };
 
@@ -210,10 +242,10 @@ export async function main(argv = process.argv.slice(2)) {
 
   if (args.mode === "baseline") {
     if (!args.mock || !args.out || args.scenarios.length === 0) {
-      console.error("Usage: driver.mjs baseline <scenarios...> --mock <url> --out <file>");
+      console.error("Usage: driver.mjs baseline <scenarios...> --mock <url> --out <file> [--subject <dir>]");
       return 1;
     }
-    return runBaseline(args.scenarios, args.mock, args.out, args.plan, registry);
+    return runBaseline(args.scenarios, args.mock, args.out, args.plan, registry, args.subject);
   }
 
   if (args.mode === "instrumented") {
