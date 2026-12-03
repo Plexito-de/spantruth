@@ -66,6 +66,15 @@ inputs:
       the job goes on.
     required: false
     default: "false"
+  only-on-dependency-change:
+    description: >-
+      For `doctor`: run only when the change touches a dependency file that doctor reads, such as
+      uv.lock or requirements.txt, below `path`. Otherwise the step logs one line and succeeds.
+      It compares HEAD with the base commit, so the checkout needs it: set `fetch-depth: 0`. When
+      the base commit is missing, the step fails instead of skipping. With no base, such as on a
+      push, doctor runs.
+    required: false
+    default: "false"
   token:
     description: The token that writes the comment.
     required: false
@@ -108,6 +117,7 @@ runs:
         QUICK: ${{ inputs.quick }}
         ARTIFACT_NAME: ${{ inputs.artifact-name }}
         COMMENT: ${{ inputs.comment }}
+        ONLY_ON_DEPENDENCY_CHANGE: ${{ inputs.only-on-dependency-change }}
       run: |
         set -euo pipefail
         # When installing spantruth fails, the run could not happen: report exit code 3.
@@ -140,6 +150,7 @@ runs:
             repo="$project"
             if [ -f "$repo" ]; then repo="$(dirname "$repo")"; fi
             base="${BASE:-${BASE_SHA:-}}"
+            commit=""
             if [[ "$base" == -* ]]; then
               # A ref is never an option: `--upload-pack=...` must not reach git.
               echo "::error::spantruth: the base input is a git ref, and it cannot start with -"
@@ -160,6 +171,27 @@ runs:
                 args+=(--base "$commit")
               else
                 echo "::warning::spantruth could not find the base commit, so doctor does not compare and fails on any finding"
+              fi
+            fi
+            if [ "${ONLY_ON_DEPENDENCY_CHANGE:-}" = "true" ]; then
+              if [ -z "$base" ]; then
+                echo "spantruth: no base commit to compare with, so doctor runs"
+              elif [ -z "$commit" ]; then
+                # Never a skip: without the base commit, "nothing changed" is a guess.
+                echo "::error::spantruth needs the base commit to see whether a dependency file changed. Check out the full history: set fetch-depth: 0 on actions/checkout"
+                echo "exit-code=2" >> "$GITHUB_OUTPUT"
+                exit 0
+              else
+                changed=0
+                "$spantruth" doctor "$project" --changed-since "$commit" > /dev/null || changed=$?
+                if [ "$changed" = 1 ]; then
+                  echo "spantruth: the change touches no dependency file, so doctor does not run"
+                  echo "exit-code=0" >> "$GITHUB_OUTPUT"
+                  exit 0
+                elif [ "$changed" != 0 ]; then
+                  echo "exit-code=$changed" >> "$GITHUB_OUTPUT"
+                  exit 0
+                fi
               fi
             fi
             # One comment and one artifact per project path: a monorepo runs a step per subproject.
