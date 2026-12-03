@@ -135,7 +135,8 @@ appears on [the changes page](https://plexito-de.github.io/spantruth/changes.htm
 ## Check each dependency bump
 
 Dependabot and Renovate open a pull request for each new release. This workflow runs `doctor` on
-those pull requests and keeps one comment up to date with what the bump fixes or adds:
+those pull requests and keeps one comment up to date with what the bump fixes or adds. The `only-on-dependency-change`
+input is new after v0.6.0: it ships in v0.7.0, the tag the example uses.
 
 ```yaml
 name: spantruth

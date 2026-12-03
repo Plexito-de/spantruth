@@ -12,6 +12,7 @@ cannot answer, so the agent can tell the user to run `spantruth doctor` for them
 from __future__ import annotations
 
 import contextlib
+import io
 import json
 import sys
 from collections.abc import Callable
@@ -170,15 +171,28 @@ def _error(id: Any, code: int, message: str) -> str:
 
 
 def handle(line: str) -> str | None:
-    """The answer to one line from the client, or None for a notification or an empty line."""
+    """The answer to one line from the client, or None for a notification or an empty line.
+
+    A batch (a JSON array) gets an array of answers: MCP 2025-03-26 allowed batches, and a client
+    may still negotiate that version.
+    """
     if not line.strip():
         return None
     try:
         message = json.loads(line)
-    except ValueError as exc:
-        return _error(None, PARSE_ERROR, f"parse error: {exc}")
+    except (ValueError, RecursionError) as exc:
+        return _error(None, PARSE_ERROR, f"parse error: {type(exc).__name__}")
+    if isinstance(message, list):
+        if not message:
+            return _error(None, INVALID_REQUEST, "an empty batch")
+        answers = [a for a in map(_answer, message) if a is not None]
+        return "[" + ",".join(answers) + "]" if answers else None
+    return _answer(message)
+
+
+def _answer(message: Any) -> str | None:
+    """The answer to one request object, or None for a notification."""
     if not isinstance(message, dict):
-        # MCP since 2025-06-18 has no batches, so an array is an invalid request too.
         return _error(None, INVALID_REQUEST, "a request is one JSON object")
     id = message.get("id")
     method = message.get("method")
@@ -200,8 +214,13 @@ def handle(line: str) -> str | None:
     return json.dumps({"jsonrpc": "2.0", "id": id, "result": result})
 
 
-def serve(stdin: IO[str] = sys.stdin, stdout: IO[str] = sys.stdout) -> int:
-    """Answer each line until the client closes stdin. That is how a client ends the session."""
+def serve(stdin: IO[str] | None = None, stdout: IO[str] = sys.stdout) -> int:
+    """Answer each line until the client closes stdin. That is how a client ends the session.
+
+    Bytes that are not UTF-8 become U+FFFD, so the line gets a parse error, not a crash.
+    """
+    if stdin is None:
+        stdin = io.TextIOWrapper(sys.stdin.buffer, encoding="utf-8", errors="replace")
     for line in stdin:
         out = handle(line)
         if out is not None:
