@@ -414,6 +414,20 @@ def parser() -> argparse.ArgumentParser:
         "of spantruth, the current directory otherwise)",
     )
     new_subject.set_defaults(func=_new_subject)
+    server = sub.add_parser(
+        "mcp",
+        help="serve doctor and the bug classes to a coding agent, over MCP on stdio",
+        description="Run an MCP server on stdin and stdout with two tools: doctor, which answers "
+        "from the version table and never builds an environment, and bug_classes. See "
+        "docs/editors.md.",
+    )
+
+    def _mcp(_: argparse.Namespace) -> int:
+        from . import mcp
+
+        return mcp.serve()
+
+    server.set_defaults(func=_mcp)
     return parser
 
 
