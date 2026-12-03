@@ -132,6 +132,92 @@ def test_node_driver_refuses_unknown_provider(sid):
 
 
 @pytest.mark.skipif(SKIP_NODE, reason="node or node_modules not available")
+def test_node_driver_refuses_bedrock():
+    """Bedrock has no Node client in calls.mjs. The driver refuses it before any call."""
+    plan = json.dumps({"id": "bedrock/basic", "provider": "bedrock"})
+    with tempfile.NamedTemporaryFile(suffix=".json") as tmp:
+        proc = subprocess.run(
+            [
+                *("node", "drivers/node/driver.mjs", "baseline", "bedrock/basic", "--plan", plan),
+                *("--mock", "http://127.0.0.1:9", "--out", tmp.name),
+            ],
+            capture_output=True,
+            text=True,
+        )
+    assert proc.returncode != 0
+    assert "unsupported provider: bedrock" in proc.stderr
+
+
+# A minimal framework: it calls the SDK through calls.mjs and marks what the app saw. It ends a
+# span of its own after the call returns, and settle() waits for that.
+APP_MJS = """
+import {{ createRequire }} from "node:module";
+import {{ run as plain }} from {calls};
+
+const {{ trace }} = createRequire({package})("@opentelemetry/api");
+const pending = [];
+
+export async function run(plan, baseUrl, seen) {{
+  await plain(plan, baseUrl, seen);
+  seen.text = "app:" + seen.text;
+  const span = trace.getTracer("late-framework").startSpan("framework.log");
+  pending.push(new Promise((done) => setTimeout(() => done(span.end()), 300)));
+}}
+
+export async function settle() {{
+  await Promise.all(pending);
+}}
+"""
+
+
+def _node_app(tmp_path) -> Path:
+    directory = tmp_path / "framework"
+    directory.mkdir()
+    calls = json.dumps(Path("drivers/node/calls.mjs").resolve().as_uri())
+    package = json.dumps(Path("drivers/node/package.json").resolve().as_uri())
+    (directory / "app.mjs").write_text(APP_MJS.format(calls=calls, package=package))
+    return directory
+
+
+@pytest.mark.skipif(SKIP_NODE, reason="node or node_modules not available")
+def test_node_driver_runs_the_app_instead_of_calls_mjs(mock, tmp_path):
+    out = tmp_path / "baseline.json"
+    argv = ["node", "drivers/node/driver.mjs", "baseline", "openai/basic", "--mock", mock.url]
+    argv += ["--out", str(out)]
+    proc = subprocess.run([*argv, "--subject", str(_node_app(tmp_path))], capture_output=True)
+    assert proc.returncode == 0, proc.stderr
+    framework = json.loads(out.read_text())["openai/basic"]
+    assert subprocess.run(argv, capture_output=True).returncode == 0
+    plain = json.loads(out.read_text())["openai/basic"]
+    assert framework["exception"] is None
+    assert framework["seen"]["text"] == "app:" + plain["seen"]["text"]
+    assert framework["seen"]["usage"] == plain["seen"]["usage"]
+
+
+@pytest.mark.skipif(SKIP_NODE, reason="node or node_modules not available")
+def test_node_driver_instrumented_mode_runs_the_app(mock, tmp_path):
+    directory = _node_app(tmp_path)
+    out = tmp_path / "obs.json"
+    with Receiver() as rx:
+        proc = subprocess.run(
+            [
+                *("node", "drivers/node/driver.mjs", "instrumented", "openai/basic"),
+                *("--mock", mock.url, "--otlp", rx.url, "--subject", str(directory)),
+                *("--out", str(out)),
+            ],
+            capture_output=True,
+            text=True,
+        )
+    assert proc.returncode == 0, proc.stderr
+    obs = json.loads(out.read_text())
+    assert obs["seen"]["text"].startswith("app:")
+    assert obs["parent"]["span_id"] in obs["probe"]
+    # settle() ran before the probe was read, so the framework's late span is not lost.
+    late = [rec for rec in obs["probe"].values() if rec["name"] == "framework.log"]
+    assert len(late) == 1 and late[0]["end_ns"] is not None
+
+
+@pytest.mark.skipif(SKIP_NODE, reason="node or node_modules not available")
 def test_node_driver_instrumented_mode(mock):
     sc = scenarios.get("openai/basic")
     with Receiver() as rx, tempfile.TemporaryDirectory() as tmp:
