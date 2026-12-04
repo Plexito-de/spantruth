@@ -154,16 +154,19 @@ workflow stops.
    link at the end of the file.
 2. Set the version in `src/spantruth/__init__.py`, `CITATION.cff` (also `date-released`),
    `.claude-plugin/marketplace.json`, `npm/package.json`, the `uvx spantruth@` pins in
-   `skills/spantruth/SKILL.md`, and the action refs in `docs/`. `tests/test_packaging.py` fails
-   when one of them names another version. Push to `main`.
+   `skills/spantruth/SKILL.md`, and the action refs, the image tag and the call-plan example in
+   `docs/`. `tests/test_packaging.py` fails when one of them names another version. Push to
+   `main`.
 3. Ship the version table that this version makes. A run on push keeps the old table, so start the
    Report workflow by hand (`gh workflow run report.yml`). When it has deployed, run
    `scripts/refresh-versions.sh` and commit `versions.json`. `doctor --fast` and `spantruth mcp`
    answer from this table. A later change to grading code (any module not in
    `history.PRESENTATION`, a fixture or a subject) makes the table stale again.
-4. Push the tag. The Release workflow creates the GitHub release and publishes the wheel to PyPI.
-   The Container workflow publishes the image. The release also opens an issue for the GitHub
-   Marketplace listing, which a maintainer completes by hand with 2FA.
+4. Build the image (`docker build .`). The tag publishes it, and a build that fails then leaves
+   the release without an image. Then push the tag. The Release workflow creates the GitHub
+   release and publishes the wheel to PyPI. The Container workflow publishes the image. The
+   release also opens an issue for the GitHub Marketplace listing, which a maintainer completes
+   by hand with 2FA.
 
 ## Contributor License Agreement
 
