@@ -61,8 +61,8 @@ def test_every_file_that_names_the_release_names_this_version():
     skill = (REPO / "skills/spantruth/SKILL.md").read_text()
     assert skill.count("spantruth@") == skill.count(f"spantruth@{v} ")
     for doc in ("docs/for-maintainers.md", "docs/test-your-wrapper.md"):
-        text = (REPO / doc).read_text()
-        assert text.count("Plexito-de/spantruth@v") == text.count(f"Plexito-de/spantruth@v{v}\n"), doc
+        refs = (REPO / doc).read_text().count
+        assert refs("Plexito-de/spantruth@v") == refs(f"Plexito-de/spantruth@v{v}\n"), doc
 
 
 def test_an_environment_build_is_retried_once(tmp_path, monkeypatch):
