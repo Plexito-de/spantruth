@@ -62,19 +62,42 @@ def test_every_file_that_names_the_release_names_this_version():
     assert f"## [{v}] - " in (REPO / "CHANGELOG.md").read_text()
     skill = (REPO / "skills/spantruth/SKILL.md").read_text()
     assert skill.count("spantruth@") == skill.count(f"spantruth@{v} ")
-    for doc in ("docs/for-maintainers.md", "docs/test-your-wrapper.md"):
+    for doc in (
+        "docs/for-app-engineers.md",
+        "docs/for-maintainers.md",
+        "docs/test-your-wrapper.md",
+    ):
         refs = (REPO / doc).read_text().count
         assert refs("Plexito-de/spantruth@v") == refs(f"Plexito-de/spantruth@v{v}\n"), doc
+    # The image of a release has its version as the tag, and no other tag exists.
+    app = (REPO / "docs/for-app-engineers.md").read_text()
+    assert re.findall(r"ghcr\.io/plexito-de/spantruth:(\d[\w.]*)", app) == [v]
+    pack = (REPO / "docs/scenario-pack.md").read_text()
+    assert re.findall(r'"spantruth": "([^"]+)"', pack) == [v]
 
 
-def test_the_image_copies_every_file_the_wheel_needs():
-    """The image builds the wheel from /src. A forced include that the Dockerfile does not copy, or
-    that .dockerignore keeps out of the build context, stops the image build of a release."""
+def test_the_image_copies_every_file_the_build_needs():
+    """The image builds the wheel from /src with `uv sync --locked`. A file that the build reads
+    and the Dockerfile does not copy to its place under /src, or that .dockerignore keeps out of
+    the build context, stops the image build of a release. The image build is the full check: this
+    test does not read a pattern that excludes a file again after a `!` line."""
     project = tomllib.loads((REPO / "pyproject.toml").read_text())
-    needed = sorted(project["tool"]["hatch"]["build"]["targets"]["wheel"]["force-include"])
+    wheel = project["tool"]["hatch"]["build"]["targets"]["wheel"]
+    needed = sorted(
+        {"pyproject.toml", "uv.lock", project["project"]["readme"]}
+        | set(project["project"]["license-files"])
+        | set(wheel["packages"])
+        | set(wheel["force-include"])
+    )
     dockerfile = (REPO / "Dockerfile").read_text().replace("\\\n", " ")
-    copies = re.findall(r"^COPY (?!--from)(.+)$", dockerfile, re.M)
-    copied = {source for line in copies for source in line.split()[:-1]}
+    copied = set()
+    for line in re.findall(r"^COPY (?!--from)(.+)$", dockerfile, re.M):
+        *sources, target = line.split()
+        for source in sources:
+            # Docker puts a source into a target that ends with a slash, and at any other target.
+            placed = target + Path(source).name if target.endswith("/") else target
+            assert placed == f"/src/{source}", line
+            copied.add(source)
     ignore = (REPO / ".dockerignore").read_text().splitlines()
     allowed = {line[1:].rstrip("/") for line in ignore if line.startswith("!")}
 

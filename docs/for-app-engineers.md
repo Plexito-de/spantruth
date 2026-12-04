@@ -65,7 +65,7 @@ Each release from 0.6.0 on is also an image, `ghcr.io/plexito-de/spantruth:<vers
 3.12, uv and spantruth, and runs as a user without root. Use it when you do not want to install uv:
 
 ```sh
-docker run --rm -v "$PWD:/work:ro" -v spantruth-cache:/cache ghcr.io/plexito-de/spantruth:0.7.0 doctor
+docker run --rm -v "$PWD:/work:ro" -v spantruth-cache:/cache ghcr.io/plexito-de/spantruth:0.7.1 doctor
 ```
 
 - `-v "$PWD:/work:ro"` gives `doctor` your project, read-only. It reads the lock file there and writes
@@ -154,7 +154,7 @@ jobs:
         with:
           fetch-depth: 0                             # the base commit, to compare with
           persist-credentials: false
-      - uses: Plexito-de/spantruth@v0.7.0
+      - uses: Plexito-de/spantruth@v0.7.1
         with:
           command: doctor
           comment: "true"
