@@ -109,9 +109,6 @@ harnesses.
 Weaknesses seen: a frozen toolchain (Autobahn is pinned to Python 2), no stable test identity (Bowtie
 matches skips by description), governance that never became formal, and no documented dispute path.
 
-Launch posts alone rarely drove adoption: the promptfoo Show HN scored 14 points. Integrations in the
-places users already work mattered more.
-
 ## Related Context
 
 None yet.
