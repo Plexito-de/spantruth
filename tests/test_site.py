@@ -510,3 +510,24 @@ def test_the_nightly_job_writes_the_library_pages_from_both_runs():
         "spantruth report site/pinned.json --html site/index.html --bugs site/bugs.html "
         "--libraries site --latest-results site/latest.json" in command
     )
+
+
+def test_a_node_library_page_gives_the_run_command_not_doctor():
+    """doctor reads Python projects only, so it would answer "nothing to check" for this one."""
+    page = site.render_library("lib", doc(), latest_doc(), [], node=True)
+    assert "uvx spantruth run --subject lib" in page
+    assert "uvx spantruth doctor" not in page
+    assert "uvx spantruth doctor" in site.render_library("lib", doc(), latest_doc(), [])
+
+
+def test_the_library_pages_know_which_built_in_subject_runs_on_node():
+    def named(name: str) -> dict:
+        d = doc()
+        d["subjects"] = {name: d["subjects"]["lib"]}
+        return d
+
+    node = report.library_pages(named("vercel-ai"))["libraries/vercel-ai.html"]
+    assert "uvx spantruth run --subject vercel-ai" in node
+    python = report.library_pages(named("openllmetry"))["libraries/openllmetry.html"]
+    assert "uvx spantruth doctor" in python
+    assert "uvx spantruth doctor" in report.library_pages(doc())["libraries/lib.html"]
