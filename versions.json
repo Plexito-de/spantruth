@@ -11,10 +11,10 @@
   "ST09": "Silent stop",
   "ST10": "Observer effect"
  },
- "created": "2026-11-26T20:34:10+00:00",
+ "created": "2026-12-04T01:49:16+00:00",
  "releases": 5,
  "schema": 1,
- "spantruth": "0.6.0",
+ "spantruth": "0.7.0",
  "subjects": {
   "anthropic-sdk": {
    "detect": [],
@@ -53,7 +53,7 @@
       "anthropic/agent-loop",
       "anthropic/async-concurrent-streams"
      ],
-     "suite": "1354a52b2d01d05a",
+     "suite": "d2c109a7c2d66a23",
      "versions": [
       {
        "error": "",
@@ -121,224 +121,8 @@
         }
        },
        "partial": {},
-       "released": "2026-11-17",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "2.10.0"
-      },
-      {
-       "error": "",
-       "failing": {
-        "anthropic/agent-loop": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/async-basic": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/async-concurrent-streams": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/async-stream": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/basic": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/cache-1h": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/cache-hit": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/content-off": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/content-on": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/retry-429": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-cache-1h": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-cache-cumulative": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-cache-hit": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-content-off": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-content-on": {
-         "content.output_matches": "",
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-thinking": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-tool-call": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/thinking": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/tool-call": {
-         "finish_reasons": "ST09"
-        }
-       },
-       "partial": {},
-       "released": "2026-11-19",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "2.11.0"
-      },
-      {
-       "error": "",
-       "failing": {
-        "anthropic/agent-loop": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/async-basic": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/async-concurrent-streams": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/async-stream": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/basic": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/cache-1h": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/cache-hit": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/content-off": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/content-on": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/retry-429": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-cache-1h": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-cache-cumulative": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-cache-hit": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-content-off": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-content-on": {
-         "content.output_matches": "",
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-thinking": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-tool-call": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/thinking": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/tool-call": {
-         "finish_reasons": "ST09"
-        }
-       },
-       "partial": {},
-       "released": "2026-11-20",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "2.12.0"
-      },
-      {
-       "error": "",
-       "failing": {
-        "anthropic/agent-loop": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/async-basic": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/async-concurrent-streams": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/async-stream": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/basic": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/cache-1h": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/cache-hit": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/content-off": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/content-on": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/retry-429": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-cache-1h": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-cache-cumulative": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-cache-hit": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-content-off": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-content-on": {
-         "content.output_matches": "",
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-thinking": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream-tool-call": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/thinking": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/tool-call": {
-         "finish_reasons": "ST09"
-        }
-       },
-       "partial": {},
        "released": "2026-11-23",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "2.13.0"
@@ -410,10 +194,226 @@
        },
        "partial": {},
        "released": "2026-11-24",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "2.14.0"
+      },
+      {
+       "error": "",
+       "failing": {
+        "anthropic/agent-loop": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/async-basic": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/async-concurrent-streams": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/async-stream": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/basic": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/cache-1h": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/cache-hit": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/content-off": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/content-on": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/retry-429": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-cache-1h": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-cache-cumulative": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-cache-hit": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-content-off": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-content-on": {
+         "content.output_matches": "",
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-thinking": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-tool-call": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/thinking": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/tool-call": {
+         "finish_reasons": "ST09"
+        }
+       },
+       "partial": {},
+       "released": "2026-11-30",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "2.15.0"
+      },
+      {
+       "error": "",
+       "failing": {
+        "anthropic/agent-loop": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/async-basic": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/async-concurrent-streams": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/async-stream": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/basic": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/cache-1h": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/cache-hit": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/content-off": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/content-on": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/retry-429": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-cache-1h": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-cache-cumulative": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-cache-hit": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-content-off": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-content-on": {
+         "content.output_matches": "",
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-thinking": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-tool-call": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/thinking": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/tool-call": {
+         "finish_reasons": "ST09"
+        }
+       },
+       "partial": {},
+       "released": "2026-12-01",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "2.16.0"
+      },
+      {
+       "error": "",
+       "failing": {
+        "anthropic/agent-loop": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/async-basic": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/async-concurrent-streams": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/async-stream": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/basic": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/cache-1h": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/cache-hit": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/content-off": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/content-on": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/retry-429": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-cache-1h": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-cache-cumulative": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-cache-hit": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-content-off": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-content-on": {
+         "content.output_matches": "",
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-thinking": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream-tool-call": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/thinking": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/tool-call": {
+         "finish_reasons": "ST09"
+        }
+       },
+       "partial": {},
+       "released": "2026-12-03",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "2.17.0"
       }
      ]
     }
@@ -423,6 +423,7 @@
    ],
    "sdks": {
     "anthropic": "2.4.0",
+    "boto3": "1.44.18",
     "google-genai": "3.6.1",
     "openai": "3.42.1"
    },
@@ -510,6 +511,11 @@
       "gemini/async-stream-dropped",
       "azure/async-basic",
       "azure/async-stream",
+      "bedrock/basic",
+      "bedrock/stream",
+      "bedrock/stream-early-exit",
+      "bedrock/rate-limited",
+      "bedrock/stream-dropped",
       "openai/compat-no-details",
       "openai/compat-null-details",
       "openai/compat-stream-no-details",
@@ -523,7 +529,7 @@
       "openai/async-concurrent-streams",
       "anthropic/async-concurrent-streams"
      ],
-     "suite": "0f012409b03cc402",
+     "suite": "8f4e755aeacc53f3",
      "versions": [
       {
        "error": "",
@@ -665,6 +671,12 @@
          "request_model": "",
          "response_id": "",
          "response_model": ""
+        },
+        "bedrock/basic": {
+         "finish_reasons": "ST09"
+        },
+        "bedrock/stream": {
+         "finish_reasons": "ST09"
         },
         "gemini/async-basic": {
          "finish_reasons": "ST09",
@@ -907,7 +919,7 @@
        },
        "partial": {},
        "released": "2026-11-10",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "4.16.4"
@@ -1052,6 +1064,12 @@
          "request_model": "",
          "response_id": "",
          "response_model": ""
+        },
+        "bedrock/basic": {
+         "finish_reasons": "ST09"
+        },
+        "bedrock/stream": {
+         "finish_reasons": "ST09"
         },
         "gemini/async-basic": {
          "finish_reasons": "ST09",
@@ -1294,7 +1312,7 @@
        },
        "partial": {},
        "released": "2026-11-13",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "4.16.5"
@@ -1440,6 +1458,12 @@
          "response_id": "",
          "response_model": ""
         },
+        "bedrock/basic": {
+         "finish_reasons": "ST09"
+        },
+        "bedrock/stream": {
+         "finish_reasons": "ST09"
+        },
         "gemini/async-basic": {
          "finish_reasons": "ST09",
          "response_id": "",
@@ -1681,7 +1705,7 @@
        },
        "partial": {},
        "released": "2026-11-12",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "4.17.0"
@@ -1827,6 +1851,12 @@
          "response_id": "",
          "response_model": ""
         },
+        "bedrock/basic": {
+         "finish_reasons": "ST09"
+        },
+        "bedrock/stream": {
+         "finish_reasons": "ST09"
+        },
         "gemini/async-basic": {
          "finish_reasons": "ST09",
          "response_id": "",
@@ -2068,7 +2098,7 @@
        },
        "partial": {},
        "released": "2026-11-17",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "4.17.1"
@@ -2214,6 +2244,12 @@
          "response_id": "",
          "response_model": ""
         },
+        "bedrock/basic": {
+         "finish_reasons": "ST09"
+        },
+        "bedrock/stream": {
+         "finish_reasons": "ST09"
+        },
         "gemini/async-basic": {
          "finish_reasons": "ST09",
          "response_id": "",
@@ -2455,7 +2491,7 @@
        },
        "partial": {},
        "released": "2026-11-19",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "4.17.2"
@@ -2467,10 +2503,12 @@
     "openai",
     "anthropic",
     "gemini",
-    "azure"
+    "azure",
+    "bedrock"
    ],
    "sdks": {
     "anthropic": "2.4.0",
+    "boto3": "1.44.18",
     "google-genai": "3.6.1",
     "openai": "3.42.1"
    },
@@ -2517,7 +2555,7 @@
       "anthropic/agent-loop",
       "anthropic/async-concurrent-streams"
      ],
-     "suite": "32d7535cfd226cca",
+     "suite": "51729ca1d63a1d1a",
      "versions": [
       {
        "error": "",
@@ -2557,52 +2595,8 @@
         }
        },
        "partial": {},
-       "released": "2026-11-02",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "1.7.9"
-      },
-      {
-       "error": "",
-       "failing": {
-        "anthropic/async-stream": {
-         "input_tokens": "ST05"
-        },
-        "anthropic/async-stream-early-exit": {
-         "input_tokens": "ST05",
-         "status.unset": "ST08"
-        },
-        "anthropic/stream": {
-         "input_tokens": "ST05"
-        },
-        "anthropic/stream-cache-1h": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "input_tokens": "ST05"
-        },
-        "anthropic/stream-cache-hit": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "input_tokens": "ST05"
-        },
-        "anthropic/stream-early-exit": {
-         "input_tokens": "ST05",
-         "status.unset": "ST08"
-        },
-        "anthropic/stream-thinking": {
-         "input_tokens": "ST05"
-        },
-        "anthropic/stream-tool-call": {
-         "input_tokens": "ST05"
-        },
-        "anthropic/thinking": {
-         "reasoning_tokens": "ST06"
-        }
-       },
-       "partial": {},
        "released": "2026-11-04",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.7.10"
@@ -2646,7 +2640,7 @@
        },
        "partial": {},
        "released": "2026-11-18",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.7.11"
@@ -2690,7 +2684,7 @@
        },
        "partial": {},
        "released": "2026-11-19",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.7.12"
@@ -2734,10 +2728,20 @@
        },
        "partial": {},
        "released": "2026-11-25",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.7.13"
+      },
+      {
+       "error": "environment build failed: Command '['uv', 'pip', 'install', '--quiet', '--python', '/home/runner/.cache/spantruth/venvs/langchain-openinference-66a98e381e0d/bin/python', 'openai==3.42.1', 'anthropic==2.4.0', 'google-genai==3.6.1', 'boto3==1.44.18', 'opentelemetry-sdk==1.45.2', 'opentelemetry-exporte",
+       "failing": {},
+       "partial": {},
+       "released": "2026-12-03",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "1.8.0"
       }
      ]
     },
@@ -2810,34 +2814,24 @@
       "openai/async-concurrent-streams",
       "anthropic/async-concurrent-streams"
      ],
-     "suite": "32d7535cfd226cca",
+     "suite": "51729ca1d63a1d1a",
      "versions": [
       {
-       "error": "environment build failed: Command '['uv', 'pip', 'install', '--quiet', '--python', '/home/chris/.claude-accounts/max3/jobs/73f2ca46/tmp/xdg-integ/venvs/langchain-openinference-bae4584c8a86/bin/python', 'openai==3.42.1', 'anthropic==2.4.0', 'google-genai==3.6.1', 'opentelemetry-sdk==1.45.2', 'opentel",
-       "failing": {},
-       "partial": {},
-       "released": "2026-11-15",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "1.8.1"
-      },
-      {
-       "error": "environment build failed: Command '['uv', 'pip', 'install', '--quiet', '--python', '/home/chris/.claude-accounts/max3/jobs/73f2ca46/tmp/xdg-integ/venvs/langchain-openinference-f993cb3dbda4/bin/python', 'openai==3.42.1', 'anthropic==2.4.0', 'google-genai==3.6.1', 'opentelemetry-sdk==1.45.2', 'opentel",
+       "error": "environment build failed: Command '['uv', 'pip', 'install', '--quiet', '--python', '/home/runner/.cache/spantruth/venvs/langchain-openinference-72be6fda64d3/bin/python', 'openai==3.42.1', 'anthropic==2.4.0', 'google-genai==3.6.1', 'boto3==1.44.18', 'opentelemetry-sdk==1.45.2', 'opentelemetry-exporte",
        "failing": {},
        "partial": {},
        "released": "2026-11-17",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.8.2"
       },
       {
-       "error": "environment build failed: Command '['uv', 'pip', 'install', '--quiet', '--python', '/home/chris/.claude-accounts/max3/jobs/73f2ca46/tmp/xdg-integ/venvs/langchain-openinference-ba06f67b605a/bin/python', 'openai==3.42.1', 'anthropic==2.4.0', 'google-genai==3.6.1', 'opentelemetry-sdk==1.45.2', 'opentel",
+       "error": "environment build failed: Command '['uv', 'pip', 'install', '--quiet', '--python', '/home/runner/.cache/spantruth/venvs/langchain-openinference-571ba5520660/bin/python', 'openai==3.42.1', 'anthropic==2.4.0', 'google-genai==3.6.1', 'boto3==1.44.18', 'opentelemetry-sdk==1.45.2', 'opentelemetry-exporte",
        "failing": {},
        "partial": {},
        "released": "2026-11-18",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.8.3"
@@ -2890,7 +2884,7 @@
        },
        "partial": {},
        "released": "2026-11-19",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.8.4"
@@ -2943,10 +2937,63 @@
        },
        "partial": {},
        "released": "2026-11-25",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.8.5"
+      },
+      {
+       "error": "",
+       "failing": {
+        "anthropic/async-stream": {
+         "input_tokens": "ST05"
+        },
+        "anthropic/async-stream-early-exit": {
+         "input_tokens": "ST05",
+         "status.unset": "ST08"
+        },
+        "anthropic/stream": {
+         "input_tokens": "ST05"
+        },
+        "anthropic/stream-cache-1h": {
+         "cache_read_tokens": "ST03",
+         "cache_write_tokens": "ST03",
+         "input_tokens": "ST05"
+        },
+        "anthropic/stream-cache-hit": {
+         "cache_read_tokens": "ST03",
+         "cache_write_tokens": "ST03",
+         "input_tokens": "ST05"
+        },
+        "anthropic/stream-early-exit": {
+         "input_tokens": "ST05",
+         "status.unset": "ST08"
+        },
+        "anthropic/stream-thinking": {
+         "input_tokens": "ST05"
+        },
+        "anthropic/stream-tool-call": {
+         "input_tokens": "ST05"
+        },
+        "anthropic/thinking": {
+         "reasoning_tokens": "ST06"
+        },
+        "openai/async-stream-early-exit": {
+         "status.unset": "ST08"
+        },
+        "openai/cache-write": {
+         "cache_write_tokens": "ST03"
+        },
+        "openai/stream-early-exit": {
+         "status.unset": "ST08"
+        }
+       },
+       "partial": {},
+       "released": "2026-12-03",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "1.9.0"
       }
      ]
     },
@@ -2991,7 +3038,7 @@
       "openai/agent-loop",
       "openai/async-concurrent-streams"
      ],
-     "suite": "32d7535cfd226cca",
+     "suite": "51729ca1d63a1d1a",
      "versions": [
       {
        "error": "",
@@ -3007,28 +3054,8 @@
         }
        },
        "partial": {},
-       "released": "2026-11-17",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "1.8.1"
-      },
-      {
-       "error": "",
-       "failing": {
-        "openai/async-stream-early-exit": {
-         "status.unset": "ST08"
-        },
-        "openai/cache-write": {
-         "cache_write_tokens": "ST03"
-        },
-        "openai/stream-early-exit": {
-         "status.unset": "ST08"
-        }
-       },
-       "partial": {},
        "released": "2026-11-18",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.8.2"
@@ -3048,7 +3075,7 @@
        },
        "partial": {},
        "released": "2026-11-19",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.8.3"
@@ -3068,7 +3095,7 @@
        },
        "partial": {},
        "released": "2026-11-19",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.8.4"
@@ -3088,10 +3115,20 @@
        },
        "partial": {},
        "released": "2026-11-19",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.8.5"
+      },
+      {
+       "error": "environment build failed: Command '['uv', 'pip', 'install', '--quiet', '--python', '/home/runner/.cache/spantruth/venvs/langchain-openinference-1315e369c00e/bin/python', 'openai==3.42.1', 'anthropic==2.4.0', 'google-genai==3.6.1', 'boto3==1.44.18', 'opentelemetry-sdk==1.45.2', 'opentelemetry-exporte",
+       "failing": {},
+       "partial": {},
+       "released": "2026-12-03",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "1.8.6"
       }
      ]
     },
@@ -3164,7 +3201,7 @@
       "openai/async-concurrent-streams",
       "anthropic/async-concurrent-streams"
      ],
-     "suite": "32d7535cfd226cca",
+     "suite": "51729ca1d63a1d1a",
      "versions": [
       {
        "error": "",
@@ -3213,61 +3250,8 @@
         }
        },
        "partial": {},
-       "released": "2026-11-12",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "0.1.86"
-      },
-      {
-       "error": "",
-       "failing": {
-        "anthropic/async-stream": {
-         "input_tokens": "ST05"
-        },
-        "anthropic/async-stream-early-exit": {
-         "input_tokens": "ST05",
-         "status.unset": "ST08"
-        },
-        "anthropic/stream": {
-         "input_tokens": "ST05"
-        },
-        "anthropic/stream-cache-1h": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "input_tokens": "ST05"
-        },
-        "anthropic/stream-cache-hit": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "input_tokens": "ST05"
-        },
-        "anthropic/stream-early-exit": {
-         "input_tokens": "ST05",
-         "status.unset": "ST08"
-        },
-        "anthropic/stream-thinking": {
-         "input_tokens": "ST05"
-        },
-        "anthropic/stream-tool-call": {
-         "input_tokens": "ST05"
-        },
-        "anthropic/thinking": {
-         "reasoning_tokens": "ST06"
-        },
-        "openai/async-stream-early-exit": {
-         "status.unset": "ST08"
-        },
-        "openai/cache-write": {
-         "cache_write_tokens": "ST03"
-        },
-        "openai/stream-early-exit": {
-         "status.unset": "ST08"
-        }
-       },
-       "partial": {},
        "released": "2026-11-16",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.1.87"
@@ -3320,7 +3304,7 @@
        },
        "partial": {},
        "released": "2026-11-19",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.1.88"
@@ -3373,7 +3357,7 @@
        },
        "partial": {},
        "released": "2026-11-20",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.1.89"
@@ -3426,10 +3410,63 @@
        },
        "partial": {},
        "released": "2026-11-21",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.1.90"
+      },
+      {
+       "error": "",
+       "failing": {
+        "anthropic/async-stream": {
+         "input_tokens": "ST05"
+        },
+        "anthropic/async-stream-early-exit": {
+         "input_tokens": "ST05",
+         "status.unset": "ST08"
+        },
+        "anthropic/stream": {
+         "input_tokens": "ST05"
+        },
+        "anthropic/stream-cache-1h": {
+         "cache_read_tokens": "ST03",
+         "cache_write_tokens": "ST03",
+         "input_tokens": "ST05"
+        },
+        "anthropic/stream-cache-hit": {
+         "cache_read_tokens": "ST03",
+         "cache_write_tokens": "ST03",
+         "input_tokens": "ST05"
+        },
+        "anthropic/stream-early-exit": {
+         "input_tokens": "ST05",
+         "status.unset": "ST08"
+        },
+        "anthropic/stream-thinking": {
+         "input_tokens": "ST05"
+        },
+        "anthropic/stream-tool-call": {
+         "input_tokens": "ST05"
+        },
+        "anthropic/thinking": {
+         "reasoning_tokens": "ST06"
+        },
+        "openai/async-stream-early-exit": {
+         "status.unset": "ST08"
+        },
+        "openai/cache-write": {
+         "cache_write_tokens": "ST03"
+        },
+        "openai/stream-early-exit": {
+         "status.unset": "ST08"
+        }
+       },
+       "partial": {},
+       "released": "2026-12-03",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "0.1.91"
       }
      ]
     }
@@ -3440,6 +3477,7 @@
    ],
    "sdks": {
     "anthropic": "2.4.0",
+    "boto3": "1.44.18",
     "google-genai": "3.6.1",
     "openai": "3.42.1"
    },
@@ -3487,100 +3525,8 @@
       "anthropic/agent-loop",
       "anthropic/async-concurrent-streams"
      ],
-     "suite": "08dd7707dcc4ca06",
+     "suite": "56d6d69f9b241509",
      "versions": [
-      {
-       "error": "",
-       "failing": {
-        "anthropic/async-basic": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/async-stream": {
-         "finish_reasons": "ST09",
-         "input_tokens": "ST05",
-         "response_id": "",
-         "response_model": ""
-        },
-        "anthropic/async-stream-early-exit": {
-         "input_tokens": "ST05",
-         "response_id": "",
-         "response_model": "",
-         "status.unset": "ST08"
-        },
-        "anthropic/basic": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/cache-1h": {
-         "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09"
-        },
-        "anthropic/cache-hit": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/retry-429": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream": {
-         "finish_reasons": "ST09",
-         "input_tokens": "ST05",
-         "response_id": "",
-         "response_model": ""
-        },
-        "anthropic/stream-cache-1h": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "input_tokens": "ST05",
-         "response_id": "",
-         "response_model": ""
-        },
-        "anthropic/stream-cache-cumulative": {
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "response_model": ""
-        },
-        "anthropic/stream-cache-hit": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "input_tokens": "ST05",
-         "response_id": "",
-         "response_model": ""
-        },
-        "anthropic/stream-early-exit": {
-         "input_tokens": "ST05",
-         "response_id": "",
-         "response_model": "",
-         "status.unset": "ST08"
-        },
-        "anthropic/stream-thinking": {
-         "finish_reasons": "ST09",
-         "input_tokens": "ST05",
-         "reasoning_tokens": "ST06",
-         "response_id": "",
-         "response_model": ""
-        },
-        "anthropic/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "input_tokens": "ST05",
-         "response_id": "",
-         "response_model": ""
-        },
-        "anthropic/thinking": {
-         "finish_reasons": "ST09",
-         "reasoning_tokens": "ST06"
-        },
-        "anthropic/tool-call": {
-         "finish_reasons": "ST09"
-        }
-       },
-       "partial": {},
-       "released": "2026-11-02",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "1.7.9"
-      },
       {
        "error": "",
        "failing": {
@@ -3668,7 +3614,7 @@
        },
        "partial": {},
        "released": "2026-11-04",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.7.10"
@@ -3760,7 +3706,7 @@
        },
        "partial": {},
        "released": "2026-11-18",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.7.11"
@@ -3852,7 +3798,7 @@
        },
        "partial": {},
        "released": "2026-11-19",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.7.12"
@@ -3944,10 +3890,20 @@
        },
        "partial": {},
        "released": "2026-11-25",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.7.13"
+      },
+      {
+       "error": "environment build failed: Command '['uv', 'pip', 'install', '--quiet', '--python', '/home/runner/.cache/spantruth/venvs/langchain-openllmetry-6b0bb48a1fe3/bin/python', 'openai==3.42.1', 'anthropic==2.4.0', 'google-genai==3.6.1', 'boto3==1.44.18', 'opentelemetry-sdk==1.45.2', 'opentelemetry-exporter-",
+       "failing": {},
+       "partial": {},
+       "released": "2026-12-03",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "1.8.0"
       }
      ]
     },
@@ -4020,34 +3976,24 @@
       "openai/async-concurrent-streams",
       "anthropic/async-concurrent-streams"
      ],
-     "suite": "08dd7707dcc4ca06",
+     "suite": "56d6d69f9b241509",
      "versions": [
       {
-       "error": "environment build failed: Command '['uv', 'pip', 'install', '--quiet', '--python', '/home/chris/.claude-accounts/max3/jobs/73f2ca46/tmp/xdg-integ/venvs/langchain-openllmetry-dd2b43dc67e2/bin/python', 'openai==3.42.1', 'anthropic==2.4.0', 'google-genai==3.6.1', 'opentelemetry-sdk==1.45.2', 'opentelem",
-       "failing": {},
-       "partial": {},
-       "released": "2026-11-15",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "1.8.1"
-      },
-      {
-       "error": "environment build failed: Command '['uv', 'pip', 'install', '--quiet', '--python', '/home/chris/.claude-accounts/max3/jobs/73f2ca46/tmp/xdg-integ/venvs/langchain-openllmetry-06438d8f45ec/bin/python', 'openai==3.42.1', 'anthropic==2.4.0', 'google-genai==3.6.1', 'opentelemetry-sdk==1.45.2', 'opentelem",
+       "error": "environment build failed: Command '['uv', 'pip', 'install', '--quiet', '--python', '/home/runner/.cache/spantruth/venvs/langchain-openllmetry-6331ff1d8f3c/bin/python', 'openai==3.42.1', 'anthropic==2.4.0', 'google-genai==3.6.1', 'boto3==1.44.18', 'opentelemetry-sdk==1.45.2', 'opentelemetry-exporter-",
        "failing": {},
        "partial": {},
        "released": "2026-11-17",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.8.2"
       },
       {
-       "error": "environment build failed: Command '['uv', 'pip', 'install', '--quiet', '--python', '/home/chris/.claude-accounts/max3/jobs/73f2ca46/tmp/xdg-integ/venvs/langchain-openllmetry-fc4a732a3ae8/bin/python', 'openai==3.42.1', 'anthropic==2.4.0', 'google-genai==3.6.1', 'opentelemetry-sdk==1.45.2', 'opentelem",
+       "error": "environment build failed: Command '['uv', 'pip', 'install', '--quiet', '--python', '/home/runner/.cache/spantruth/venvs/langchain-openllmetry-615af72147f1/bin/python', 'openai==3.42.1', 'anthropic==2.4.0', 'google-genai==3.6.1', 'boto3==1.44.18', 'opentelemetry-sdk==1.45.2', 'opentelemetry-exporter-",
        "failing": {},
        "partial": {},
        "released": "2026-11-18",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.8.3"
@@ -4181,7 +4127,7 @@
        },
        "partial": {},
        "released": "2026-11-19",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.8.4"
@@ -4315,10 +4261,144 @@
        },
        "partial": {},
        "released": "2026-11-25",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.8.5"
+      },
+      {
+       "error": "",
+       "failing": {
+        "anthropic/async-basic": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/async-stream": {
+         "finish_reasons": "ST09",
+         "input_tokens": "ST05",
+         "response_id": "",
+         "response_model": ""
+        },
+        "anthropic/async-stream-early-exit": {
+         "input_tokens": "ST05",
+         "response_id": "",
+         "response_model": "",
+         "status.unset": "ST08"
+        },
+        "anthropic/basic": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/cache-1h": {
+         "cache_write_tokens": "ST03",
+         "finish_reasons": "ST09"
+        },
+        "anthropic/cache-hit": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/retry-429": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream": {
+         "finish_reasons": "ST09",
+         "input_tokens": "ST05",
+         "response_id": "",
+         "response_model": ""
+        },
+        "anthropic/stream-cache-1h": {
+         "cache_read_tokens": "ST03",
+         "cache_write_tokens": "ST03",
+         "finish_reasons": "ST09",
+         "input_tokens": "ST05",
+         "response_id": "",
+         "response_model": ""
+        },
+        "anthropic/stream-cache-cumulative": {
+         "finish_reasons": "ST09",
+         "response_id": "",
+         "response_model": ""
+        },
+        "anthropic/stream-cache-hit": {
+         "cache_read_tokens": "ST03",
+         "cache_write_tokens": "ST03",
+         "finish_reasons": "ST09",
+         "input_tokens": "ST05",
+         "response_id": "",
+         "response_model": ""
+        },
+        "anthropic/stream-early-exit": {
+         "input_tokens": "ST05",
+         "response_id": "",
+         "response_model": "",
+         "status.unset": "ST08"
+        },
+        "anthropic/stream-thinking": {
+         "finish_reasons": "ST09",
+         "input_tokens": "ST05",
+         "reasoning_tokens": "ST06",
+         "response_id": "",
+         "response_model": ""
+        },
+        "anthropic/stream-tool-call": {
+         "finish_reasons": "ST09",
+         "input_tokens": "ST05",
+         "response_id": "",
+         "response_model": ""
+        },
+        "anthropic/thinking": {
+         "finish_reasons": "ST09",
+         "reasoning_tokens": "ST06"
+        },
+        "anthropic/tool-call": {
+         "finish_reasons": "ST09"
+        },
+        "openai/async-stream": {
+         "response_id": "",
+         "response_model": ""
+        },
+        "openai/async-stream-early-exit": {
+         "response_id": "",
+         "response_model": "",
+         "status.unset": "ST08"
+        },
+        "openai/reasoning": {
+         "reasoning_tokens": "ST06"
+        },
+        "openai/stream": {
+         "response_id": "",
+         "response_model": ""
+        },
+        "openai/stream-cache-hit": {
+         "response_id": "",
+         "response_model": ""
+        },
+        "openai/stream-cache-write": {
+         "response_id": "",
+         "response_model": ""
+        },
+        "openai/stream-early-exit": {
+         "response_id": "",
+         "response_model": "",
+         "status.unset": "ST08"
+        },
+        "openai/stream-no-usage": {
+         "response_id": "",
+         "response_model": ""
+        },
+        "openai/stream-reasoning": {
+         "reasoning_tokens": "ST06",
+         "response_id": "",
+         "response_model": ""
+        },
+        "openai/stream-tool-call": {
+         "response_id": "",
+         "response_model": ""
+        }
+       },
+       "partial": {},
+       "released": "2026-12-03",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "1.9.0"
       }
      ]
     },
@@ -4363,7 +4443,7 @@
       "openai/agent-loop",
       "openai/async-concurrent-streams"
      ],
-     "suite": "08dd7707dcc4ca06",
+     "suite": "56d6d69f9b241509",
      "versions": [
       {
        "error": "",
@@ -4412,61 +4492,8 @@
         }
        },
        "partial": {},
-       "released": "2026-11-17",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "1.8.1"
-      },
-      {
-       "error": "",
-       "failing": {
-        "openai/async-stream": {
-         "response_id": "",
-         "response_model": ""
-        },
-        "openai/async-stream-early-exit": {
-         "response_id": "",
-         "response_model": "",
-         "status.unset": "ST08"
-        },
-        "openai/reasoning": {
-         "reasoning_tokens": "ST06"
-        },
-        "openai/stream": {
-         "response_id": "",
-         "response_model": ""
-        },
-        "openai/stream-cache-hit": {
-         "response_id": "",
-         "response_model": ""
-        },
-        "openai/stream-cache-write": {
-         "response_id": "",
-         "response_model": ""
-        },
-        "openai/stream-early-exit": {
-         "response_id": "",
-         "response_model": "",
-         "status.unset": "ST08"
-        },
-        "openai/stream-no-usage": {
-         "response_id": "",
-         "response_model": ""
-        },
-        "openai/stream-reasoning": {
-         "reasoning_tokens": "ST06",
-         "response_id": "",
-         "response_model": ""
-        },
-        "openai/stream-tool-call": {
-         "response_id": "",
-         "response_model": ""
-        }
-       },
-       "partial": {},
        "released": "2026-11-18",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.8.2"
@@ -4519,7 +4546,7 @@
        },
        "partial": {},
        "released": "2026-11-19",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.8.3"
@@ -4572,7 +4599,7 @@
        },
        "partial": {},
        "released": "2026-11-19",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.8.4"
@@ -4625,10 +4652,20 @@
        },
        "partial": {},
        "released": "2026-11-19",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.8.5"
+      },
+      {
+       "error": "environment build failed: Command '['uv', 'pip', 'install', '--quiet', '--python', '/home/runner/.cache/spantruth/venvs/langchain-openllmetry-28ebc6f6bd12/bin/python', 'openai==3.42.1', 'anthropic==2.4.0', 'google-genai==3.6.1', 'boto3==1.44.18', 'opentelemetry-sdk==1.45.2', 'opentelemetry-exporter-",
+       "failing": {},
+       "partial": {},
+       "released": "2026-12-03",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "1.8.6"
       }
      ]
     },
@@ -4701,7 +4738,7 @@
       "openai/async-concurrent-streams",
       "anthropic/async-concurrent-streams"
      ],
-     "suite": "08dd7707dcc4ca06",
+     "suite": "56d6d69f9b241509",
      "versions": [
       {
        "error": "",
@@ -4832,7 +4869,7 @@
        },
        "partial": {},
        "released": "2026-08-09",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.62.2"
@@ -4966,7 +5003,7 @@
        },
        "partial": {},
        "released": "2026-08-10",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.62.3"
@@ -5100,7 +5137,7 @@
        },
        "partial": {},
        "released": "2026-09-29",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.62.4"
@@ -5234,7 +5271,7 @@
        },
        "partial": {},
        "released": "2026-11-05",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.63.0"
@@ -5368,7 +5405,7 @@
        },
        "partial": {},
        "released": "2026-11-16",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.63.1"
@@ -5382,6 +5419,7 @@
    ],
    "sdks": {
     "anthropic": "2.4.0",
+    "boto3": "1.44.18",
     "google-genai": "3.6.1",
     "openai": "3.42.1"
    },
@@ -5438,7 +5476,7 @@
       "openai/agent-loop",
       "openai/async-concurrent-streams"
      ],
-     "suite": "cfb3c98c0eea2113",
+     "suite": "f7b71150c98de0b2",
      "versions": [
       {
        "error": "",
@@ -5472,46 +5510,8 @@
          "span.recorded"
         ]
        },
-       "released": "2026-10-16",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "5.0.2"
-      },
-      {
-       "error": "",
-       "failing": {
-        "openai/async-concurrent-streams": {
-         "span.recorded": "ST01"
-        },
-        "openai/async-stream-dropped": {
-         "error.status": "ST07"
-        },
-        "openai/async-stream-helper": {
-         "span.recorded": "ST01"
-        },
-        "openai/responses-stream-missing-finish-abort": {
-         "error.status": "ST07"
-        },
-        "openai/stream-dropped": {
-         "error.status": "ST07"
-        },
-        "openai/stream-helper": {
-         "span.recorded": "ST01"
-        }
-       },
-       "partial": {
-        "openai/async-stream-helper": [
-         "app.unchanged",
-         "span.recorded"
-        ],
-        "openai/stream-helper": [
-         "app.unchanged",
-         "span.recorded"
-        ]
-       },
        "released": "2026-10-20",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "5.0.3"
@@ -5549,7 +5549,7 @@
         ]
        },
        "released": "2026-10-21",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "5.0.4"
@@ -5587,7 +5587,7 @@
         ]
        },
        "released": "2026-10-30",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "5.1.0"
@@ -5625,10 +5625,48 @@
         ]
        },
        "released": "2026-11-05",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "5.2.0"
+      },
+      {
+       "error": "",
+       "failing": {
+        "openai/async-concurrent-streams": {
+         "span.recorded": "ST01"
+        },
+        "openai/async-stream-dropped": {
+         "error.status": "ST07"
+        },
+        "openai/async-stream-helper": {
+         "span.recorded": "ST01"
+        },
+        "openai/responses-stream-missing-finish-abort": {
+         "error.status": "ST07"
+        },
+        "openai/stream-dropped": {
+         "error.status": "ST07"
+        },
+        "openai/stream-helper": {
+         "span.recorded": "ST01"
+        }
+       },
+       "partial": {
+        "openai/async-stream-helper": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "openai/stream-helper": [
+         "app.unchanged",
+         "span.recorded"
+        ]
+       },
+       "released": "2026-12-02",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "5.3.0"
       }
      ]
     }
@@ -5639,6 +5677,7 @@
    ],
    "sdks": {
     "anthropic": "2.4.0",
+    "boto3": "1.44.18",
     "google-genai": "3.6.1",
     "openai": "3.42.1"
    },
@@ -5719,461 +5758,8 @@
       "openai/async-concurrent-streams",
       "anthropic/async-concurrent-streams"
      ],
-     "suite": "450257f6baaf904a",
+     "suite": "11b95888ccc338cd",
      "versions": [
-      {
-       "error": "",
-       "failing": {
-        "anthropic/async-basic": {
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "span.parented": ""
-        },
-        "anthropic/async-stream-early-exit": {
-         "span.recorded": "ST01"
-        },
-        "anthropic/stream": {
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "anthropic/stream-cache-1h": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "anthropic/stream-cache-cumulative": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "anthropic/stream-cache-hit": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "anthropic/stream-dropped": {
-         "span.parented": ""
-        },
-        "anthropic/stream-early-exit": {
-         "span.recorded": "ST01"
-        },
-        "anthropic/stream-early-exit-with": {
-         "span.recorded": "ST01"
-        },
-        "anthropic/stream-error-event": {
-         "span.parented": ""
-        },
-        "anthropic/stream-thinking": {
-         "finish_reasons": "ST09",
-         "reasoning_tokens": "ST06",
-         "response_id": "",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "anthropic/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "openai/async-basic": {
-         "finish_reasons": "ST09",
-         "span.parented": ""
-        },
-        "openai/async-stream-early-exit": {
-         "span.recorded": "ST01"
-        },
-        "openai/stream": {
-         "finish_reasons": "ST09",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "openai/stream-cache-hit": {
-         "cache_read_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "openai/stream-cache-write": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "openai/stream-dropped": {
-         "span.parented": ""
-        },
-        "openai/stream-early-exit": {
-         "span.recorded": "ST01"
-        },
-        "openai/stream-early-exit-with": {
-         "span.recorded": "ST01"
-        },
-        "openai/stream-no-usage": {
-         "finish_reasons": "ST09",
-         "input_tokens": "ST04",
-         "output_tokens": "ST04",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "openai/stream-reasoning": {
-         "finish_reasons": "ST09",
-         "reasoning_tokens": "ST06",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "openai/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "response_model": "",
-         "span.parented": ""
-        }
-       },
-       "partial": {
-        "anthropic/async-stream-early-exit": [
-         "app.unchanged",
-         "span.recorded"
-        ],
-        "anthropic/stream-early-exit": [
-         "app.unchanged",
-         "span.recorded"
-        ],
-        "anthropic/stream-early-exit-with": [
-         "app.unchanged",
-         "span.recorded"
-        ],
-        "openai/async-stream-early-exit": [
-         "app.unchanged",
-         "span.recorded"
-        ],
-        "openai/stream-early-exit": [
-         "app.unchanged",
-         "span.recorded"
-        ],
-        "openai/stream-early-exit-with": [
-         "app.unchanged",
-         "span.recorded"
-        ]
-       },
-       "released": "2026-11-19",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "1.110.1"
-      },
-      {
-       "error": "",
-       "failing": {
-        "anthropic/async-basic": {
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "span.parented": ""
-        },
-        "anthropic/async-stream-early-exit": {
-         "span.recorded": "ST01"
-        },
-        "anthropic/stream": {
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "anthropic/stream-cache-1h": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "anthropic/stream-cache-cumulative": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "anthropic/stream-cache-hit": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "anthropic/stream-dropped": {
-         "span.parented": ""
-        },
-        "anthropic/stream-early-exit": {
-         "span.recorded": "ST01"
-        },
-        "anthropic/stream-early-exit-with": {
-         "span.recorded": "ST01"
-        },
-        "anthropic/stream-error-event": {
-         "span.parented": ""
-        },
-        "anthropic/stream-thinking": {
-         "finish_reasons": "ST09",
-         "reasoning_tokens": "ST06",
-         "response_id": "",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "anthropic/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "openai/async-basic": {
-         "finish_reasons": "ST09",
-         "span.parented": ""
-        },
-        "openai/async-stream-early-exit": {
-         "span.recorded": "ST01"
-        },
-        "openai/stream": {
-         "finish_reasons": "ST09",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "openai/stream-cache-hit": {
-         "cache_read_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "openai/stream-cache-write": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "openai/stream-dropped": {
-         "span.parented": ""
-        },
-        "openai/stream-early-exit": {
-         "span.recorded": "ST01"
-        },
-        "openai/stream-early-exit-with": {
-         "span.recorded": "ST01"
-        },
-        "openai/stream-no-usage": {
-         "finish_reasons": "ST09",
-         "input_tokens": "ST04",
-         "output_tokens": "ST04",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "openai/stream-reasoning": {
-         "finish_reasons": "ST09",
-         "reasoning_tokens": "ST06",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "openai/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "response_model": "",
-         "span.parented": ""
-        }
-       },
-       "partial": {
-        "anthropic/async-stream-early-exit": [
-         "app.unchanged",
-         "span.recorded"
-        ],
-        "anthropic/stream-early-exit": [
-         "app.unchanged",
-         "span.recorded"
-        ],
-        "anthropic/stream-early-exit-with": [
-         "app.unchanged",
-         "span.recorded"
-        ],
-        "openai/async-stream-early-exit": [
-         "app.unchanged",
-         "span.recorded"
-        ],
-        "openai/stream-early-exit": [
-         "app.unchanged",
-         "span.recorded"
-        ],
-        "openai/stream-early-exit-with": [
-         "app.unchanged",
-         "span.recorded"
-        ]
-       },
-       "released": "2026-11-20",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "1.110.2"
-      },
-      {
-       "error": "",
-       "failing": {
-        "anthropic/async-basic": {
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "span.parented": ""
-        },
-        "anthropic/async-stream-early-exit": {
-         "span.recorded": "ST01"
-        },
-        "anthropic/stream": {
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "anthropic/stream-cache-1h": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "anthropic/stream-cache-cumulative": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "anthropic/stream-cache-hit": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "anthropic/stream-dropped": {
-         "span.parented": ""
-        },
-        "anthropic/stream-early-exit": {
-         "span.recorded": "ST01"
-        },
-        "anthropic/stream-early-exit-with": {
-         "span.recorded": "ST01"
-        },
-        "anthropic/stream-error-event": {
-         "span.parented": ""
-        },
-        "anthropic/stream-thinking": {
-         "finish_reasons": "ST09",
-         "reasoning_tokens": "ST06",
-         "response_id": "",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "anthropic/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "openai/async-basic": {
-         "finish_reasons": "ST09",
-         "span.parented": ""
-        },
-        "openai/async-stream-early-exit": {
-         "span.recorded": "ST01"
-        },
-        "openai/stream": {
-         "finish_reasons": "ST09",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "openai/stream-cache-hit": {
-         "cache_read_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "openai/stream-cache-write": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "openai/stream-dropped": {
-         "span.parented": ""
-        },
-        "openai/stream-early-exit": {
-         "span.recorded": "ST01"
-        },
-        "openai/stream-early-exit-with": {
-         "span.recorded": "ST01"
-        },
-        "openai/stream-no-usage": {
-         "finish_reasons": "ST09",
-         "input_tokens": "ST04",
-         "output_tokens": "ST04",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "openai/stream-reasoning": {
-         "finish_reasons": "ST09",
-         "reasoning_tokens": "ST06",
-         "response_model": "",
-         "span.parented": ""
-        },
-        "openai/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "response_model": "",
-         "span.parented": ""
-        }
-       },
-       "partial": {
-        "anthropic/async-stream-early-exit": [
-         "app.unchanged",
-         "span.recorded"
-        ],
-        "anthropic/stream-early-exit": [
-         "app.unchanged",
-         "span.recorded"
-        ],
-        "anthropic/stream-early-exit-with": [
-         "app.unchanged",
-         "span.recorded"
-        ],
-        "openai/async-stream-early-exit": [
-         "app.unchanged",
-         "span.recorded"
-        ],
-        "openai/stream-early-exit": [
-         "app.unchanged",
-         "span.recorded"
-        ],
-        "openai/stream-early-exit-with": [
-         "app.unchanged",
-         "span.recorded"
-        ]
-       },
-       "released": "2026-11-24",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "1.110.3"
-      },
       {
        "error": "",
        "failing": {
@@ -6320,7 +5906,7 @@
         ]
        },
        "released": "2026-11-25",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.110.4"
@@ -6471,10 +6057,463 @@
         ]
        },
        "released": "2026-11-25",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.111.0"
+      },
+      {
+       "error": "",
+       "failing": {
+        "anthropic/async-basic": {
+         "finish_reasons": "ST09",
+         "response_id": "",
+         "span.parented": ""
+        },
+        "anthropic/async-stream-early-exit": {
+         "span.recorded": "ST01"
+        },
+        "anthropic/stream": {
+         "finish_reasons": "ST09",
+         "response_id": "",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "anthropic/stream-cache-1h": {
+         "cache_read_tokens": "ST03",
+         "cache_write_tokens": "ST03",
+         "finish_reasons": "ST09",
+         "response_id": "",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "anthropic/stream-cache-cumulative": {
+         "cache_read_tokens": "ST03",
+         "cache_write_tokens": "ST03",
+         "finish_reasons": "ST09",
+         "response_id": "",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "anthropic/stream-cache-hit": {
+         "cache_read_tokens": "ST03",
+         "cache_write_tokens": "ST03",
+         "finish_reasons": "ST09",
+         "response_id": "",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "anthropic/stream-dropped": {
+         "span.parented": ""
+        },
+        "anthropic/stream-early-exit": {
+         "span.recorded": "ST01"
+        },
+        "anthropic/stream-early-exit-with": {
+         "span.recorded": "ST01"
+        },
+        "anthropic/stream-error-event": {
+         "span.parented": ""
+        },
+        "anthropic/stream-thinking": {
+         "finish_reasons": "ST09",
+         "reasoning_tokens": "ST06",
+         "response_id": "",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "anthropic/stream-tool-call": {
+         "finish_reasons": "ST09",
+         "response_id": "",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "openai/async-basic": {
+         "finish_reasons": "ST09",
+         "span.parented": ""
+        },
+        "openai/async-stream-early-exit": {
+         "span.recorded": "ST01"
+        },
+        "openai/stream": {
+         "finish_reasons": "ST09",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "openai/stream-cache-hit": {
+         "cache_read_tokens": "ST03",
+         "finish_reasons": "ST09",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "openai/stream-cache-write": {
+         "cache_read_tokens": "ST03",
+         "cache_write_tokens": "ST03",
+         "finish_reasons": "ST09",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "openai/stream-dropped": {
+         "span.parented": ""
+        },
+        "openai/stream-early-exit": {
+         "span.recorded": "ST01"
+        },
+        "openai/stream-early-exit-with": {
+         "span.recorded": "ST01"
+        },
+        "openai/stream-no-usage": {
+         "finish_reasons": "ST09",
+         "input_tokens": "ST04",
+         "output_tokens": "ST04",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "openai/stream-reasoning": {
+         "finish_reasons": "ST09",
+         "reasoning_tokens": "ST06",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "openai/stream-tool-call": {
+         "finish_reasons": "ST09",
+         "response_model": "",
+         "span.parented": ""
+        }
+       },
+       "partial": {
+        "anthropic/async-stream-early-exit": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "anthropic/stream-early-exit": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "anthropic/stream-early-exit-with": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "openai/async-stream-early-exit": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "openai/stream-early-exit": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "openai/stream-early-exit-with": [
+         "app.unchanged",
+         "span.recorded"
+        ]
+       },
+       "released": "2026-11-29",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "1.111.1"
+      },
+      {
+       "error": "",
+       "failing": {
+        "anthropic/async-basic": {
+         "finish_reasons": "ST09",
+         "response_id": "",
+         "span.parented": ""
+        },
+        "anthropic/async-stream-early-exit": {
+         "span.recorded": "ST01"
+        },
+        "anthropic/stream": {
+         "finish_reasons": "ST09",
+         "response_id": "",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "anthropic/stream-cache-1h": {
+         "cache_read_tokens": "ST03",
+         "cache_write_tokens": "ST03",
+         "finish_reasons": "ST09",
+         "response_id": "",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "anthropic/stream-cache-cumulative": {
+         "cache_read_tokens": "ST03",
+         "cache_write_tokens": "ST03",
+         "finish_reasons": "ST09",
+         "response_id": "",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "anthropic/stream-cache-hit": {
+         "cache_read_tokens": "ST03",
+         "cache_write_tokens": "ST03",
+         "finish_reasons": "ST09",
+         "response_id": "",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "anthropic/stream-dropped": {
+         "span.parented": ""
+        },
+        "anthropic/stream-early-exit": {
+         "span.recorded": "ST01"
+        },
+        "anthropic/stream-early-exit-with": {
+         "span.recorded": "ST01"
+        },
+        "anthropic/stream-error-event": {
+         "span.parented": ""
+        },
+        "anthropic/stream-thinking": {
+         "finish_reasons": "ST09",
+         "reasoning_tokens": "ST06",
+         "response_id": "",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "anthropic/stream-tool-call": {
+         "finish_reasons": "ST09",
+         "response_id": "",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "openai/async-basic": {
+         "finish_reasons": "ST09",
+         "span.parented": ""
+        },
+        "openai/async-stream-early-exit": {
+         "span.recorded": "ST01"
+        },
+        "openai/stream": {
+         "finish_reasons": "ST09",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "openai/stream-cache-hit": {
+         "cache_read_tokens": "ST03",
+         "finish_reasons": "ST09",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "openai/stream-cache-write": {
+         "cache_read_tokens": "ST03",
+         "cache_write_tokens": "ST03",
+         "finish_reasons": "ST09",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "openai/stream-dropped": {
+         "span.parented": ""
+        },
+        "openai/stream-early-exit": {
+         "span.recorded": "ST01"
+        },
+        "openai/stream-early-exit-with": {
+         "span.recorded": "ST01"
+        },
+        "openai/stream-no-usage": {
+         "finish_reasons": "ST09",
+         "input_tokens": "ST04",
+         "output_tokens": "ST04",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "openai/stream-reasoning": {
+         "finish_reasons": "ST09",
+         "reasoning_tokens": "ST06",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "openai/stream-tool-call": {
+         "finish_reasons": "ST09",
+         "response_model": "",
+         "span.parented": ""
+        }
+       },
+       "partial": {
+        "anthropic/async-stream-early-exit": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "anthropic/stream-early-exit": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "anthropic/stream-early-exit-with": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "openai/async-stream-early-exit": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "openai/stream-early-exit": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "openai/stream-early-exit-with": [
+         "app.unchanged",
+         "span.recorded"
+        ]
+       },
+       "released": "2026-12-01",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "1.112.0"
+      },
+      {
+       "error": "",
+       "failing": {
+        "anthropic/async-basic": {
+         "finish_reasons": "ST09",
+         "response_id": "",
+         "span.parented": ""
+        },
+        "anthropic/async-stream-early-exit": {
+         "span.recorded": "ST01"
+        },
+        "anthropic/stream": {
+         "finish_reasons": "ST09",
+         "response_id": "",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "anthropic/stream-cache-1h": {
+         "cache_read_tokens": "ST03",
+         "cache_write_tokens": "ST03",
+         "finish_reasons": "ST09",
+         "response_id": "",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "anthropic/stream-cache-cumulative": {
+         "cache_read_tokens": "ST03",
+         "cache_write_tokens": "ST03",
+         "finish_reasons": "ST09",
+         "response_id": "",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "anthropic/stream-cache-hit": {
+         "cache_read_tokens": "ST03",
+         "cache_write_tokens": "ST03",
+         "finish_reasons": "ST09",
+         "response_id": "",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "anthropic/stream-dropped": {
+         "span.parented": ""
+        },
+        "anthropic/stream-early-exit": {
+         "span.recorded": "ST01"
+        },
+        "anthropic/stream-early-exit-with": {
+         "span.recorded": "ST01"
+        },
+        "anthropic/stream-error-event": {
+         "span.parented": ""
+        },
+        "anthropic/stream-thinking": {
+         "finish_reasons": "ST09",
+         "reasoning_tokens": "ST06",
+         "response_id": "",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "anthropic/stream-tool-call": {
+         "finish_reasons": "ST09",
+         "response_id": "",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "openai/async-basic": {
+         "finish_reasons": "ST09",
+         "span.parented": ""
+        },
+        "openai/async-stream-early-exit": {
+         "span.recorded": "ST01"
+        },
+        "openai/stream": {
+         "finish_reasons": "ST09",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "openai/stream-cache-hit": {
+         "cache_read_tokens": "ST03",
+         "finish_reasons": "ST09",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "openai/stream-cache-write": {
+         "cache_read_tokens": "ST03",
+         "cache_write_tokens": "ST03",
+         "finish_reasons": "ST09",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "openai/stream-dropped": {
+         "span.parented": ""
+        },
+        "openai/stream-early-exit": {
+         "span.recorded": "ST01"
+        },
+        "openai/stream-early-exit-with": {
+         "span.recorded": "ST01"
+        },
+        "openai/stream-no-usage": {
+         "finish_reasons": "ST09",
+         "input_tokens": "ST04",
+         "output_tokens": "ST04",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "openai/stream-reasoning": {
+         "finish_reasons": "ST09",
+         "reasoning_tokens": "ST06",
+         "response_model": "",
+         "span.parented": ""
+        },
+        "openai/stream-tool-call": {
+         "finish_reasons": "ST09",
+         "response_model": "",
+         "span.parented": ""
+        }
+       },
+       "partial": {
+        "anthropic/async-stream-early-exit": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "anthropic/stream-early-exit": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "anthropic/stream-early-exit-with": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "openai/async-stream-early-exit": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "openai/stream-early-exit": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "openai/stream-early-exit-with": [
+         "app.unchanged",
+         "span.recorded"
+        ]
+       },
+       "released": "2026-12-02",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "1.112.1"
       }
      ]
     }
@@ -6485,6 +6524,7 @@
    ],
    "sdks": {
     "anthropic": "2.4.0",
+    "boto3": "1.44.18",
     "google-genai": "3.6.1",
     "openai": "3.42.1"
    },
@@ -6499,6 +6539,12 @@
     "logfire": {
      "first_fixed": [
       {
+       "bug": "ST07",
+       "check": "error.type",
+       "scenario": "anthropic/rate-limited",
+       "version": "6.1.0"
+      },
+      {
        "bug": "",
        "check": "response_id",
        "scenario": "azure/async-stream",
@@ -6509,6 +6555,12 @@
        "check": "response_id",
        "scenario": "azure/stream",
        "version": "5.6.0"
+      },
+      {
+       "bug": "ST07",
+       "check": "error.type",
+       "scenario": "openai/rate-limited",
+       "version": "6.1.0"
       }
      ],
      "pinned": "5.4.0",
@@ -6595,234 +6647,8 @@
       "openai/async-concurrent-streams",
       "anthropic/async-concurrent-streams"
      ],
-     "suite": "b21d10dd21e9b02b",
+     "suite": "f1184f3b4609c70e",
      "versions": [
-      {
-       "error": "",
-       "failing": {
-        "anthropic/agent-loop": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/async-basic": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/async-concurrent-streams": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "anthropic/async-stream": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "anthropic/async-stream-early-exit": {
-         "response_model": ""
-        },
-        "anthropic/basic": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/cache-1h": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/cache-hit": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/content-off": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/content-on": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/rate-limited": {
-         "error.type": "ST07"
-        },
-        "anthropic/retry-429": {
-         "finish_reasons": "ST09"
-        },
-        "anthropic/stream": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "anthropic/stream-cache-1h": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "anthropic/stream-cache-cumulative": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "anthropic/stream-cache-hit": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "anthropic/stream-content-off": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "anthropic/stream-content-on": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "anthropic/stream-early-exit": {
-         "response_model": ""
-        },
-        "anthropic/stream-early-exit-with": {
-         "response_model": ""
-        },
-        "anthropic/stream-thinking": {
-         "finish_reasons": "ST09",
-         "reasoning_tokens": "ST06",
-         "response_model": ""
-        },
-        "anthropic/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "anthropic/thinking": {
-         "finish_reasons": "ST09",
-         "reasoning_tokens": "ST06"
-        },
-        "anthropic/tool-call": {
-         "finish_reasons": "ST09"
-        },
-        "azure/async-basic": {
-         "finish_reasons": "ST09"
-        },
-        "azure/async-stream": {
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "response_model": ""
-        },
-        "azure/basic": {
-         "finish_reasons": "ST09"
-        },
-        "azure/stream": {
-         "finish_reasons": "ST09",
-         "response_id": "",
-         "response_model": ""
-        },
-        "openai/agent-loop": {
-         "finish_reasons": "ST09"
-        },
-        "openai/async-basic": {
-         "finish_reasons": "ST09"
-        },
-        "openai/async-concurrent-streams": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "openai/async-stream": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "openai/async-stream-early-exit": {
-         "response_model": ""
-        },
-        "openai/async-stream-helper": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "openai/basic": {
-         "finish_reasons": "ST09"
-        },
-        "openai/cache-hit": {
-         "finish_reasons": "ST09"
-        },
-        "openai/cache-write": {
-         "finish_reasons": "ST09"
-        },
-        "openai/compat-extra-cache-fields": {
-         "finish_reasons": "ST09"
-        },
-        "openai/compat-extra-timing-fields": {
-         "finish_reasons": "ST09"
-        },
-        "openai/compat-no-details": {
-         "finish_reasons": "ST09"
-        },
-        "openai/compat-null-details": {
-         "finish_reasons": "ST09"
-        },
-        "openai/compat-partial-details": {
-         "finish_reasons": "ST09"
-        },
-        "openai/compat-stream-no-details": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "openai/compat-stream-usage-on-finish": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "openai/content-off": {
-         "finish_reasons": "ST09"
-        },
-        "openai/content-on": {
-         "finish_reasons": "ST09"
-        },
-        "openai/rate-limited": {
-         "error.type": "ST07"
-        },
-        "openai/reasoning": {
-         "finish_reasons": "ST09",
-         "reasoning_tokens": "ST06"
-        },
-        "openai/retry-429": {
-         "finish_reasons": "ST09"
-        },
-        "openai/stream": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "openai/stream-cache-hit": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "openai/stream-cache-write": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "openai/stream-content-off": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "openai/stream-content-on": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "openai/stream-early-exit": {
-         "response_model": ""
-        },
-        "openai/stream-early-exit-with": {
-         "response_model": ""
-        },
-        "openai/stream-helper": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "openai/stream-no-usage": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "openai/stream-reasoning": {
-         "finish_reasons": "ST09",
-         "reasoning_tokens": "ST06",
-         "response_model": ""
-        },
-        "openai/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "response_model": ""
-        },
-        "openai/tool-call": {
-         "finish_reasons": "ST09"
-        }
-       },
-       "partial": {},
-       "released": "2026-10-26",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "5.4.0"
-      },
       {
        "error": "",
        "failing": {
@@ -7044,7 +6870,7 @@
        },
        "partial": {},
        "released": "2026-11-07",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "5.5.0"
@@ -7268,7 +7094,7 @@
        },
        "partial": {},
        "released": "2026-11-11",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "5.6.0"
@@ -7492,7 +7318,7 @@
        },
        "partial": {},
        "released": "2026-11-19",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "6.0.0"
@@ -7716,10 +7542,228 @@
        },
        "partial": {},
        "released": "2026-11-23",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "6.0.1"
+      },
+      {
+       "error": "",
+       "failing": {
+        "anthropic/agent-loop": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/async-basic": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/async-concurrent-streams": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "anthropic/async-stream": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "anthropic/async-stream-early-exit": {
+         "response_model": ""
+        },
+        "anthropic/basic": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/cache-1h": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/cache-hit": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/content-off": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/content-on": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/retry-429": {
+         "finish_reasons": "ST09"
+        },
+        "anthropic/stream": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "anthropic/stream-cache-1h": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "anthropic/stream-cache-cumulative": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "anthropic/stream-cache-hit": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "anthropic/stream-content-off": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "anthropic/stream-content-on": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "anthropic/stream-early-exit": {
+         "response_model": ""
+        },
+        "anthropic/stream-early-exit-with": {
+         "response_model": ""
+        },
+        "anthropic/stream-thinking": {
+         "finish_reasons": "ST09",
+         "reasoning_tokens": "ST06",
+         "response_model": ""
+        },
+        "anthropic/stream-tool-call": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "anthropic/thinking": {
+         "finish_reasons": "ST09",
+         "reasoning_tokens": "ST06"
+        },
+        "anthropic/tool-call": {
+         "finish_reasons": "ST09"
+        },
+        "azure/async-basic": {
+         "finish_reasons": "ST09"
+        },
+        "azure/async-stream": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "azure/basic": {
+         "finish_reasons": "ST09"
+        },
+        "azure/stream": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "openai/agent-loop": {
+         "finish_reasons": "ST09"
+        },
+        "openai/async-basic": {
+         "finish_reasons": "ST09"
+        },
+        "openai/async-concurrent-streams": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "openai/async-stream": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "openai/async-stream-early-exit": {
+         "response_model": ""
+        },
+        "openai/async-stream-helper": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "openai/basic": {
+         "finish_reasons": "ST09"
+        },
+        "openai/cache-hit": {
+         "finish_reasons": "ST09"
+        },
+        "openai/cache-write": {
+         "finish_reasons": "ST09"
+        },
+        "openai/compat-extra-cache-fields": {
+         "finish_reasons": "ST09"
+        },
+        "openai/compat-extra-timing-fields": {
+         "finish_reasons": "ST09"
+        },
+        "openai/compat-no-details": {
+         "finish_reasons": "ST09"
+        },
+        "openai/compat-null-details": {
+         "finish_reasons": "ST09"
+        },
+        "openai/compat-partial-details": {
+         "finish_reasons": "ST09"
+        },
+        "openai/compat-stream-no-details": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "openai/compat-stream-usage-on-finish": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "openai/content-off": {
+         "finish_reasons": "ST09"
+        },
+        "openai/content-on": {
+         "finish_reasons": "ST09"
+        },
+        "openai/reasoning": {
+         "finish_reasons": "ST09",
+         "reasoning_tokens": "ST06"
+        },
+        "openai/retry-429": {
+         "finish_reasons": "ST09"
+        },
+        "openai/stream": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "openai/stream-cache-hit": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "openai/stream-cache-write": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "openai/stream-content-off": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "openai/stream-content-on": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "openai/stream-early-exit": {
+         "response_model": ""
+        },
+        "openai/stream-early-exit-with": {
+         "response_model": ""
+        },
+        "openai/stream-helper": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "openai/stream-no-usage": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "openai/stream-reasoning": {
+         "finish_reasons": "ST09",
+         "reasoning_tokens": "ST06",
+         "response_model": ""
+        },
+        "openai/stream-tool-call": {
+         "finish_reasons": "ST09",
+         "response_model": ""
+        },
+        "openai/tool-call": {
+         "finish_reasons": "ST09"
+        }
+       },
+       "partial": {},
+       "released": "2026-11-30",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "6.1.0"
       }
      ]
     }
@@ -7732,6 +7776,7 @@
    ],
    "sdks": {
     "anthropic": "2.4.0",
+    "boto3": "1.44.18",
     "google-genai": "2.34.0",
     "openai": "3.42.1"
    },
@@ -7820,6 +7865,11 @@
       "gemini/async-stream-dropped",
       "azure/async-basic",
       "azure/async-stream",
+      "bedrock/basic",
+      "bedrock/stream",
+      "bedrock/stream-early-exit",
+      "bedrock/rate-limited",
+      "bedrock/stream-dropped",
       "openai/compat-no-details",
       "openai/compat-null-details",
       "openai/compat-stream-no-details",
@@ -7833,14 +7883,14 @@
       "openai/async-concurrent-streams",
       "anthropic/async-concurrent-streams"
      ],
-     "suite": "3d71a278ac9c3a81",
+     "suite": "06779244261888d7",
      "versions": [
       {
        "error": "",
        "failing": {},
        "partial": {},
        "released": "2026-09-16",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [
         "anthropic/agent-loop",
         "anthropic/async-basic",
@@ -7874,6 +7924,11 @@
         "azure/async-stream",
         "azure/basic",
         "azure/stream",
+        "bedrock/basic",
+        "bedrock/rate-limited",
+        "bedrock/stream",
+        "bedrock/stream-dropped",
+        "bedrock/stream-early-exit",
         "gemini/async-basic",
         "gemini/async-stream",
         "gemini/async-stream-dropped",
@@ -7932,7 +7987,7 @@
        "failing": {},
        "partial": {},
        "released": "2026-10-07",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [
         "anthropic/agent-loop",
         "anthropic/async-basic",
@@ -7966,6 +8021,11 @@
         "azure/async-stream",
         "azure/basic",
         "azure/stream",
+        "bedrock/basic",
+        "bedrock/rate-limited",
+        "bedrock/stream",
+        "bedrock/stream-dropped",
+        "bedrock/stream-early-exit",
         "gemini/async-basic",
         "gemini/async-stream",
         "gemini/async-stream-dropped",
@@ -8024,7 +8084,7 @@
        "failing": {},
        "partial": {},
        "released": "2026-10-13",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [
         "anthropic/agent-loop",
         "anthropic/async-basic",
@@ -8058,6 +8118,11 @@
         "azure/async-stream",
         "azure/basic",
         "azure/stream",
+        "bedrock/basic",
+        "bedrock/rate-limited",
+        "bedrock/stream",
+        "bedrock/stream-dropped",
+        "bedrock/stream-early-exit",
         "gemini/async-basic",
         "gemini/async-stream",
         "gemini/async-stream-dropped",
@@ -8116,7 +8181,7 @@
        "failing": {},
        "partial": {},
        "released": "2026-10-21",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [
         "anthropic/agent-loop",
         "anthropic/async-basic",
@@ -8150,6 +8215,11 @@
         "azure/async-stream",
         "azure/basic",
         "azure/stream",
+        "bedrock/basic",
+        "bedrock/rate-limited",
+        "bedrock/stream",
+        "bedrock/stream-dropped",
+        "bedrock/stream-early-exit",
         "gemini/async-basic",
         "gemini/async-stream",
         "gemini/async-stream-dropped",
@@ -8367,6 +8437,21 @@
         "azure/stream": {
          "request_model": ""
         },
+        "bedrock/basic": {
+         "finish_reasons": "ST09"
+        },
+        "bedrock/rate-limited": {
+         "error.type": "ST07"
+        },
+        "bedrock/stream": {
+         "finish_reasons": "ST09"
+        },
+        "bedrock/stream-dropped": {
+         "span.ended": "ST01"
+        },
+        "bedrock/stream-early-exit": {
+         "span.ended": "ST01"
+        },
         "gemini/async-basic": {
          "finish_reasons": "ST09",
          "response_id": "",
@@ -8550,6 +8635,14 @@
         }
        },
        "partial": {
+        "bedrock/stream-dropped": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "bedrock/stream-early-exit": [
+         "app.unchanged",
+         "span.ended"
+        ],
         "gemini/async-stream": [
          "app.unchanged",
          "span.recorded"
@@ -8584,7 +8677,7 @@
         ]
        },
        "released": "2026-11-03",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "3.18.0"
@@ -8596,10 +8689,12 @@
     "openai",
     "anthropic",
     "gemini",
-    "azure"
+    "azure",
+    "bedrock"
    ],
    "sdks": {
     "anthropic": "2.4.0",
+    "boto3": "1.44.18",
     "google-genai": "3.6.1",
     "openai": "3.42.1"
    },
@@ -8652,205 +8747,57 @@
       "openai/agent-loop",
       "openai/async-concurrent-streams"
      ],
-     "suite": "3a71a71a5b437892",
+     "suite": "ac86c618685a4b98",
      "versions": [
       {
        "error": "",
        "failing": {
         "openai/async-basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/async-stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/cache-hit": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/cache-write": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/reasoning": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/retry-429": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-cache-hit": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-cache-write": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-no-usage": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-reasoning": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        }
-       },
-       "partial": {},
-       "released": "2026-09-17",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "0.22.3"
-      },
-      {
-       "error": "",
-       "failing": {
-        "openai/async-basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/async-stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/cache-hit": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/cache-write": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/reasoning": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/retry-429": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/stream-cache-hit": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/stream-cache-write": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/stream-no-usage": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/stream-reasoning": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        }
-       },
-       "partial": {},
-       "released": "2026-10-02",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "0.23.1"
-      },
-      {
-       "error": "",
-       "failing": {
-        "openai/async-basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/async-stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/cache-hit": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/cache-write": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/reasoning": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/retry-429": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/stream-cache-hit": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/stream-cache-write": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/stream-no-usage": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/stream-reasoning": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         }
        },
        "partial": {},
        "released": "2026-10-15",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.24.0"
@@ -8859,65 +8806,51 @@
        "error": "",
        "failing": {
         "openai/async-basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/async-stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/cache-hit": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/cache-write": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/reasoning": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/retry-429": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-cache-hit": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-cache-write": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-no-usage": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-reasoning": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         }
        },
        "partial": {},
        "released": "2026-11-18",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.25.0"
@@ -8926,68 +8859,160 @@
        "error": "",
        "failing": {
         "openai/async-basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/async-stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/cache-hit": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/cache-write": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/reasoning": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/retry-429": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-cache-hit": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-cache-write": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-no-usage": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-reasoning": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         }
        },
        "partial": {},
        "released": "2026-11-24",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.26.0"
+      },
+      {
+       "error": "",
+       "failing": {
+        "openai/async-basic": {
+         "finish_reasons": "ST09"
+        },
+        "openai/async-stream": {
+         "finish_reasons": "ST09"
+        },
+        "openai/basic": {
+         "finish_reasons": "ST09"
+        },
+        "openai/cache-hit": {
+         "finish_reasons": "ST09"
+        },
+        "openai/cache-write": {
+         "finish_reasons": "ST09"
+        },
+        "openai/reasoning": {
+         "finish_reasons": "ST09"
+        },
+        "openai/retry-429": {
+         "finish_reasons": "ST09"
+        },
+        "openai/stream": {
+         "finish_reasons": "ST09"
+        },
+        "openai/stream-cache-hit": {
+         "finish_reasons": "ST09"
+        },
+        "openai/stream-cache-write": {
+         "finish_reasons": "ST09"
+        },
+        "openai/stream-no-usage": {
+         "finish_reasons": "ST09"
+        },
+        "openai/stream-reasoning": {
+         "finish_reasons": "ST09"
+        },
+        "openai/stream-tool-call": {
+         "finish_reasons": "ST09"
+        },
+        "openai/tool-call": {
+         "finish_reasons": "ST09"
+        }
+       },
+       "partial": {},
+       "released": "2026-11-30",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "0.26.1"
+      },
+      {
+       "error": "",
+       "failing": {
+        "openai/async-basic": {
+         "finish_reasons": "ST09"
+        },
+        "openai/async-stream": {
+         "finish_reasons": "ST09"
+        },
+        "openai/basic": {
+         "finish_reasons": "ST09"
+        },
+        "openai/cache-hit": {
+         "finish_reasons": "ST09"
+        },
+        "openai/cache-write": {
+         "finish_reasons": "ST09"
+        },
+        "openai/reasoning": {
+         "finish_reasons": "ST09"
+        },
+        "openai/retry-429": {
+         "finish_reasons": "ST09"
+        },
+        "openai/stream": {
+         "finish_reasons": "ST09"
+        },
+        "openai/stream-cache-hit": {
+         "finish_reasons": "ST09"
+        },
+        "openai/stream-cache-write": {
+         "finish_reasons": "ST09"
+        },
+        "openai/stream-no-usage": {
+         "finish_reasons": "ST09"
+        },
+        "openai/stream-reasoning": {
+         "finish_reasons": "ST09"
+        },
+        "openai/stream-tool-call": {
+         "finish_reasons": "ST09"
+        },
+        "openai/tool-call": {
+         "finish_reasons": "ST09"
+        }
+       },
+       "partial": {},
+       "released": "2026-12-01",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "0.26.2"
       }
      ]
     },
@@ -9081,154 +9106,65 @@
       "openai/agent-loop",
       "openai/async-concurrent-streams"
      ],
-     "suite": "3a71a71a5b437892",
+     "suite": "ac86c618685a4b98",
      "versions": [
       {
        "error": "",
        "failing": {
         "openai/async-basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/async-stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/cache-hit": {
          "cache_read_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/cache-write": {
          "cache_read_tokens": "ST03",
          "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/reasoning": {
          "finish_reasons": "ST09",
-         "reasoning_tokens": "ST06",
-         "request_model": ""
+         "reasoning_tokens": "ST06"
         },
         "openai/retry-429": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-cache-hit": {
          "cache_read_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-cache-write": {
          "cache_read_tokens": "ST03",
          "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-no-usage": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-reasoning": {
          "finish_reasons": "ST09",
-         "reasoning_tokens": "ST06",
-         "request_model": ""
+         "reasoning_tokens": "ST06"
         },
         "openai/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        }
-       },
-       "partial": {},
-       "released": "2026-11-12",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "2.8.3"
-      },
-      {
-       "error": "",
-       "failing": {
-        "openai/async-basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/async-stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/cache-hit": {
-         "cache_read_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/cache-write": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/reasoning": {
-         "finish_reasons": "ST09",
-         "reasoning_tokens": "ST06",
-         "request_model": ""
-        },
-        "openai/retry-429": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/stream-cache-hit": {
-         "cache_read_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/stream-cache-write": {
-         "cache_read_tokens": "ST03",
-         "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/stream-no-usage": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/stream-reasoning": {
-         "finish_reasons": "ST09",
-         "reasoning_tokens": "ST06",
-         "request_model": ""
-        },
-        "openai/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
-        },
-        "openai/tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         }
        },
        "partial": {},
        "released": "2026-11-16",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "2.8.4"
@@ -9237,65 +9173,51 @@
        "error": "",
        "failing": {
         "openai/async-basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/async-stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/cache-hit": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/cache-write": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/reasoning": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/retry-429": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-cache-hit": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-cache-write": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-no-usage": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-reasoning": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         }
        },
        "partial": {},
        "released": "2026-11-19",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "2.8.5"
@@ -9304,65 +9226,51 @@
        "error": "",
        "failing": {
         "openai/async-basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/async-stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/cache-hit": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/cache-write": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/reasoning": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/retry-429": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-cache-hit": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-cache-write": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-no-usage": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-reasoning": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         }
        },
        "partial": {},
        "released": "2026-11-20",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "2.8.6"
@@ -9371,68 +9279,107 @@
        "error": "",
        "failing": {
         "openai/async-basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/async-stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/basic": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/cache-hit": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/cache-write": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/reasoning": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/retry-429": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-cache-hit": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-cache-write": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-no-usage": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-reasoning": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         },
         "openai/tool-call": {
-         "finish_reasons": "ST09",
-         "request_model": ""
+         "finish_reasons": "ST09"
         }
        },
        "partial": {},
        "released": "2026-11-21",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "2.8.7"
+      },
+      {
+       "error": "",
+       "failing": {
+        "openai/async-basic": {
+         "finish_reasons": "ST09"
+        },
+        "openai/async-stream": {
+         "finish_reasons": "ST09"
+        },
+        "openai/basic": {
+         "finish_reasons": "ST09"
+        },
+        "openai/cache-hit": {
+         "finish_reasons": "ST09"
+        },
+        "openai/cache-write": {
+         "finish_reasons": "ST09"
+        },
+        "openai/reasoning": {
+         "finish_reasons": "ST09"
+        },
+        "openai/retry-429": {
+         "finish_reasons": "ST09"
+        },
+        "openai/stream": {
+         "finish_reasons": "ST09"
+        },
+        "openai/stream-cache-hit": {
+         "finish_reasons": "ST09"
+        },
+        "openai/stream-cache-write": {
+         "finish_reasons": "ST09"
+        },
+        "openai/stream-no-usage": {
+         "finish_reasons": "ST09"
+        },
+        "openai/stream-reasoning": {
+         "finish_reasons": "ST09"
+        },
+        "openai/stream-tool-call": {
+         "finish_reasons": "ST09"
+        },
+        "openai/tool-call": {
+         "finish_reasons": "ST09"
+        }
+       },
+       "partial": {},
+       "released": "2026-12-03",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "2.9.0"
       }
      ]
     }
@@ -9442,6 +9389,7 @@
    ],
    "sdks": {
     "anthropic": "2.4.0",
+    "boto3": "1.44.18",
     "google-genai": "3.6.1",
     "openai": "3.42.1"
    },
@@ -9451,7 +9399,8 @@
    "detect": [
     "openinference-instrumentation-openai",
     "openinference-instrumentation-anthropic",
-    "openinference-instrumentation-google-genai"
+    "openinference-instrumentation-google-genai",
+    "openinference-instrumentation-bedrock"
    ],
    "detect_with": [],
    "packages": {
@@ -9488,24 +9437,14 @@
       "anthropic/agent-loop",
       "anthropic/async-concurrent-streams"
      ],
-     "suite": "ebd094cef51f0d4f",
+     "suite": "daf356930f93f775",
      "versions": [
       {
        "error": "",
        "failing": {},
        "partial": {},
-       "released": "2026-11-12",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "3.3.5"
-      },
-      {
-       "error": "",
-       "failing": {},
-       "partial": {},
        "released": "2026-11-16",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "3.3.6"
@@ -9515,7 +9454,7 @@
        "failing": {},
        "partial": {},
        "released": "2026-11-19",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "3.3.7"
@@ -9525,7 +9464,7 @@
        "failing": {},
        "partial": {},
        "released": "2026-11-20",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "3.3.8"
@@ -9535,10 +9474,84 @@
        "failing": {},
        "partial": {},
        "released": "2026-11-21",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "3.3.9"
+      },
+      {
+       "error": "",
+       "failing": {},
+       "partial": {},
+       "released": "2026-12-03",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "3.4.0"
+      }
+     ]
+    },
+    "openinference-instrumentation-bedrock": {
+     "first_fixed": [],
+     "pinned": "0.1.72",
+     "scenarios": [
+      "bedrock/basic",
+      "bedrock/stream",
+      "bedrock/stream-early-exit",
+      "bedrock/rate-limited",
+      "bedrock/stream-dropped"
+     ],
+     "suite": "daf356930f93f775",
+     "versions": [
+      {
+       "error": "",
+       "failing": {},
+       "partial": {},
+       "released": "2026-11-19",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "0.1.68"
+      },
+      {
+       "error": "",
+       "failing": {},
+       "partial": {},
+       "released": "2026-11-19",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "0.1.69"
+      },
+      {
+       "error": "",
+       "failing": {},
+       "partial": {},
+       "released": "2026-11-20",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "0.1.70"
+      },
+      {
+       "error": "",
+       "failing": {},
+       "partial": {},
+       "released": "2026-11-21",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "0.1.71"
+      },
+      {
+       "error": "",
+       "failing": {},
+       "partial": {},
+       "released": "2026-12-03",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "0.1.72"
       }
      ]
     },
@@ -9560,88 +9573,18 @@
       "gemini/async-stream-early-exit",
       "gemini/async-stream-dropped"
      ],
-     "suite": "ebd094cef51f0d4f",
+     "suite": "daf356930f93f775",
      "versions": [
       {
        "error": "",
        "failing": {
-        "gemini/async-basic": {
-         "request_model": ""
-        },
-        "gemini/async-stream": {
-         "request_model": ""
-        },
         "gemini/async-stream-early-exit": {
-         "request_model": "",
          "status.unset": "ST08"
-        },
-        "gemini/basic": {
-         "request_model": ""
-        },
-        "gemini/cache-hit": {
-         "request_model": ""
-        },
-        "gemini/stream": {
-         "request_model": ""
-        },
-        "gemini/stream-cache-hit": {
-         "request_model": ""
-        },
-        "gemini/stream-early-exit": {
-         "request_model": ""
-        },
-        "gemini/stream-thinking": {
-         "request_model": ""
-        },
-        "gemini/thinking": {
-         "request_model": ""
         }
        },
        "partial": {},
        "released": "2026-11-12",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "1.6.3"
-      },
-      {
-       "error": "",
-       "failing": {
-        "gemini/async-basic": {
-         "request_model": ""
-        },
-        "gemini/async-stream": {
-         "request_model": ""
-        },
-        "gemini/async-stream-early-exit": {
-         "request_model": "",
-         "status.unset": "ST08"
-        },
-        "gemini/basic": {
-         "request_model": ""
-        },
-        "gemini/cache-hit": {
-         "request_model": ""
-        },
-        "gemini/stream": {
-         "request_model": ""
-        },
-        "gemini/stream-cache-hit": {
-         "request_model": ""
-        },
-        "gemini/stream-early-exit": {
-         "request_model": ""
-        },
-        "gemini/stream-thinking": {
-         "request_model": ""
-        },
-        "gemini/thinking": {
-         "request_model": ""
-        }
-       },
-       "partial": {},
-       "released": "2026-11-12",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.6.4"
@@ -9649,41 +9592,13 @@
       {
        "error": "",
        "failing": {
-        "gemini/async-basic": {
-         "request_model": ""
-        },
-        "gemini/async-stream": {
-         "request_model": ""
-        },
         "gemini/async-stream-early-exit": {
-         "request_model": "",
          "status.unset": "ST08"
-        },
-        "gemini/basic": {
-         "request_model": ""
-        },
-        "gemini/cache-hit": {
-         "request_model": ""
-        },
-        "gemini/stream": {
-         "request_model": ""
-        },
-        "gemini/stream-cache-hit": {
-         "request_model": ""
-        },
-        "gemini/stream-early-exit": {
-         "request_model": ""
-        },
-        "gemini/stream-thinking": {
-         "request_model": ""
-        },
-        "gemini/thinking": {
-         "request_model": ""
         }
        },
        "partial": {},
        "released": "2026-11-19",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.6.5"
@@ -9691,41 +9606,13 @@
       {
        "error": "",
        "failing": {
-        "gemini/async-basic": {
-         "request_model": ""
-        },
-        "gemini/async-stream": {
-         "request_model": ""
-        },
         "gemini/async-stream-early-exit": {
-         "request_model": "",
          "status.unset": "ST08"
-        },
-        "gemini/basic": {
-         "request_model": ""
-        },
-        "gemini/cache-hit": {
-         "request_model": ""
-        },
-        "gemini/stream": {
-         "request_model": ""
-        },
-        "gemini/stream-cache-hit": {
-         "request_model": ""
-        },
-        "gemini/stream-early-exit": {
-         "request_model": ""
-        },
-        "gemini/stream-thinking": {
-         "request_model": ""
-        },
-        "gemini/thinking": {
-         "request_model": ""
         }
        },
        "partial": {},
        "released": "2026-11-20",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.6.6"
@@ -9733,44 +9620,30 @@
       {
        "error": "",
        "failing": {
-        "gemini/async-basic": {
-         "request_model": ""
-        },
-        "gemini/async-stream": {
-         "request_model": ""
-        },
         "gemini/async-stream-early-exit": {
-         "request_model": "",
          "status.unset": "ST08"
-        },
-        "gemini/basic": {
-         "request_model": ""
-        },
-        "gemini/cache-hit": {
-         "request_model": ""
-        },
-        "gemini/stream": {
-         "request_model": ""
-        },
-        "gemini/stream-cache-hit": {
-         "request_model": ""
-        },
-        "gemini/stream-early-exit": {
-         "request_model": ""
-        },
-        "gemini/stream-thinking": {
-         "request_model": ""
-        },
-        "gemini/thinking": {
-         "request_model": ""
         }
        },
        "partial": {},
        "released": "2026-11-21",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.6.7"
+      },
+      {
+       "error": "",
+       "failing": {
+        "gemini/async-stream-early-exit": {
+         "status.unset": "ST08"
+        }
+       },
+       "partial": {},
+       "released": "2026-12-03",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "1.7.0"
       }
      ]
     },
@@ -9819,7 +9692,7 @@
       "openai/agent-loop",
       "openai/async-concurrent-streams"
      ],
-     "suite": "ebd094cef51f0d4f",
+     "suite": "daf356930f93f775",
      "versions": [
       {
        "error": "",
@@ -9832,25 +9705,8 @@
         }
        },
        "partial": {},
-       "released": "2026-11-12",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "0.1.73"
-      },
-      {
-       "error": "",
-       "failing": {
-        "openai/async-stream-helper": {
-         "finish_reasons": "ST09",
-         "input_tokens": "ST05",
-         "output_tokens": "ST05",
-         "response_model": ""
-        }
-       },
-       "partial": {},
        "released": "2026-11-16",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.1.74"
@@ -9867,7 +9723,7 @@
        },
        "partial": {},
        "released": "2026-11-19",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.1.75"
@@ -9884,7 +9740,7 @@
        },
        "partial": {},
        "released": "2026-11-20",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.1.76"
@@ -9901,10 +9757,27 @@
        },
        "partial": {},
        "released": "2026-11-21",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.1.77"
+      },
+      {
+       "error": "",
+       "failing": {
+        "openai/async-stream-helper": {
+         "finish_reasons": "ST09",
+         "input_tokens": "ST05",
+         "output_tokens": "ST05",
+         "response_model": ""
+        }
+       },
+       "partial": {},
+       "released": "2026-12-03",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "0.1.78"
       }
      ]
     }
@@ -9913,10 +9786,12 @@
     "openai",
     "anthropic",
     "gemini",
-    "azure"
+    "azure",
+    "bedrock"
    ],
    "sdks": {
     "anthropic": "2.4.0",
+    "boto3": "1.44.18",
     "google-genai": "3.6.1",
     "openai": "3.42.1"
    },
@@ -10182,6 +10057,11 @@
       "gemini/async-stream-dropped",
       "azure/async-basic",
       "azure/async-stream",
+      "bedrock/basic",
+      "bedrock/stream",
+      "bedrock/stream-early-exit",
+      "bedrock/rate-limited",
+      "bedrock/stream-dropped",
       "openai/compat-no-details",
       "openai/compat-null-details",
       "openai/compat-stream-no-details",
@@ -10195,7 +10075,7 @@
       "openai/async-concurrent-streams",
       "anthropic/async-concurrent-streams"
      ],
-     "suite": "d2f6cb3b52832aa7",
+     "suite": "168bbb988079d4d2",
      "versions": [
       {
        "error": "",
@@ -10260,6 +10140,18 @@
         },
         "anthropic/thinking": {
          "reasoning_tokens": "ST06"
+        },
+        "bedrock/rate-limited": {
+         "span.recorded": "ST01"
+        },
+        "bedrock/stream": {
+         "span.ended": "ST01"
+        },
+        "bedrock/stream-dropped": {
+         "span.ended": "ST01"
+        },
+        "bedrock/stream-early-exit": {
+         "span.ended": "ST01"
         },
         "gemini/async-basic": {
          "finish_reasons": "ST09"
@@ -10424,6 +10316,22 @@
          "app.unchanged",
          "span.ended"
         ],
+        "bedrock/rate-limited": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "bedrock/stream": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "bedrock/stream-dropped": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "bedrock/stream-early-exit": [
+         "app.unchanged",
+         "span.ended"
+        ],
         "gemini/async-stream-dropped": [
          "app.unchanged",
          "span.ended"
@@ -10478,7 +10386,7 @@
         ]
        },
        "released": "2026-04-27",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.41.2"
@@ -10547,6 +10455,18 @@
         "anthropic/thinking": {
          "reasoning_tokens": "ST06"
         },
+        "bedrock/rate-limited": {
+         "span.recorded": "ST01"
+        },
+        "bedrock/stream": {
+         "span.ended": "ST01"
+        },
+        "bedrock/stream-dropped": {
+         "span.ended": "ST01"
+        },
+        "bedrock/stream-early-exit": {
+         "span.ended": "ST01"
+        },
         "gemini/async-basic": {
          "finish_reasons": "ST09"
         },
@@ -10710,6 +10630,22 @@
          "app.unchanged",
          "span.ended"
         ],
+        "bedrock/rate-limited": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "bedrock/stream": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "bedrock/stream-dropped": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "bedrock/stream-early-exit": [
+         "app.unchanged",
+         "span.ended"
+        ],
         "gemini/async-stream-dropped": [
          "app.unchanged",
          "span.ended"
@@ -10764,7 +10700,7 @@
         ]
        },
        "released": "2026-05-08",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.42.0"
@@ -10833,6 +10769,18 @@
         "anthropic/thinking": {
          "reasoning_tokens": "ST06"
         },
+        "bedrock/rate-limited": {
+         "span.recorded": "ST01"
+        },
+        "bedrock/stream": {
+         "span.ended": "ST01"
+        },
+        "bedrock/stream-dropped": {
+         "span.ended": "ST01"
+        },
+        "bedrock/stream-early-exit": {
+         "span.ended": "ST01"
+        },
         "gemini/async-basic": {
          "finish_reasons": "ST09"
         },
@@ -10996,6 +10944,22 @@
          "app.unchanged",
          "span.ended"
         ],
+        "bedrock/rate-limited": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "bedrock/stream": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "bedrock/stream-dropped": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "bedrock/stream-early-exit": [
+         "app.unchanged",
+         "span.ended"
+        ],
         "gemini/async-stream-dropped": [
          "app.unchanged",
          "span.ended"
@@ -11050,7 +11014,7 @@
         ]
        },
        "released": "2026-07-09",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.43.0"
@@ -11119,6 +11083,18 @@
         "anthropic/thinking": {
          "reasoning_tokens": "ST06"
         },
+        "bedrock/rate-limited": {
+         "span.recorded": "ST01"
+        },
+        "bedrock/stream": {
+         "span.ended": "ST01"
+        },
+        "bedrock/stream-dropped": {
+         "span.ended": "ST01"
+        },
+        "bedrock/stream-early-exit": {
+         "span.ended": "ST01"
+        },
         "gemini/async-basic": {
          "finish_reasons": "ST09"
         },
@@ -11282,6 +11258,22 @@
          "app.unchanged",
          "span.ended"
         ],
+        "bedrock/rate-limited": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "bedrock/stream": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "bedrock/stream-dropped": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "bedrock/stream-early-exit": [
+         "app.unchanged",
+         "span.ended"
+        ],
         "gemini/async-stream-dropped": [
          "app.unchanged",
          "span.ended"
@@ -11336,7 +11328,7 @@
         ]
        },
        "released": "2026-07-12",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.44.0"
@@ -11404,6 +11396,18 @@
         },
         "anthropic/thinking": {
          "reasoning_tokens": "ST06"
+        },
+        "bedrock/rate-limited": {
+         "span.recorded": "ST01"
+        },
+        "bedrock/stream": {
+         "span.ended": "ST01"
+        },
+        "bedrock/stream-dropped": {
+         "span.ended": "ST01"
+        },
+        "bedrock/stream-early-exit": {
+         "span.ended": "ST01"
         },
         "gemini/async-basic": {
          "finish_reasons": "ST09"
@@ -11522,6 +11526,22 @@
          "app.unchanged",
          "span.ended"
         ],
+        "bedrock/rate-limited": [
+         "app.unchanged",
+         "span.recorded"
+        ],
+        "bedrock/stream": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "bedrock/stream-dropped": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "bedrock/stream-early-exit": [
+         "app.unchanged",
+         "span.ended"
+        ],
         "gemini/async-stream-dropped": [
          "app.unchanged",
          "span.ended"
@@ -11576,7 +11596,7 @@
         ]
        },
        "released": "2026-08-03",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.45.0"
@@ -11588,10 +11608,12 @@
     "openai",
     "anthropic",
     "gemini",
-    "azure"
+    "azure",
+    "bedrock"
    ],
    "sdks": {
     "anthropic": "0.125.0",
+    "boto3": "1.44.18",
     "google-genai": "3.6.1",
     "openai": "2.54.0"
    },
@@ -11602,6 +11624,7 @@
     "opentelemetry-instrumentation-openai",
     "opentelemetry-instrumentation-anthropic",
     "opentelemetry-instrumentation-google-generativeai",
+    "opentelemetry-instrumentation-bedrock",
     "traceloop-sdk"
    ],
    "detect_with": [],
@@ -11639,7 +11662,7 @@
       "anthropic/agent-loop",
       "anthropic/async-concurrent-streams"
      ],
-     "suite": "7490fe6c99b830f8",
+     "suite": "42dc3c96c720a6ec",
      "versions": [
       {
        "error": "",
@@ -11732,7 +11755,7 @@
         ]
        },
        "released": "2026-08-09",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.62.2"
@@ -11828,7 +11851,7 @@
         ]
        },
        "released": "2026-08-10",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.62.3"
@@ -11924,7 +11947,7 @@
         ]
        },
        "released": "2026-09-29",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.62.4"
@@ -12020,7 +12043,7 @@
         ]
        },
        "released": "2026-11-05",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.63.0"
@@ -12116,7 +12139,181 @@
         ]
        },
        "released": "2026-11-16",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "0.63.1"
+      }
+     ]
+    },
+    "opentelemetry-instrumentation-bedrock": {
+     "first_fixed": [],
+     "pinned": "0.62.4",
+     "scenarios": [
+      "bedrock/basic",
+      "bedrock/stream",
+      "bedrock/stream-early-exit",
+      "bedrock/rate-limited",
+      "bedrock/stream-dropped"
+     ],
+     "suite": "42dc3c96c720a6ec",
+     "versions": [
+      {
+       "error": "",
+       "failing": {
+        "bedrock/basic": {
+         "request_model": ""
+        },
+        "bedrock/stream": {
+         "request_model": ""
+        },
+        "bedrock/stream-dropped": {
+         "span.ended": "ST01"
+        },
+        "bedrock/stream-early-exit": {
+         "span.ended": "ST01"
+        }
+       },
+       "partial": {
+        "bedrock/stream-dropped": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "bedrock/stream-early-exit": [
+         "app.unchanged",
+         "span.ended"
+        ]
+       },
+       "released": "2026-08-09",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "0.62.2"
+      },
+      {
+       "error": "",
+       "failing": {
+        "bedrock/basic": {
+         "request_model": ""
+        },
+        "bedrock/stream": {
+         "request_model": ""
+        },
+        "bedrock/stream-dropped": {
+         "span.ended": "ST01"
+        },
+        "bedrock/stream-early-exit": {
+         "span.ended": "ST01"
+        }
+       },
+       "partial": {
+        "bedrock/stream-dropped": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "bedrock/stream-early-exit": [
+         "app.unchanged",
+         "span.ended"
+        ]
+       },
+       "released": "2026-08-10",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "0.62.3"
+      },
+      {
+       "error": "",
+       "failing": {
+        "bedrock/basic": {
+         "request_model": ""
+        },
+        "bedrock/stream": {
+         "request_model": ""
+        },
+        "bedrock/stream-dropped": {
+         "span.ended": "ST01"
+        },
+        "bedrock/stream-early-exit": {
+         "span.ended": "ST01"
+        }
+       },
+       "partial": {
+        "bedrock/stream-dropped": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "bedrock/stream-early-exit": [
+         "app.unchanged",
+         "span.ended"
+        ]
+       },
+       "released": "2026-09-29",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "0.62.4"
+      },
+      {
+       "error": "",
+       "failing": {
+        "bedrock/basic": {
+         "request_model": ""
+        },
+        "bedrock/stream": {
+         "request_model": ""
+        },
+        "bedrock/stream-dropped": {
+         "span.ended": "ST01"
+        },
+        "bedrock/stream-early-exit": {
+         "span.ended": "ST01"
+        }
+       },
+       "partial": {
+        "bedrock/stream-dropped": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "bedrock/stream-early-exit": [
+         "app.unchanged",
+         "span.ended"
+        ]
+       },
+       "released": "2026-11-05",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "0.63.0"
+      },
+      {
+       "error": "",
+       "failing": {
+        "bedrock/basic": {
+         "request_model": ""
+        },
+        "bedrock/stream": {
+         "request_model": ""
+        },
+        "bedrock/stream-dropped": {
+         "span.ended": "ST01"
+        },
+        "bedrock/stream-early-exit": {
+         "span.ended": "ST01"
+        }
+       },
+       "partial": {
+        "bedrock/stream-dropped": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "bedrock/stream-early-exit": [
+         "app.unchanged",
+         "span.ended"
+        ]
+       },
+       "released": "2026-11-16",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.63.1"
@@ -12178,7 +12375,7 @@
       "gemini/async-stream-early-exit",
       "gemini/async-stream-dropped"
      ],
-     "suite": "7490fe6c99b830f8",
+     "suite": "42dc3c96c720a6ec",
      "versions": [
       {
        "error": "",
@@ -12228,7 +12425,7 @@
         ]
        },
        "released": "2026-08-09",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.62.2"
@@ -12281,7 +12478,7 @@
         ]
        },
        "released": "2026-08-10",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.62.3"
@@ -12334,7 +12531,7 @@
         ]
        },
        "released": "2026-09-29",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.62.4"
@@ -12377,7 +12574,7 @@
         ]
        },
        "released": "2026-11-05",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.63.0"
@@ -12420,7 +12617,7 @@
         ]
        },
        "released": "2026-11-16",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.63.1"
@@ -12472,7 +12669,7 @@
       "openai/agent-loop",
       "openai/async-concurrent-streams"
      ],
-     "suite": "7490fe6c99b830f8",
+     "suite": "42dc3c96c720a6ec",
      "versions": [
       {
        "error": "",
@@ -12530,7 +12727,7 @@
        },
        "partial": {},
        "released": "2026-06-28",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.62.1"
@@ -12591,7 +12788,7 @@
        },
        "partial": {},
        "released": "2026-08-10",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.62.3"
@@ -12652,7 +12849,7 @@
        },
        "partial": {},
        "released": "2026-09-29",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.62.4"
@@ -12713,7 +12910,7 @@
        },
        "partial": {},
        "released": "2026-11-05",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.63.0"
@@ -12774,7 +12971,7 @@
        },
        "partial": {},
        "released": "2026-11-16",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "0.63.1"
@@ -12786,10 +12983,12 @@
     "openai",
     "anthropic",
     "gemini",
-    "azure"
+    "azure",
+    "bedrock"
    ],
    "sdks": {
     "anthropic": "2.4.0",
+    "boto3": "1.44.18",
     "google-genai": "3.6.1",
     "openai": "3.42.1"
    },
@@ -12799,7 +12998,8 @@
    "detect": [
     "opentelemetry-instrumentation-genai-openai",
     "opentelemetry-instrumentation-genai-anthropic",
-    "opentelemetry-instrumentation-google-genai"
+    "opentelemetry-instrumentation-google-genai",
+    "opentelemetry-instrumentation-genai-bedrock"
    ],
    "detect_with": [],
    "packages": {
@@ -13695,7 +13895,7 @@
       "anthropic/agent-loop",
       "anthropic/async-concurrent-streams"
      ],
-     "suite": "12bdc543112e75a3",
+     "suite": "0ccd72f783c66287",
      "versions": [
       {
        "error": "",
@@ -13854,7 +14054,7 @@
        },
        "partial": {},
        "released": "2026-07-09",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.0b0"
@@ -14016,7 +14216,7 @@
        },
        "partial": {},
        "released": "2026-08-20",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.1b0"
@@ -14230,7 +14430,7 @@
         ]
        },
        "released": "2026-08-21",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.1b1"
@@ -14444,7 +14644,7 @@
         ]
        },
        "released": "2026-09-24",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.2b0"
@@ -14454,7 +14654,41 @@
        "failing": {},
        "partial": {},
        "released": "2026-10-23",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "1.3b0"
+      }
+     ]
+    },
+    "opentelemetry-instrumentation-genai-bedrock": {
+     "first_fixed": [],
+     "pinned": "1.3b0",
+     "scenarios": [
+      "bedrock/basic",
+      "bedrock/stream",
+      "bedrock/stream-early-exit",
+      "bedrock/rate-limited",
+      "bedrock/stream-dropped"
+     ],
+     "suite": "0ccd72f783c66287",
+     "versions": [
+      {
+       "error": "",
+       "failing": {},
+       "partial": {},
+       "released": "2026-09-24",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "1.2b0"
+      },
+      {
+       "error": "",
+       "failing": {},
+       "partial": {},
+       "released": "2026-10-23",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.3b0"
@@ -14639,7 +14873,7 @@
       "openai/agent-loop",
       "openai/async-concurrent-streams"
      ],
-     "suite": "12bdc543112e75a3",
+     "suite": "0ccd72f783c66287",
      "versions": [
       {
        "error": "",
@@ -14693,7 +14927,7 @@
        },
        "partial": {},
        "released": "2026-07-09",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.0b0"
@@ -14748,7 +14982,7 @@
        },
        "partial": {},
        "released": "2026-08-20",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.1b0"
@@ -14765,7 +14999,7 @@
        },
        "partial": {},
        "released": "2026-09-24",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.2b0"
@@ -14775,7 +15009,7 @@
        "failing": {},
        "partial": {},
        "released": "2026-10-23",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.3b0"
@@ -14825,7 +15059,7 @@
       "gemini/async-stream-early-exit",
       "gemini/async-stream-dropped"
      ],
-     "suite": "12bdc543112e75a3",
+     "suite": "0ccd72f783c66287",
      "versions": [
       {
        "error": "",
@@ -14841,7 +15075,7 @@
        },
        "partial": {},
        "released": "2026-07-13",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.0b1"
@@ -14851,7 +15085,7 @@
        "failing": {},
        "partial": {},
        "released": "2026-08-20",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.1b0"
@@ -14861,7 +15095,7 @@
        "failing": {},
        "partial": {},
        "released": "2026-08-21",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.1b1"
@@ -14871,7 +15105,7 @@
        "failing": {},
        "partial": {},
        "released": "2026-09-24",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.2b0"
@@ -14881,7 +15115,7 @@
        "failing": {},
        "partial": {},
        "released": "2026-10-23",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.3b0"
@@ -14893,10 +15127,12 @@
     "openai",
     "anthropic",
     "gemini",
-    "azure"
+    "azure",
+    "bedrock"
    ],
    "sdks": {
     "anthropic": "2.4.0",
+    "boto3": "1.44.18",
     "google-genai": "2.34.0",
     "openai": "3.42.1"
    },
@@ -15552,7 +15788,7 @@
       "anthropic/agent-loop",
       "anthropic/async-concurrent-streams"
      ],
-     "suite": "762a16fff75d51d8",
+     "suite": "19b836a589fd57c5",
      "versions": [
       {
        "error": "",
@@ -15696,7 +15932,7 @@
        },
        "partial": {},
        "released": "2026-07-09",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.0b0"
@@ -15706,7 +15942,7 @@
        "failing": {},
        "partial": {},
        "released": "2026-08-20",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [
         "anthropic/agent-loop",
         "anthropic/async-basic",
@@ -15853,7 +16089,7 @@
        },
        "partial": {},
        "released": "2026-08-21",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.1b1"
@@ -15971,7 +16207,7 @@
        },
        "partial": {},
        "released": "2026-09-24",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.2b0"
@@ -16051,7 +16287,7 @@
        },
        "partial": {},
        "released": "2026-10-23",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "1.3b0"
@@ -16064,6 +16300,7 @@
    ],
    "sdks": {
     "anthropic": "2.4.0",
+    "boto3": "1.44.18",
     "google-genai": "3.6.1",
     "openai": "3.42.1"
    },
@@ -16145,7 +16382,7 @@
       "openai/async-concurrent-streams",
       "anthropic/async-concurrent-streams"
      ],
-     "suite": "30dc841495744b99",
+     "suite": "90d72076170f9e90",
      "versions": [
       {
        "error": "",
@@ -16191,158 +16428,8 @@
         }
        },
        "partial": {},
-       "released": "2026-11-17",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "2.70.0"
-      },
-      {
-       "error": "",
-       "failing": {
-        "anthropic/async-stream-dropped": {
-         "error.type": "ST07"
-        },
-        "anthropic/async-stream-error-event": {
-         "error.type": "ST07"
-        },
-        "anthropic/rate-limited": {
-         "error.type": "ST07"
-        },
-        "anthropic/stream-dropped": {
-         "error.type": "ST07"
-        },
-        "anthropic/stream-error-event": {
-         "error.type": "ST07"
-        },
-        "anthropic/stream-thinking": {
-         "reasoning_tokens": "ST06"
-        },
-        "anthropic/thinking": {
-         "reasoning_tokens": "ST06"
-        },
-        "openai/async-stream-dropped": {
-         "error.type": "ST07"
-        },
-        "openai/rate-limited": {
-         "error.type": "ST07"
-        },
-        "openai/reasoning": {
-         "reasoning_tokens": "ST06"
-        },
-        "openai/responses-stream-missing-finish-abort": {
-         "error.type": "ST07"
-        },
-        "openai/stream-dropped": {
-         "error.type": "ST07"
-        },
-        "openai/stream-reasoning": {
-         "reasoning_tokens": "ST06"
-        }
-       },
-       "partial": {},
-       "released": "2026-11-19",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "2.71.0"
-      },
-      {
-       "error": "",
-       "failing": {
-        "anthropic/async-stream-dropped": {
-         "error.type": "ST07"
-        },
-        "anthropic/async-stream-error-event": {
-         "error.type": "ST07"
-        },
-        "anthropic/rate-limited": {
-         "error.type": "ST07"
-        },
-        "anthropic/stream-dropped": {
-         "error.type": "ST07"
-        },
-        "anthropic/stream-error-event": {
-         "error.type": "ST07"
-        },
-        "anthropic/stream-thinking": {
-         "reasoning_tokens": "ST06"
-        },
-        "anthropic/thinking": {
-         "reasoning_tokens": "ST06"
-        },
-        "openai/async-stream-dropped": {
-         "error.type": "ST07"
-        },
-        "openai/rate-limited": {
-         "error.type": "ST07"
-        },
-        "openai/reasoning": {
-         "reasoning_tokens": "ST06"
-        },
-        "openai/responses-stream-missing-finish-abort": {
-         "error.type": "ST07"
-        },
-        "openai/stream-dropped": {
-         "error.type": "ST07"
-        },
-        "openai/stream-reasoning": {
-         "reasoning_tokens": "ST06"
-        }
-       },
-       "partial": {},
-       "released": "2026-11-24",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "2.73.0"
-      },
-      {
-       "error": "",
-       "failing": {
-        "anthropic/async-stream-dropped": {
-         "error.type": "ST07"
-        },
-        "anthropic/async-stream-error-event": {
-         "error.type": "ST07"
-        },
-        "anthropic/rate-limited": {
-         "error.type": "ST07"
-        },
-        "anthropic/stream-dropped": {
-         "error.type": "ST07"
-        },
-        "anthropic/stream-error-event": {
-         "error.type": "ST07"
-        },
-        "anthropic/stream-thinking": {
-         "reasoning_tokens": "ST06"
-        },
-        "anthropic/thinking": {
-         "reasoning_tokens": "ST06"
-        },
-        "openai/async-stream-dropped": {
-         "error.type": "ST07"
-        },
-        "openai/rate-limited": {
-         "error.type": "ST07"
-        },
-        "openai/reasoning": {
-         "reasoning_tokens": "ST06"
-        },
-        "openai/responses-stream-missing-finish-abort": {
-         "error.type": "ST07"
-        },
-        "openai/stream-dropped": {
-         "error.type": "ST07"
-        },
-        "openai/stream-reasoning": {
-         "reasoning_tokens": "ST06"
-        }
-       },
-       "partial": {},
        "released": "2026-11-25",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "2.74.0"
@@ -16392,10 +16479,160 @@
        },
        "partial": {},
        "released": "2026-11-25",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "2.75.0"
+      },
+      {
+       "error": "",
+       "failing": {
+        "anthropic/async-stream-dropped": {
+         "error.type": "ST07"
+        },
+        "anthropic/async-stream-error-event": {
+         "error.type": "ST07"
+        },
+        "anthropic/rate-limited": {
+         "error.type": "ST07"
+        },
+        "anthropic/stream-dropped": {
+         "error.type": "ST07"
+        },
+        "anthropic/stream-error-event": {
+         "error.type": "ST07"
+        },
+        "anthropic/stream-thinking": {
+         "reasoning_tokens": "ST06"
+        },
+        "anthropic/thinking": {
+         "reasoning_tokens": "ST06"
+        },
+        "openai/async-stream-dropped": {
+         "error.type": "ST07"
+        },
+        "openai/rate-limited": {
+         "error.type": "ST07"
+        },
+        "openai/reasoning": {
+         "reasoning_tokens": "ST06"
+        },
+        "openai/responses-stream-missing-finish-abort": {
+         "error.type": "ST07"
+        },
+        "openai/stream-dropped": {
+         "error.type": "ST07"
+        },
+        "openai/stream-reasoning": {
+         "reasoning_tokens": "ST06"
+        }
+       },
+       "partial": {},
+       "released": "2026-11-27",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "2.76.0"
+      },
+      {
+       "error": "",
+       "failing": {
+        "anthropic/async-stream-dropped": {
+         "error.type": "ST07"
+        },
+        "anthropic/async-stream-error-event": {
+         "error.type": "ST07"
+        },
+        "anthropic/rate-limited": {
+         "error.type": "ST07"
+        },
+        "anthropic/stream-dropped": {
+         "error.type": "ST07"
+        },
+        "anthropic/stream-error-event": {
+         "error.type": "ST07"
+        },
+        "anthropic/stream-thinking": {
+         "reasoning_tokens": "ST06"
+        },
+        "anthropic/thinking": {
+         "reasoning_tokens": "ST06"
+        },
+        "openai/async-stream-dropped": {
+         "error.type": "ST07"
+        },
+        "openai/rate-limited": {
+         "error.type": "ST07"
+        },
+        "openai/reasoning": {
+         "reasoning_tokens": "ST06"
+        },
+        "openai/responses-stream-missing-finish-abort": {
+         "error.type": "ST07"
+        },
+        "openai/stream-dropped": {
+         "error.type": "ST07"
+        },
+        "openai/stream-reasoning": {
+         "reasoning_tokens": "ST06"
+        }
+       },
+       "partial": {},
+       "released": "2026-11-28",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "2.77.0"
+      },
+      {
+       "error": "",
+       "failing": {
+        "anthropic/async-stream-dropped": {
+         "error.type": "ST07"
+        },
+        "anthropic/async-stream-error-event": {
+         "error.type": "ST07"
+        },
+        "anthropic/rate-limited": {
+         "error.type": "ST07"
+        },
+        "anthropic/stream-dropped": {
+         "error.type": "ST07"
+        },
+        "anthropic/stream-error-event": {
+         "error.type": "ST07"
+        },
+        "anthropic/stream-thinking": {
+         "reasoning_tokens": "ST06"
+        },
+        "anthropic/thinking": {
+         "reasoning_tokens": "ST06"
+        },
+        "openai/async-stream-dropped": {
+         "error.type": "ST07"
+        },
+        "openai/rate-limited": {
+         "error.type": "ST07"
+        },
+        "openai/reasoning": {
+         "reasoning_tokens": "ST06"
+        },
+        "openai/responses-stream-missing-finish-abort": {
+         "error.type": "ST07"
+        },
+        "openai/stream-dropped": {
+         "error.type": "ST07"
+        },
+        "openai/stream-reasoning": {
+         "reasoning_tokens": "ST06"
+        }
+       },
+       "partial": {},
+       "released": "2026-12-02",
+       "run": "2026-12-04",
+       "setup_failed": [],
+       "unknown": [],
+       "version": "2.78.0"
       }
      ]
     }
@@ -16406,6 +16643,7 @@
    ],
    "sdks": {
     "anthropic": "2.4.0",
+    "boto3": "1.44.18",
     "google-genai": "3.6.1",
     "openai": "3.50.0"
    },
@@ -16421,20 +16659,7 @@
    ],
    "packages": {
     "sentry-sdk": {
-     "first_fixed": [
-      {
-       "bug": "ST06",
-       "check": "reasoning_tokens",
-       "scenario": "anthropic/stream-thinking",
-       "version": "2.76.0"
-      },
-      {
-       "bug": "ST06",
-       "check": "reasoning_tokens",
-       "scenario": "anthropic/thinking",
-       "version": "2.76.0"
-      }
-     ],
+     "first_fixed": [],
      "pinned": "2.74.0",
      "scenarios": [
       "openai/basic",
@@ -16519,259 +16744,8 @@
       "openai/async-concurrent-streams",
       "anthropic/async-concurrent-streams"
      ],
-     "suite": "0a913832f572ad5d",
+     "suite": "7b072287b4d81761",
      "versions": [
-      {
-       "error": "",
-       "failing": {
-        "anthropic/async-stream-dropped": {
-         "error.type": "ST07"
-        },
-        "anthropic/async-stream-error-event": {
-         "error.type": "ST07"
-        },
-        "anthropic/rate-limited": {
-         "error.type": "ST07"
-        },
-        "anthropic/stream-dropped": {
-         "error.type": "ST07"
-        },
-        "anthropic/stream-error-event": {
-         "error.type": "ST07"
-        },
-        "anthropic/stream-thinking": {
-         "reasoning_tokens": "ST06"
-        },
-        "anthropic/thinking": {
-         "reasoning_tokens": "ST06"
-        },
-        "azure/async-basic": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "azure/async-stream": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "azure/basic": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "azure/stream": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "gemini/async-stream": {
-         "response_id": "",
-         "response_model": ""
-        },
-        "gemini/async-stream-dropped": {
-         "error.type": "ST07"
-        },
-        "gemini/async-stream-early-exit": {
-         "response_id": "",
-         "response_model": ""
-        },
-        "gemini/rate-limited": {
-         "error.type": "ST07"
-        },
-        "gemini/stream": {
-         "response_id": "",
-         "response_model": ""
-        },
-        "gemini/stream-cache-hit": {
-         "response_id": "",
-         "response_model": ""
-        },
-        "gemini/stream-dropped": {
-         "error.type": "ST07"
-        },
-        "gemini/stream-early-exit": {
-         "response_id": "",
-         "response_model": ""
-        },
-        "gemini/stream-thinking": {
-         "response_id": "",
-         "response_model": ""
-        },
-        "openai/agent-loop": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/async-basic": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/async-concurrent-streams": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/async-stream": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/async-stream-dropped": {
-         "span.ended": "ST01"
-        },
-        "openai/async-stream-early-exit": {
-         "span.ended": "ST01"
-        },
-        "openai/async-stream-helper": {
-         "finish_reasons": "ST09",
-         "input_tokens": "ST05",
-         "output_tokens": "ST05",
-         "response_id": "",
-         "response_model": ""
-        },
-        "openai/basic": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/cache-hit": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/cache-write": {
-         "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/compat-extra-cache-fields": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/compat-extra-timing-fields": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/compat-no-details": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/compat-null-details": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/compat-partial-details": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/compat-stream-no-details": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/compat-stream-usage-on-finish": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/content-off": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/content-on": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/rate-limited": {
-         "error.type": "ST07"
-        },
-        "openai/reasoning": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/responses-stream-missing-finish-abort": {
-         "span.ended": "ST01"
-        },
-        "openai/retry-429": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/stream": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/stream-cache-hit": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/stream-cache-write": {
-         "cache_write_tokens": "ST03",
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/stream-content-off": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/stream-content-on": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/stream-dropped": {
-         "span.ended": "ST01"
-        },
-        "openai/stream-early-exit": {
-         "span.ended": "ST01"
-        },
-        "openai/stream-early-exit-with": {
-         "span.ended": "ST01"
-        },
-        "openai/stream-helper": {
-         "finish_reasons": "ST09",
-         "input_tokens": "ST05",
-         "output_tokens": "ST05",
-         "response_id": "",
-         "response_model": ""
-        },
-        "openai/stream-no-usage": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/stream-reasoning": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/stream-tool-call": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        },
-        "openai/tool-call": {
-         "finish_reasons": "ST09",
-         "response_id": ""
-        }
-       },
-       "partial": {
-        "openai/async-stream-dropped": [
-         "app.unchanged",
-         "span.ended"
-        ],
-        "openai/async-stream-early-exit": [
-         "app.unchanged",
-         "span.ended"
-        ],
-        "openai/responses-stream-missing-finish-abort": [
-         "app.unchanged",
-         "span.ended"
-        ],
-        "openai/stream-dropped": [
-         "app.unchanged",
-         "span.ended"
-        ],
-        "openai/stream-early-exit": [
-         "app.unchanged",
-         "span.ended"
-        ],
-        "openai/stream-early-exit-with": [
-         "app.unchanged",
-         "span.ended"
-        ]
-       },
-       "released": "2026-11-12",
-       "run": "2026-11-26",
-       "setup_failed": [],
-       "unknown": [],
-       "version": "2.75.0"
-      },
       {
        "error": "",
        "failing": {
@@ -17012,7 +16986,7 @@
         ]
        },
        "released": "2026-11-23",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "2.76.0"
@@ -17257,7 +17231,7 @@
         ]
        },
        "released": "2026-11-25",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [],
        "unknown": [],
        "version": "2.77.0"
@@ -17486,7 +17460,7 @@
         ]
        },
        "released": "2026-11-23",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [
         "anthropic/content-off",
         "anthropic/content-on",
@@ -17724,7 +17698,7 @@
         ]
        },
        "released": "2026-11-25",
-       "run": "2026-11-26",
+       "run": "2026-12-04",
        "setup_failed": [
         "anthropic/content-off",
         "anthropic/content-on",
@@ -17737,6 +17711,244 @@
        ],
        "unknown": [],
        "version": "3.0.1"
+      },
+      {
+       "error": "",
+       "failing": {
+        "anthropic/async-stream-dropped": {
+         "error.type": "ST07"
+        },
+        "anthropic/async-stream-error-event": {
+         "error.type": "ST07"
+        },
+        "anthropic/rate-limited": {
+         "error.type": "ST07"
+        },
+        "anthropic/stream-dropped": {
+         "error.type": "ST07"
+        },
+        "anthropic/stream-error-event": {
+         "error.type": "ST07"
+        },
+        "azure/async-basic": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "azure/async-stream": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "azure/basic": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "azure/stream": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "gemini/async-stream": {
+         "response_id": "",
+         "response_model": ""
+        },
+        "gemini/async-stream-dropped": {
+         "error.type": "ST07"
+        },
+        "gemini/async-stream-early-exit": {
+         "response_id": "",
+         "response_model": ""
+        },
+        "gemini/rate-limited": {
+         "error.type": "ST07"
+        },
+        "gemini/stream": {
+         "response_id": "",
+         "response_model": ""
+        },
+        "gemini/stream-cache-hit": {
+         "response_id": "",
+         "response_model": ""
+        },
+        "gemini/stream-dropped": {
+         "error.type": "ST07"
+        },
+        "gemini/stream-early-exit": {
+         "response_id": "",
+         "response_model": ""
+        },
+        "gemini/stream-thinking": {
+         "response_id": "",
+         "response_model": ""
+        },
+        "openai/agent-loop": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/async-basic": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/async-concurrent-streams": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/async-stream": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/async-stream-dropped": {
+         "span.ended": "ST01"
+        },
+        "openai/async-stream-early-exit": {
+         "span.ended": "ST01"
+        },
+        "openai/async-stream-helper": {
+         "finish_reasons": "ST09",
+         "input_tokens": "ST05",
+         "output_tokens": "ST05",
+         "response_id": "",
+         "response_model": ""
+        },
+        "openai/basic": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/cache-hit": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/cache-write": {
+         "cache_write_tokens": "ST03",
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/compat-extra-cache-fields": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/compat-extra-timing-fields": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/compat-no-details": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/compat-null-details": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/compat-partial-details": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/compat-stream-no-details": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/compat-stream-usage-on-finish": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/rate-limited": {
+         "error.type": "ST07"
+        },
+        "openai/reasoning": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/responses-stream-missing-finish-abort": {
+         "span.ended": "ST01"
+        },
+        "openai/retry-429": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/stream": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/stream-cache-hit": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/stream-cache-write": {
+         "cache_write_tokens": "ST03",
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/stream-dropped": {
+         "span.ended": "ST01"
+        },
+        "openai/stream-early-exit": {
+         "span.ended": "ST01"
+        },
+        "openai/stream-early-exit-with": {
+         "span.ended": "ST01"
+        },
+        "openai/stream-helper": {
+         "finish_reasons": "ST09",
+         "input_tokens": "ST05",
+         "output_tokens": "ST05",
+         "response_id": "",
+         "response_model": ""
+        },
+        "openai/stream-no-usage": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/stream-reasoning": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/stream-tool-call": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        },
+        "openai/tool-call": {
+         "finish_reasons": "ST09",
+         "response_id": ""
+        }
+       },
+       "partial": {
+        "openai/async-stream-dropped": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "openai/async-stream-early-exit": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "openai/responses-stream-missing-finish-abort": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "openai/stream-dropped": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "openai/stream-early-exit": [
+         "app.unchanged",
+         "span.ended"
+        ],
+        "openai/stream-early-exit-with": [
+         "app.unchanged",
+         "span.ended"
+        ]
+       },
+       "released": "2026-11-30",
+       "run": "2026-12-04",
+       "setup_failed": [
+        "anthropic/content-off",
+        "anthropic/content-on",
+        "anthropic/stream-content-off",
+        "anthropic/stream-content-on",
+        "openai/content-off",
+        "openai/content-on",
+        "openai/stream-content-off",
+        "openai/stream-content-on"
+       ],
+       "unknown": [],
+       "version": "3.0.2"
       }
      ]
     }
@@ -17749,6 +17961,7 @@
    ],
    "sdks": {
     "anthropic": "2.4.0",
+    "boto3": "1.44.18",
     "google-genai": "3.6.1",
     "openai": "3.42.1"
    },
