@@ -22,6 +22,9 @@ ENV UV_PYTHON_DOWNLOADS=never \
 COPY pyproject.toml uv.lock README.md LICENSE known_issues.toml prices.toml versions.json /src/
 COPY src /src/src
 COPY subjects /src/subjects
+# The Node driver, file by file as pyproject.toml lists it for the wheel, so no node_modules goes along.
+COPY drivers/node/driver.mjs drivers/node/calls.mjs drivers/node/probe.mjs drivers/node/seen.mjs \
+     drivers/node/scenarios.json drivers/node/package.json /src/drivers/node/
 RUN uv sync --project /src --locked --no-default-groups --no-editable --no-cache \
     && rm -rf /src \
     && spantruth --help > /dev/null
