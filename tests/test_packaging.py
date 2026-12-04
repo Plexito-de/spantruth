@@ -2,8 +2,10 @@
 
 import json
 import os
+import re
 import subprocess
 import sys
+import tomllib
 import zipfile
 from pathlib import Path
 
@@ -63,6 +65,24 @@ def test_every_file_that_names_the_release_names_this_version():
     for doc in ("docs/for-maintainers.md", "docs/test-your-wrapper.md"):
         refs = (REPO / doc).read_text().count
         assert refs("Plexito-de/spantruth@v") == refs(f"Plexito-de/spantruth@v{v}\n"), doc
+
+
+def test_the_image_copies_every_file_the_wheel_needs():
+    """The image builds the wheel from /src. A forced include that the Dockerfile does not copy, or
+    that .dockerignore keeps out of the build context, stops the image build of a release."""
+    project = tomllib.loads((REPO / "pyproject.toml").read_text())
+    needed = sorted(project["tool"]["hatch"]["build"]["targets"]["wheel"]["force-include"])
+    dockerfile = (REPO / "Dockerfile").read_text().replace("\\\n", " ")
+    copies = re.findall(r"^COPY (?!--from)(.+)$", dockerfile, re.M)
+    copied = {source for line in copies for source in line.split()[:-1]}
+    ignore = (REPO / ".dockerignore").read_text().splitlines()
+    allowed = {line[1:].rstrip("/") for line in ignore if line.startswith("!")}
+
+    def under(path, roots):
+        return any(path == root or path.startswith(root + "/") for root in roots)
+
+    assert [path for path in needed if not under(path, copied)] == []
+    assert [path for path in needed if not under(path, allowed)] == []
 
 
 def test_an_environment_build_is_retried_once(tmp_path, monkeypatch):

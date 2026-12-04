@@ -6,6 +6,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- The container image builds again. The wheel includes the Node driver since 0.7.0, and the
+  Dockerfile did not copy those files, so the 0.7.0 image was not published. A test now keeps
+  the Dockerfile and `.dockerignore` in step with the files the wheel includes.
+
 ## [0.7.0] - 2026-12-04
 
 ### Added

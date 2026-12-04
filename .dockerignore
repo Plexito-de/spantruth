@@ -9,5 +9,7 @@
 !versions.json
 !src/
 !subjects/
+!drivers/
+drivers/node/node_modules
 **/__pycache__
 **/*.py[cod]
