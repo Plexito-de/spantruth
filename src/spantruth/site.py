@@ -906,11 +906,27 @@ def _library_upstream(name: str, known: list[dict[str, Any]]) -> str:
     return out + (f"<p>Reported upstream:</p><ul>{still_open}</ul>" if still_open else "")
 
 
+def _library_command(name: str, node: bool) -> str:
+    """The command a reader runs next: `doctor` on their project, or the run of a Node library."""
+    if node:
+        return f"""<p>spantruth doctor reads Python projects, so it does not check the versions in a
+Node.js project yet. To run these scenarios yourself, with Node.js 22.21 or later and npm:</p>
+<pre><code>uvx spantruth run --subject {escape(name)}</code></pre>"""
+    return """<p>Do your versions have these bugs? Run this in your project's directory. It reads
+your lock file and needs no API key:</p>
+<pre><code>uvx spantruth doctor</code></pre>"""
+
+
 def render_library(
-    name: str, pinned: dict | None, latest: dict | None, known: list[dict[str, Any]]
+    name: str,
+    pinned: dict | None,
+    latest: dict | None,
+    known: list[dict[str, Any]],
+    node: bool = False,
 ) -> str:
     """One library: its findings at the pinned versions and at the latest releases, the bug
-    classes it shows, the fixes upstream with credit, and its badge."""
+    classes it shows, the fixes upstream with credit, and its badge. `doctor` reads Python
+    projects only, so the page of a library on Node.js gives the command that runs it instead."""
     s = next(d["subjects"][name] for d in (pinned, latest) if d and name in d["subjects"])
     title = str(s.get("title") or name)
     question = f"Does {title} report the right token counts?"
@@ -927,9 +943,7 @@ def render_library(
 <p>spantruth runs <strong>{escape(name)}</strong> ({escape(title)}) through each scenario
 against a local fake provider, and checks every value on its spans against what the provider
 sent.{notes}{home}</p>
-<p>Do your versions have these bugs? Run this in your project's directory. It reads your lock
-file and needs no API key:</p>
-<pre><code>uvx spantruth doctor</code></pre>
+{_library_command(name, node)}
 {_library_run(name, pinned, known, 0)}
 {_library_run(name, latest, known, 1)}
 <h2>Bug classes it shows</h2>

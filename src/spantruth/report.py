@@ -385,6 +385,16 @@ def library_pages(pinned: dict, latest: dict | None = None) -> dict[str, str]:
     known = known_issues()
     docs = [d for d in (pinned, latest) if d is not None]
     return {
-        f"libraries/{name}.html": render_library(name, pinned, latest, known)
+        f"libraries/{name}.html": render_library(name, pinned, latest, known, node=_on_node(name))
         for name in site_libraries(*docs)
     }
+
+
+def _on_node(name: str) -> bool:
+    """Whether a built-in subject of this name runs on Node.js, where `doctor` cannot see it."""
+    from . import subjects
+
+    try:
+        return subjects.load(name).driver == "node"
+    except subjects.SubjectError:
+        return False
