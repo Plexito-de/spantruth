@@ -2,13 +2,14 @@ name: Container
 
 # The image is a second way to run spantruth, next to `uvx spantruth`. It lives in its own workflow,
 # so a failed image build can never hold back the PyPI release in release.yml.
+#
+# The build reads the sources, the lock file and every file the wheel includes, so a change to any
+# of them can stop it. Every pull request and every push to main builds the image, so a release tag
+# is never the first build of what it publishes.
 on:
   pull_request:
-    paths:
-      - Dockerfile
-      - .dockerignore
-      - .github/workflows/container.yml
   push:
+    branches: [main]
     tags: ["v*"]
 
 permissions: {}
@@ -19,8 +20,8 @@ concurrency:
 
 jobs:
   build:
-    # A pull request that changes the image builds it and runs it, and pushes nothing.
-    if: github.event_name == 'pull_request'
+    # A pull request or a push to main builds the image and runs it, and pushes nothing.
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     permissions:
       contents: read
