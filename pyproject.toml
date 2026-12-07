@@ -88,6 +88,11 @@ packages = ["src/spantruth"]
 "drivers/node/scenarios.json" = "spantruth/drivers/node/scenarios.json"
 "drivers/node/package.json" = "spantruth/drivers/node/package.json"
 
+# The source distribution carries the code, the tests and the data, not the maintainers' planning
+# notes. A file on PyPI can never be replaced, so the notes stay in the repository only.
+[tool.hatch.build.targets.sdist]
+exclude = ["/.plans", "/.context", "/PLAN.md"]
+
 [tool.uv]
 default-groups = ["test", "lint"]
 
