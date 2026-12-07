@@ -106,7 +106,7 @@ GitHub Marketplace. What is still open, and who owns it:
 | --- | --- | --- |
 | mlflow fix: Anthropic `gen_ai.response.finish_reasons` | agent | Ready, not yet opened upstream. |
 | `ghcr.io/plexito-de/spantruth` package visibility | Christopher | Make it public once in the package settings, if GitHub created it private. |
-| Co-maintainer invite (recommended: Yash990-bit now) | Christopher | Decision open. |
+| Co-maintainer invite | Christopher | Decision open. |
 | Neutral home for the repository (recommended: later, with a second co-maintaining org) | Christopher | Decision open. |
 | DCO instead of the CLA (recommended: switch, unless a commercial license must stay possible) | Christopher | Decision open. |
 | Email digest of the changes feed (recommended: skip, the feed and release watching cover it) | Christopher | Decision open. |
