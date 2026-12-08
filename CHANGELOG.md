@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-08
+
 ### Added
 
 - `spantruth mcp` is listed in the [MCP Registry](https://registry.modelcontextprotocol.io/) as
@@ -381,7 +383,8 @@ All notable changes to this project are documented here. The format follows
 - Subjects: the OpenTelemetry GenAI instrumentation, OpenLLMetry and OpenInference.
 - A Markdown and a static HTML report.
 
-[Unreleased]: https://github.com/Plexito-de/spantruth/compare/v0.7.1...HEAD
+[Unreleased]: https://github.com/Plexito-de/spantruth/compare/v0.7.2...HEAD
+[0.7.2]: https://github.com/Plexito-de/spantruth/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/Plexito-de/spantruth/compare/v0.7.0...v0.7.1
 [0.7.0]: https://github.com/Plexito-de/spantruth/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Plexito-de/spantruth/compare/v0.5.0...v0.6.0
