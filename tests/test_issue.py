@@ -441,6 +441,47 @@ def test_an_environment_path_with_a_space_or_in_a_list_stays_off_the_issue(tmp_p
     assert "path: site-packages:node_modules/w" in out
 
 
+@pytest.mark.parametrize(
+    ("text", "shown"),
+    [
+        # A relative path loses its directories too, and nothing is joined to the name.
+        ('File "venv/lib/python3.12/site-packages/x.py"', 'File "site-packages/x.py"'),
+        (
+            "PYTHONPATH=venv/lib/site-packages:b/site-packages",
+            "PYTHONPATH=site-packages:site-packages",
+        ),
+        ("see ./node_modules/x and ../../node_modules/y", "see node_modules/x and node_modules/y"),
+        # A frame of Node.js is in round brackets, and its path can hold a space.
+        ("at f (/opt/Acme Corp/app/node_modules/y/z.js:10:5)", "at f (node_modules/y/z.js:10:5)"),
+        # The host and the port of a URL go with the directories, a query does not bring them back.
+        ("https://dev.acme.internal:8443/static/node_modules/x.js", "https:node_modules/x.js"),
+        ("https://acme.internal/go?to=/s/node_modules/x.js", "https:node_modules/x.js"),
+        (r"C:\Users\acme\venv\Lib\site-packages\x.py", r"site-packages\x.py"),
+        (r"C:\acme\a\site-packages;D:\acme\b\node_modules\w", r"site-packages;node_modules\w"),
+        # A package directory inside an environment stays, in quotes and outside them.
+        (
+            "'/srv/acme/app/node_modules/a/node_modules/b/i.js'",
+            "'node_modules/a/node_modules/b/i.js'",
+        ),
+        (
+            "/srv/acme/node_modules/.pnpm/a@1.0.0/node_modules/a",
+            "node_modules/.pnpm/a@1.0.0/node_modules/a",
+        ),
+        # A path in another word stays as it is. In quotes, the second path is cut like the first.
+        (
+            "POST /v1/messages failed in vendor/node_modules/x.js",
+            "POST /v1/messages failed in node_modules/x.js",
+        ),
+        (
+            '"/srv/acme/a/site-packages/x.py /srv/acme/b/node_modules/y.js"',
+            '"site-packages/x.py node_modules/y.js"',
+        ),
+    ],
+)
+def test_a_path_into_an_environment_starts_at_the_package_directory(text, shown):
+    assert issue._without_local_paths(text) == shown
+
+
 def test_untrusted_library_text_stays_in_code(tmp_path, capsys):
     nasty = "``` @maintainer\n\n@everyone `x` <b>"
     bad = check("finish_reasons", "wrong", expected="stop", got=nasty, detail=nasty, where=nasty)

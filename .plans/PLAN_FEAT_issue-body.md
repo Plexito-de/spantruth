@@ -128,6 +128,10 @@ candidates.
     `uv run pytest -q tests/test_issue.py -k "source or checkout or public"`
 15. The home directory is `~` in every value from the library, also at the end of a sentence.
     Check: `uv run pytest -q tests/test_issue.py -k home`
+16. A path into an environment starts at `site-packages` or `node_modules`: an absolute path, a
+    relative one, a URL, each path of a list, and a path with a space when it is in quotes or in
+    round brackets. A package directory inside an environment stays. Check:
+    `uv run pytest -q tests/test_issue.py -k environment`
 
 ## Modules
 
@@ -230,4 +234,21 @@ candidates.
     too. Two stay open: a Windows `file:///C:/Users/...` address is not replaced (no Windows
     support is claimed), and no test fails when `doctor` starts to record a git source, which its
     requirements reader would treat as unpinned in the reproduce block.
+  - A fifth judge, fresh, answered `JUDGE: SHIP` on `7839a90` and found that its split at every
+    colon kept the host of a URL with a port and left a Windows drive in front of the cut. A
+    reading of the same code found more: the cut started at the first slash of a word, so a
+    relative path lost its slash (`venv/lib/site-packages` became `venvsite-packages`), and a
+    quoted path was cut twice, which joined two nested `node_modules`.
+  - **The cut is now one rule, applied once.** A text is read as paths in quotes, paths in round
+    brackets and words. For each package directory, the cut starts at the first path start in
+    front of it (`/`, `~/`, a drive, the first slash of a URL), else after the last separator,
+    else at the start of a relative path. With none of them between two package directories, the
+    second one is inside the first and stays. On the 2,288 strings of the 32 recorded results the
+    output is the same as before.
+  - Rejected: a walk back over white space to the last absolute path of the line. It covers a
+    path with a space outside quotes, and it also removes the text between an endpoint
+    (`POST /v1/messages`) and a relative path after it.
+  - Not covered: a path with a space outside quotes and brackets keeps the directories in front
+    of the space (`/opt/Acme site-packages/x.py`). The docs say that a traceback can name another
+    directory.
 

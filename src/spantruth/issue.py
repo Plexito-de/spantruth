@@ -41,10 +41,22 @@ WITHHELD = "a local checkout or another source that this body leaves out"
 GITHUB_REPO = re.compile(r"https://github\.com/([\w.-]+)/([\w.-]+?)(?:\.git)?/?")
 # A homepage can point below the repository: `https://github.com/<owner>/<repository>/tree/...`.
 HOMEPAGE = re.compile(r"https://github\.com/([\w.-]+)/([\w.-]+?)(?:\.git)?(?:/.*)?", re.ASCII)
+# What stands between two paths of one text, and in front of a path.
+SEPARATOR = re.compile(r"[\s=,;|:]")
 # The directory that holds the packages of a Python or a Node.js environment, as a whole name.
-PACKAGE_ROOT = re.compile(r"(?<=[/\\])(?:site-packages|node_modules)(?![\w-]|\.\w)")
-PATH_START = re.compile(r"(?:~|(?<![A-Za-z])[A-Za-z]:)?[/\\]")
-QUOTED_PATH = re.compile(r"""(["'`])((?:~|(?<![A-Za-z])[A-Za-z]:)?[/\\][^"'`\n]*)\1""")
+PACKAGE_ROOT = re.compile(r"(?<![^/\\\s=,;|:])(?:site-packages|node_modules)(?![\w-]|\.\w)")
+# How a path starts that is not relative: `/`, `\`, `~/` or a drive (`C:\`).
+ABSOLUTE = r"(?:~|[A-Za-z]:)?[/\\]"
+# Such a start counts at the start of the text or after a separator. The first slash of a URL
+# (`https://host/`) is one, so the host of a URL goes with the directories.
+PATH_START = re.compile(rf"(?:^|(?<=[\s=,;|:])){ABSOLUTE}")
+# A path in quotes or in round brackets can hold a space. Any other path ends at white space,
+# at a quote or at a bracket.
+PATHS = re.compile(
+    rf"""(?P<quote>["'`])(?P<quoted>{ABSOLUTE}[^"'`\n]*)(?P=quote)"""
+    rf"|\((?P<bracketed>{ABSOLUTE}[^()\n]*)\)"
+    r"""|(?P<word>[^\s"'`()\[\]{}<>]+)"""
+)
 OWN_TRACKER = f"{report.REPO_URL}/issues"
 
 
@@ -202,13 +214,33 @@ def _homes() -> list[str]:
 
 
 def _from_package_root(paths: str) -> str:
-    """Each path of a list (`a:b`) without the directories that say where its environment is."""
-    cut = []
-    for path in paths.split(":"):
-        root = PACKAGE_ROOT.search(path)
-        start = PATH_START.search(path, 0, root.start()) if root else None
-        cut.append(path[: start.start()] + path[root.start() :] if root and start else path)
-    return ":".join(cut)
+    """One path, or a list of paths, without the directories in front of each environment.
+
+    The text between two package directories is one of two things. With a path start or a
+    separator in it, a new path starts there, and its directories go. With neither, the second
+    directory is inside the first (`node_modules/a/node_modules/b`), and all of it stays.
+    """
+    out: list[str] = []
+    done = 0  # The end of the last package directory, and 0 in front of the first one.
+    for root in PACKAGE_ROOT.finditer(paths):
+        absolute = PATH_START.search(paths, done, root.start())
+        separators = [found.end() for found in SEPARATOR.finditer(paths, done, root.start())]
+        if absolute:
+            start = absolute.start()
+        elif separators:  # A relative path after `key=` or in a list.
+            start = separators[-1]
+        else:  # A relative path from the start of the text, or a directory inside the last one.
+            start = 0 if done == 0 else root.start()
+        out += [paths[done:start], root[0]]
+        done = root.end()
+    return "".join([*out, paths[done:]])
+
+
+def _from_package_roots(found: re.Match[str]) -> str:
+    """What `PATHS` found, with the paths in it cut and its quotes or brackets as they were."""
+    name = next(name for name in ("quoted", "bracketed", "word") if found[name] is not None)
+    start, end = found.start(name) - found.start(), found.end(name) - found.start()
+    return found[0][:start] + _from_package_root(found[name]) + found[0][end:]
 
 
 def _without_local_paths(text: str) -> str:
@@ -222,11 +254,7 @@ def _without_local_paths(text: str) -> str:
         # A letter, a digit or an underscore after it makes it another name: /home/ann is not
         # in /home/anna. Any other character ends it, a dot at the end of a sentence included.
         text = re.sub(rf"{re.escape(home)}(?!\w)", "~", text)
-    # A path in quotes can hold a space. Any other path ends at white space.
-    text = QUOTED_PATH.sub(
-        lambda quoted: quoted[1] + _from_package_root(quoted[2]) + quoted[1], text
-    )
-    return re.sub(r"[^\s\"'`]+", lambda word: _from_package_root(word[0]), text)
+    return PATHS.sub(_from_package_roots, text)
 
 
 @functools.cache
