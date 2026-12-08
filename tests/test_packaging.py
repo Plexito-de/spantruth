@@ -57,6 +57,9 @@ def test_every_file_that_names_the_release_names_this_version():
     v = spantruth.__version__
     plugin = json.loads((REPO / ".claude-plugin/marketplace.json").read_text())
     assert [p["version"] for p in plugin["plugins"]] == [v]
+    manifest = REPO / "skills/spantruth/.claude-plugin/plugin.json"
+    assert json.loads(manifest.read_text())["version"] == v
+    assert f"spantruth {v} " in (REPO / "skills/spantruth/README.md").read_text()
     assert json.loads((REPO / "npm/package.json").read_text())["version"] == v
     assert f"version: {v}\n" in (REPO / "CITATION.cff").read_text()
     assert f"## [{v}] - " in (REPO / "CHANGELOG.md").read_text()

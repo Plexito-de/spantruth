@@ -14,6 +14,7 @@ from . import (
     doctor_base,
     expectations,
     history,
+    issue,
     pack,
     paths,
     quick,
@@ -234,6 +235,13 @@ def _report(args: argparse.Namespace) -> int:
     return 0
 
 
+def _issue(args: argparse.Namespace) -> int:
+    try:
+        return issue.main(Path(args.results), args.name)
+    except issue.IssueError as exc:
+        return _usage(exc)
+
+
 def parser() -> argparse.ArgumentParser:
     cache = paths.cache_dir()
     parser = argparse.ArgumentParser(
@@ -421,6 +429,20 @@ def parser() -> argparse.ArgumentParser:
     )
     rep.add_argument("--markdown", action="store_true", help="print the Markdown matrix")
     rep.set_defaults(func=_report)
+    iss = sub.add_parser(
+        "issue",
+        help="print one finding as an issue body for the library's tracker",
+        description="Read a results document and print one finding as Markdown for the "
+        "library's issue tracker: the values, the versions, and the command that reproduces it. "
+        "With no name, list the findings and their anchors. It posts nothing.",
+    )
+    iss.add_argument("name", nargs="?", help="the anchor of a finding, or the start of it")
+    iss.add_argument(
+        "--results",
+        default=str(cache / "results" / "doctor.json"),
+        help="the results document to read (default: %(default)s, which doctor writes)",
+    )
+    iss.set_defaults(func=_issue)
     exp = sub.add_parser(
         "export",
         help="write every scenario as JSON, for a driver in another language",

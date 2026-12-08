@@ -126,6 +126,25 @@ issue can point at it.
 Each cell has one verdict, such as `pass`, `wrong` or `lost`. [How it works](how-it-works.md#verdicts)
 lists all six.
 
+## Report a finding upstream
+
+When a finding has no `Tracked at` link, the library may not know about it yet. `spantruth issue`
+writes the issue from the results of your last `doctor` run:
+
+```sh
+uvx spantruth issue            # list the findings, each with an anchor
+uvx spantruth issue <anchor>   # print one finding as an issue body
+```
+
+The body has the expected and the reported value, the rule, what the fake provider sent, the
+versions, and a command that reproduces the finding with no API key. The title and the address of
+the library's tracker go to stderr, so `uvx spantruth issue <anchor> > issue.md` keeps only the
+body. For the results of `spantruth run`, add `--results results.json`.
+
+The command posts nothing. Read the body before you file it. It holds the versions of the library's
+packages, and no code or data of your project. When the finding is already tracked upstream, the
+command gives that link: add to that issue instead of opening a new one.
+
 ## Know when a fix lands
 
 Every night spantruth runs the latest release of each library. When a new release changes a result, it

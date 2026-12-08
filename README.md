@@ -100,6 +100,10 @@ price. The run behind the table is committed as
   [dependency bumps](https://github.com/Plexito-de/spantruth/blob/main/docs/for-app-engineers.md#check-each-dependency-bump).
 - **You want it to fix what it finds.** `uvx spantruth doctor --fix` shows the version change or
   the setting for each finding, and `--write` applies the version edits.
+- **You want the library to fix what it found.** `uvx spantruth issue` lists the findings of your
+  last `doctor` run, and `uvx spantruth issue <anchor>` prints one as an issue body for the
+  library's tracker, with a command that reproduces it. It posts nothing
+  ([report a finding upstream](https://github.com/Plexito-de/spantruth/blob/main/docs/for-app-engineers.md#report-a-finding-upstream)).
 - **You want a coding agent to check it.** Run `spantruth mcp` as an MCP server in Claude Code,
   Cursor or Codex ([setup](https://github.com/Plexito-de/spantruth/blob/main/docs/editors.md)). In Claude Code you can also run
   `/plugin marketplace add Plexito-de/spantruth`, then `/plugin install spantruth@spantruth`. The

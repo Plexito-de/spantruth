@@ -15,6 +15,7 @@
     "mode": {"description": "`pinned`: the subjects' own versions. `latest`: their tracked packages unpinned.", "enum": ["pinned", "latest"]},
     "python": {"description": "The Python version of the subject environments.", "type": "string"},
     "semconv_genai": {"description": "The semantic-conventions-genai commit that the checks follow.", "type": "string"},
+    "command": {"description": "Added in spantruth 0.8.0: `doctor` when `spantruth doctor` wrote the document. Absent when another command wrote it.", "type": "string"},
     "overrides": {
       "description": "The `--with` requirements of the run, when it had any.",
       "type": "array",
@@ -96,6 +97,11 @@
         "ref": {"description": "How the subject was named: a built-in name, or a directory path.", "type": "string"},
         "versions": {
           "description": "The installed version of each package that the subject asked for.",
+          "type": "object",
+          "additionalProperties": {"type": "string"}
+        },
+        "env": {
+          "description": "Added in spantruth 0.8.0, written by `doctor`: variables of the subject's process that a repeat of the run needs. Today only `ANTHROPIC_OPEN_TELEMETRY`, which `doctor` sets as the application has it.",
           "type": "object",
           "additionalProperties": {"type": "string"}
         },

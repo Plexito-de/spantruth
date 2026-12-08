@@ -1,0 +1,169 @@
+# PLAN_FEAT: an upstream issue body for one finding, and a plugin manifest (2026-12-08)
+
+Status: in progress. Parent plan: [PLAN.md](../PLAN.md).
+
+## Why
+
+A finding from `doctor` or `run` is the start of a fix, and the fix lives in the library's tracker.
+Today the user copies the expected and reported values, the versions, the scenario and the command
+that reproduces it by hand, from the report or the results file. Each copy loses something: the
+Python version, the rule, or the exact versions of the packages next to the library.
+
+The skill ships as a Claude Code plugin without its own manifest. Claude Code loads it through the
+marketplace entry, but `claude plugin validate ./skills/spantruth` and the plugin directory need
+`.claude-plugin/plugin.json` in the plugin folder, a README there, and a license.
+
+## Decisions
+
+**`spantruth issue` prints, and never posts.** It writes the body to stdout and a short note to stderr
+that names the tracker. Rejected: create the issue through the GitHub API, which needs a token, writes
+to a repository the user does not own, and sends text the user has not read.
+
+**It reads a results document and runs nothing.** The default is the file `doctor` writes,
+`<cache>/results/doctor.json`, and `--results FILE` reads one from `spantruth run`. Rejected: run the
+scenario again inside `issue`, which builds an environment and repeats work the user already did.
+
+**A finding is named by its report anchor**, `subject--scenario--check`, which `report.finding_id`
+already makes. A unique prefix is enough. With no name, the command lists the findings with their
+anchors. Rejected: a number in the list, which changes when a new run adds a finding.
+
+**The reproduce command repeats the command that made the results, at the same versions.**
+`report.reproduce` gives `spantruth run --subject X --scenario Y`, which runs spantruth's own pins.
+A finding from `doctor` ran at the project's versions and with the Anthropic SDK's own tracing on, as
+in an app (`doctor.as_the_app_runs`), so that command can pass where the user's run failed. So:
+
+- A results document records the command that made it: `doctor.grade` sets `"command": "doctor"`,
+  and each subject that ran with `ANTHROPIC_OPEN_TELEMETRY` set records `env` with that one value.
+  It is the only variable that comes from the user's shell and not from the versions. Both keys are
+  additive in `schema/results.schema.json`.
+- For a doctor result, the body writes the subject's installed versions as a `requirements.txt` and
+  gives `uvx spantruth@X.Y.Z doctor requirements.txt --scenario Y`, with the recorded
+  `ANTHROPIC_OPEN_TELEMETRY` value in front.
+- For any other result, it gives `uvx spantruth@X.Y.Z run --subject X --scenario Y` with one
+  `--with name==version` per installed package of the subject.
+- The version is the one in the results document, because the maintainer runs it later, at a newer
+  release. A version that is not a release (`0.8.0.dev1`, a local build) gets no pin and a note.
+- A subject from a directory has no public command, so the body says that the subject is local.
+
+Rejected: a new `run --env KEY=VALUE` flag, which widens `run` for one caller, when `doctor` on a
+pinned requirements file already runs the cell the way the user ran it.
+
+Rejected during the build: `runner.run_subject` records every `env` key of a subject. The base file
+holds dummy AWS credentials, and a subject directory that a user wrote can hold a real key. The
+body would copy them into a public issue, and the version of spantruth fixes them anyway.
+
+**Only a graded finding of a library becomes an issue.** A control subject has no tracker, and an
+`inconclusive` cell is a harness or setup failure, not a library bug. The list leaves both out and
+says how many it left out. Naming one of them exits 2 and, for `inconclusive`, points to spantruth's
+own tracker. A subject that did not run (it has `error` and no cells) is listed with its error.
+
+**Every value that came from the library under test is in a code span or a code block**, with the
+existing `report._code`, and `report._fence` for any text with a newline, because a blank line ends a
+code span. A value such as `@name` or a backtick run then cannot mention a user or break the
+Markdown. The body stays under GitHub's 65,536 characters: a long detail is cut, and the cut says so.
+
+**The body carries what the maintainer needs and cannot get elsewhere**: the verdict, expected and
+reported values (an absent value is written "absent", never a dash; a lost span, which has neither,
+shows its detail instead), where the value was read from,
+the provider truth of the scenario, the scenario title and provider, the rule and its link, the bug
+class link, the subject's versions and env, the Python version, the semantic-conventions commit, and
+the date of the results.
+
+**The tracker is the subject's `homepage`.** For a `github.com/<owner>/<repo>` homepage, stderr names
+`https://github.com/<owner>/<repo>/issues/new`. Otherwise it names the homepage.
+
+**A finding that `known_issues.toml` already tracks gets a note on stderr** with the URL, the status
+and the fixed version, so the user adds to that thread or upgrades. The body still prints, with the
+known issue as a related link.
+
+**An exact anchor wins over a prefix**, and a prefix that matches more than one finding lists the
+candidates.
+
+**The plugin manifest names the plugin root as the skill directory** (`"skills": ["."]`), so
+`SKILL.md` stays where it is and the marketplace entry keeps working. Rejected: move `SKILL.md` to
+`skills/spantruth/skills/spantruth/`, which changes the path that the docs and the tests name.
+
+## Acceptance criteria
+
+1. `spantruth issue` with no name lists every graded library finding of the default results file,
+   one line each, with its anchor, bug class and library, under a header with the file and its
+   date. It says how many control and inconclusive findings it left out, and lists a subject that
+   did not run. Check: `uv run pytest -q tests/test_issue.py -k lists`
+2. `spantruth issue <anchor or unique prefix>` prints a Markdown body with every item of the
+   "carries what the maintainer needs" decision. Check: `uv run pytest -q tests/test_issue.py -k body`
+3. The reproduce command of a doctor result runs `doctor` on the subject's versions with the
+   recorded self-tracing value, and the one of a run result runs `run` with one `--with` per
+   installed package. A development version gets no pin. Check:
+   `uv run pytest -q tests/test_issue.py -k reproduce`
+4. Text from the library under test cannot leave its code span or block, a blank line included,
+   and the body stays under 65,536 characters. Check: `uv run pytest -q tests/test_issue.py -k untrusted`
+5. An unknown or ambiguous name, a control or inconclusive finding, and a missing results file exit
+   2 with a message that says what to do. The message for a missing file says that `doctor --fast`
+   writes no results for the libraries it answers from the table. Check:
+   `uv run pytest -q tests/test_issue.py -k "unknown or ambiguous or refuses or missing"`
+6. A finding tracked in `known_issues.toml` names its upstream issue on stderr and in the body.
+   Check: `uv run pytest -q tests/test_issue.py -k known`
+7. `doctor.grade` records `"command": "doctor"` and, for a subject that ran with it set, the value
+   of `ANTHROPIC_OPEN_TELEMETRY` in `env`, and the schema accepts both. Check:
+   `uv run pytest -q tests/test_doctor.py tests/test_schema.py`
+8. A results file from an older spantruth, without `command`, `env`, `overrides` or `ref`, still
+   gives a body. Check: `uv run pytest -q tests/test_issue.py -k older`
+9. A real results file gives a body for a real finding. Check: local run of
+   `uv run spantruth issue --results results/2026-11-03-pinned.json <anchor>`, body read by eye, and
+   one real `doctor` run on a small requirements file, then `spantruth issue` on its result.
+10. `skills/spantruth/.claude-plugin/plugin.json` exists with name, description, version, author,
+    license and `"skills": ["."]`, its version is the package version, and its shared fields equal
+    the marketplace entry. Check: `claude plugin validate ./skills/spantruth` prints "Validation
+    passed", and `uv run pytest -q tests/test_plugin.py tests/test_packaging.py`
+11. The marketplace install still loads the skill. Check: `claude plugin marketplace add` of the
+    clone and `claude plugin install spantruth@spantruth` in a throwaway config directory, then
+    the installed plugin lists the `spantruth` skill.
+12. `skills/spantruth/README.md` has at least 40 words outside code blocks and says what the plugin
+    runs and downloads. Check: `uv run pytest -q tests/test_plugin.py -k readme`
+13. `SKILL.md` and the doctor text name `spantruth issue`. Check:
+    `uv run pytest -q tests/test_plugin.py tests/test_doctor.py`
+
+## Modules
+
+- `src/spantruth/issue.py`: `select(findings, name)` picks one finding or raises with the candidates.
+  `body(doc, finding)` renders the Markdown. `main(args)` loads the results, prints the list or the
+  body, and returns the exit code.
+- `src/spantruth/cli.py`: an `issue` subparser with `name` (optional) and `--results`.
+- `skills/spantruth/.claude-plugin/plugin.json` and `skills/spantruth/README.md`.
+
+## Tests
+
+- `tests/test_issue.py`:
+  - `test_no_name_lists_the_findings_with_their_anchors`: one line per finding, anchors match.
+  - `test_the_body_has_values_versions_rule_and_reproduce`: every section, pinned version.
+  - `test_untrusted_library_text_stays_in_code`: a backtick run and `@name` in `detail` and `got`.
+  - `test_unknown_name_exits_2`, `test_ambiguous_prefix_lists_the_candidates`,
+    `test_missing_results_file_says_to_run_doctor`.
+  - `test_known_issue_is_named_on_stderr_and_in_the_body`.
+  - `test_a_directory_subject_has_no_public_reproduce_command`.
+- `tests/test_plugin.py`: the manifest's version, its shared fields equal the marketplace entry, the
+  skills path, and the README length.
+
+## Docs
+
+- `docs/for-app-engineers.md`: a short section after `doctor`, "Report a finding upstream".
+- `CHANGELOG.md`, Unreleased: the command and the manifest.
+- `CONTRIBUTING.md`, release step 2: the manifest version.
+
+## Found while building, 2026-12-08
+
+- `issue.py` reads results and changes no verdict, so it is in `history.PRESENTATION`. Without
+  that, the fingerprint of every library changes, and every entry of the shipped version table
+  reads as stale. Checked: with it, 0 of 16 entries read stale.
+- The reproduce block of a real body was run in an empty directory, with spantruth 0.7.2 from
+  PyPI, and gave the same finding (ST02 on `anthropic/basic`, expected 1, reported 2).
+- The code review asked for these, and each has a test that a mutation of the fix turns red:
+  - The doctor command runs in `mktemp -d`, so the maintainer's own `requirements.txt` stays.
+  - A git install is pinned by its commit (`name @ git+...@sha`). A local checkout is named with no
+    path, because the path is on the user's machine, and the command installs the subject's pin.
+  - A Node subject from a `latest` run gets `--latest` and a note that today's latest can differ.
+  - A spantruth version before 0.3.0, the first one on PyPI, gets no pin and a note.
+  - A run of backticks cannot grow a value past `FIELD_LIMIT`: the value is cut to a quarter.
+  - An exact anchor wins in every group, so an exact inconclusive anchor refuses.
+  - `doctor` records `ANTHROPIC_OPEN_TELEMETRY` for every subject when an Anthropic scenario ran,
+    with the base value when doctor did not set it.

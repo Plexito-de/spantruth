@@ -862,6 +862,11 @@ def render_text(found: Found, summary: list[dict[str, Any]], results: str) -> st
         "knows nothing about your backend.",
         f"Results: {results}",
         f"Open a report: spantruth report {results} --html report.html",
+        *(
+            [f"Write the upstream issue for a finding: spantruth issue --results {results}"]
+            if any(s["classes"] for s in summary)
+            else []
+        ),
         "",
         f"Did this find something? A star helps other people find spantruth: {report.REPO_URL}",
     ]
@@ -989,7 +994,18 @@ def grade(
         file=sys.stderr,
     )
     ran, pins = plan(found, selected)
-    return runner.run(ran, scenarios.with_dependencies(ids), cache, jobs=jobs, overrides=pins)
+    doc = runner.run(ran, scenarios.with_dependencies(ids), cache, jobs=jobs, overrides=pins)
+    # `spantruth issue` reproduces a finding from these: a doctor run on the same versions, with
+    # the SDK's own tracing as this run had it. That comes from the shell and from whether the
+    # project calls Anthropic, and a repeat run sees neither.
+    doc["command"] = "doctor"
+    if any(scenarios.get(i).provider == "anthropic" for i in ids):
+        default = subjects.base().get("env", {}).get(SELF_TRACING)
+        for subject in ran:
+            value = subject.env.get(SELF_TRACING, default)
+            if value is not None and subject.name in doc["subjects"]:
+                doc["subjects"][subject.name]["env"] = {SELF_TRACING: value}
+    return doc
 
 
 def run(

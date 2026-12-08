@@ -6,6 +6,21 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `spantruth issue` writes the upstream issue for a finding. With no argument, it lists the
+  findings of the last `doctor` run, each with an anchor. With an anchor, it prints a Markdown body
+  with the expected and the reported value, the rule, what the fake provider sent, the versions,
+  and a command that reproduces the finding. The title and the tracker go to stderr. It posts
+  nothing, and it leaves out local paths and the credentials of a git URL. `--results` reads
+  another results document, such as one from `spantruth run`.
+- `doctor` names `spantruth issue` when it finds something.
+- The results document of `doctor` has the key `command`. When an Anthropic scenario ran, each
+  subject has `env` with the value of `ANTHROPIC_OPEN_TELEMETRY` that it ran with, which `doctor`
+  sets as the application has it. Both are new optional keys in the schema.
+- The skill directory is a plugin of its own, with `.claude-plugin/plugin.json`, an icon and a
+  README, so the Claude plugin directory can list it. `docs/assets/plugin-icon.py` draws the icon.
+
 ## [0.7.2] - 2026-12-08
 
 ### Added

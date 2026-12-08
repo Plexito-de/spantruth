@@ -62,3 +62,13 @@ Follow [the guide](https://github.com/Plexito-de/spantruth/blob/main/docs/test-y
 The ten bug classes are at <https://plexito-de.github.io/spantruth/bugs.html>. Before you call a finding a
 bug in somebody's library, read the code that causes it. A finding is a claim about a version and a
 scenario, and it cites the rule it applies.
+
+## Reporting a finding upstream
+
+When the user wants to report a finding to the library, run `uvx spantruth@0.7.2 issue`. It lists the
+findings of the last `doctor` run, each with an anchor. Then `uvx spantruth@0.7.2 issue <anchor>` prints
+the issue body on stdout, and the title and the place to file it on stderr. The body has the values,
+the versions, and a command that reproduces the finding.
+
+When stderr names an upstream issue that already tracks the finding, give the user that link instead.
+Show the body to the user. Do not file the issue yourself.

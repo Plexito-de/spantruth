@@ -1,0 +1,14 @@
+{
+  "name": "spantruth",
+  "description": "Run spantruth after a change to LLM tracing or token and cost tracking, and read what it finds.",
+  "version": "0.7.2",
+  "author": {
+    "name": "Plexito",
+    "url": "https://plexito.de"
+  },
+  "homepage": "https://github.com/Plexito-de/spantruth",
+  "repository": "https://github.com/Plexito-de/spantruth",
+  "license": "Apache-2.0",
+  "keywords": ["opentelemetry", "llm", "observability", "tokens", "cost"],
+  "skills": ["."]
+}

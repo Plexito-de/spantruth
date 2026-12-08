@@ -295,6 +295,7 @@ def test_text_says_what_it_read_what_it_graded_and_what_it_did_not_run():
     assert "ANTHROPIC_OPEN_TELEMETRY=false" in text
     assert "does not run your application" in text
     assert "/tmp/r.json" in text
+    assert "spantruth issue --results /tmp/r.json" in text
 
 
 def test_text_when_nothing_is_wrong():
@@ -304,6 +305,7 @@ def test_text_when_nothing_is_wrong():
     }
     text = doctor.render_text(doctor.Found("uv.lock", {}), doctor.summarize(doc), "/tmp/r.json")
     assert "no problem" in text.lower()
+    assert "spantruth issue" not in text
 
 
 def test_two_libraries_get_a_warning_about_each_other():
@@ -868,6 +870,42 @@ def runs(monkeypatch):
     monkeypatch.setattr(doctor.runner, "run", fake_run(calls))
     monkeypatch.setattr(report, "known_issues", lambda: [])
     return calls
+
+
+@pytest.mark.parametrize(("set_to", "recorded"), [(None, "true"), ("false", "false")])
+def test_the_results_say_doctor_wrote_them_and_how_the_sdk_traced(
+    tmp_path, capsys, runs, monkeypatch, set_to, recorded
+):
+    # `spantruth issue` reproduces a doctor finding from these two facts.
+    if set_to is None:
+        monkeypatch.delenv(doctor.SELF_TRACING, raising=False)
+    else:
+        monkeypatch.setenv(doctor.SELF_TRACING, set_to)
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "requirements.txt").write_text(pins("3.1.0"))
+    out = tmp_path / "r.json"
+    cli.main(["doctor", str(app), "--out", str(out)])
+    doc = json.loads(out.read_text())
+    assert doc["command"] == "doctor"
+    assert doc["subjects"]["openinference"]["env"] == {doctor.SELF_TRACING: recorded}
+
+
+def test_an_openai_project_on_an_anthropic_scenario_records_the_tracing_off(
+    tmp_path, capsys, runs, monkeypatch
+):
+    # The app calls no Anthropic API, so doctor leaves the base value. A repeat run reads the
+    # subject's packages, anthropic among them, and would turn the SDK's tracing on without it.
+    monkeypatch.delenv(doctor.SELF_TRACING, raising=False)
+    app = tmp_path / "app"
+    app.mkdir()
+    (app / "requirements.txt").write_text(
+        "openai==3.42.1\nopeninference-instrumentation-openai==0.1.30\n"
+    )
+    out = tmp_path / "r.json"
+    cli.main(["doctor", str(app), "--scenario", "anthropic/basic", "--out", str(out)])
+    doc = json.loads(out.read_text())
+    assert doc["subjects"]["openinference"]["env"] == {doctor.SELF_TRACING: "false"}
 
 
 def test_base_names_a_finding_that_the_bump_fixes(tmp_path, capsys, runs):

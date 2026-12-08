@@ -44,6 +44,7 @@ PRESENTATION = {
     "doctor_base",
     "history",
     "impact",
+    "issue",
     "mcp",
     "paths",
     "report",

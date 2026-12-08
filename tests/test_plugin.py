@@ -73,3 +73,37 @@ def test_every_field_the_skill_names_is_in_the_doctor_json(monkeypatch):
     named = set(re.findall(r"`([a-z_]+(?:\[\]\.[a-z_]+)*)`", section))
     assert named, "the skill names no field"
     assert named <= printed, sorted(named - printed)
+
+
+SKILL_DIR = REPO / "skills" / "spantruth"
+
+
+def _manifest():
+    return json.loads((SKILL_DIR / ".claude-plugin" / "plugin.json").read_text())
+
+
+def test_the_plugin_has_a_manifest_that_matches_its_marketplace_entry():
+    # The plugin directory lists a plugin by its own manifest. Two copies of one fact drift, so
+    # every field that both carry is equal.
+    manifest = _manifest()
+    shared = set(manifest) & set(_plugin())
+    assert {"name", "description", "version", "author", "license"} <= shared
+    assert {key: manifest[key] for key in shared} == {key: _plugin()[key] for key in shared}
+    # The skill is SKILL.md at the plugin root, not in a skills/ directory under it.
+    assert manifest["skills"] == ["."]
+
+
+def _prose(markdown):
+    return re.sub(r"(?ms)^```.*?^```", "", markdown)
+
+
+def test_the_plugin_readme_says_what_the_plugin_runs():
+    readme = (SKILL_DIR / "README.md").read_text()
+    assert len(_prose(readme).split()) >= 40
+    for fact in ("uvx", "PyPI", "no API key", spantruth.__version__):
+        assert fact in readme, fact
+
+
+def test_the_skill_names_the_issue_command():
+    skill = (SKILL_DIR / "SKILL.md").read_text()
+    assert f"uvx spantruth@{spantruth.__version__} issue" in skill
