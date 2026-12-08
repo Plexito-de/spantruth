@@ -1,6 +1,8 @@
 # PLAN_FEAT: an upstream issue body for one finding, and a plugin manifest (2026-12-08)
 
-Status: done, released in 0.8.0 and fixed in 0.8.1 (2026-12-08). Parent plan: [PLAN.md](../PLAN.md).
+Status: released in 0.8.0. The 0.8.1 fixes are committed but not pushed or tagged: the third judge
+round said FIX, so the loop stopped (last item of "Found while building"). Parent plan:
+[PLAN.md](../PLAN.md).
 
 ## Why
 
@@ -181,4 +183,15 @@ candidates.
   refuses a finding of a directory subject, as it refuses a control (both have no upstream tracker),
   keeps a URL only on a public forge (github.com, gitlab.com, bitbucket.org, codeberg.org,
   files.pythonhosted.org), and replaces the home directory only as a whole path part.
+- A third judge said FIX again, and the loop stops after three FIX rounds. Three items are open:
+  1. A URL on github.com that carried a token still names a private organization, repository and
+     commit after the user and password are gone. A token in the URL suggests a private repository.
+  2. Removing the `git` user of an ssh URL breaks the install command in the reproduce block.
+  3. An automated security review of 3ef83cd: the home directory at the end of a sentence
+     (`/home/ann.`) is not replaced, because the pattern stops at a following dot.
+  Three rounds of new holes show that a deny-list is the wrong approach for a source URL. Proposed
+  next step: keep a URL only when it points at a repository that a built-in subject names as its
+  homepage (each is a public GitHub repository), keep the `git` user of an ssh URL, and withhold
+  every other URL. Replace the home directory unless a path character follows it, where a dot or
+  hyphen counts only when another path character comes after it.
 
