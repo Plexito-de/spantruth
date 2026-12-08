@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-08
+
 ### Fixed
 
 - `spantruth issue` kept three private things in the body. It now leaves out a package URL with a
@@ -407,7 +409,8 @@ All notable changes to this project are documented here. The format follows
 - Subjects: the OpenTelemetry GenAI instrumentation, OpenLLMetry and OpenInference.
 - A Markdown and a static HTML report.
 
-[Unreleased]: https://github.com/Plexito-de/spantruth/compare/v0.8.0...HEAD
+[Unreleased]: https://github.com/Plexito-de/spantruth/compare/v0.8.1...HEAD
+[0.8.1]: https://github.com/Plexito-de/spantruth/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/Plexito-de/spantruth/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/Plexito-de/spantruth/compare/v0.7.1...v0.7.2
 [0.7.1]: https://github.com/Plexito-de/spantruth/compare/v0.7.0...v0.7.1

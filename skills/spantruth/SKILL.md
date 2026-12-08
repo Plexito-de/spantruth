@@ -17,7 +17,7 @@ commands name a version, so that a new release cannot change what this skill run
 Run this in the project directory:
 
 ```sh
-uvx spantruth@0.8.0 doctor --json
+uvx spantruth@0.8.1 doctor --json
 ```
 
 It reads the lock file and runs each library it recognizes at the project's versions. It does not run
@@ -54,8 +54,8 @@ the `upstream` link. Ask before you change a version.
 Follow [the guide](https://github.com/Plexito-de/spantruth/blob/main/docs/test-your-wrapper.md):
 
 1. Add a `spantruth` directory with `subject.toml` and `instrument.py`.
-2. Run `uvx spantruth@0.8.0 run --subject ./spantruth --with . --out results.json`.
-3. Read the findings with `uvx spantruth@0.8.0 report results.json --markdown`.
+2. Run `uvx spantruth@0.8.1 run --subject ./spantruth --with . --out results.json`.
+3. Read the findings with `uvx spantruth@0.8.1 report results.json --markdown`.
 
 ## Reading a finding
 
@@ -65,8 +65,8 @@ scenario, and it cites the rule it applies.
 
 ## Reporting a finding upstream
 
-When the user wants to report a finding to the library, run `uvx spantruth@0.8.0 issue`. It lists the
-findings of the last `doctor` run, each with an anchor. Then `uvx spantruth@0.8.0 issue <anchor>` prints
+When the user wants to report a finding to the library, run `uvx spantruth@0.8.1 issue`. It lists the
+findings of the last `doctor` run, each with an anchor. Then `uvx spantruth@0.8.1 issue <anchor>` prints
 the issue body on stdout, and the title and the place to file it on stderr. The body has the values,
 the versions, and a command that reproduces the finding.
 
