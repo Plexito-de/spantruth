@@ -193,15 +193,37 @@ def test_reproduce_installs_a_git_override_from_its_commit(tmp_path, capsys):
     assert "traceloop-sdk==git" not in out
 
 
-def test_a_token_in_a_git_url_stays_off_the_issue(tmp_path, capsys):
+@pytest.mark.parametrize(
+    "source, private, shown",
+    [
+        (
+            "git+https://someone:opensesame@github.com/o/r@abc#subdirectory=p",
+            "opensesame",
+            "'traceloop-sdk @ git+https://github.com/o/r@abc#subdirectory=p'",
+        ),
+        (
+            "GIT+HTTPS://opensesame@github.com/o/r@abc",
+            "opensesame",
+            "git+https://github.com/o/r@abc",
+        ),
+        (
+            "git+ssh://git:opensesame@github.com/o/r@abc",
+            "opensesame",
+            "git+ssh://github.com/o/r@abc",
+        ),
+        ("git+file:///home/someone/src/r@abc", "/home/someone", "a local checkout"),
+        ("file:///home/someone/src/r", "/home/someone", "a local checkout"),
+        ("svn+svn://opensesame.example/r", "opensesame", "a local checkout"),
+    ],
+)
+def test_the_private_part_of_a_source_stays_off_the_issue(tmp_path, capsys, source, private, shown):
+    # A user, a password or a token in a URL, or a path on the user's machine.
     document = doc()
     del document["command"]
-    url = "git+https://{}github.com/traceloop/openllmetry@abc123#subdirectory=packages/sdk"
-    secret = "x-access-token:ghp_s3cret@"
-    document["subjects"]["openllmetry"]["versions"]["traceloop-sdk"] = url.format(secret)
+    document["subjects"]["openllmetry"]["versions"]["traceloop-sdk"] = source
     _, out, _ = run(capsys, "--results", write(tmp_path, document), ANCHOR)
-    assert "ghp_s3cret" not in out and "x-access-token" not in out
-    assert url.format("") in out
+    assert private not in out
+    assert shown in out
 
 
 def test_a_local_checkout_stays_off_the_issue(tmp_path, capsys):

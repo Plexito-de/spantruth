@@ -12,6 +12,7 @@ import shlex
 import sys
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlsplit, urlunsplit
 
 from . import report, subjects
 from .doctor import SELF_TRACING
@@ -24,8 +25,9 @@ FIELD_LIMIT = 12_000
 RELEASE = re.compile(r"\d+\.\d+\.\d+")
 # `uvx spantruth@X.Y.Z` needs the release on PyPI, and 0.3.0 was the first one there.
 FIRST_ON_PYPI = (0, 3, 0)
-# The user and password of an http(s) URL: `https://x-access-token:<token>@github.com/...`.
-CREDENTIALS = re.compile(r"(https?://)[^/@\s]+@")
+# Anybody can install from a URL with one of these schemes, once it has no user or password.
+SHARED_SCHEMES = {"http", "https", "ssh", "git"}
+WITHHELD = "a local checkout or another source that this body leaves out"
 GITHUB_REPO = re.compile(r"https://github\.com/([\w.-]+)/([\w.-]+?)(?:\.git)?/?")
 OWN_TRACKER = f"{report.REPO_URL}/issues"
 
@@ -163,24 +165,31 @@ def _cut(text: str, keep: int) -> str:
 
 
 def _requirements(subject: dict) -> tuple[list[str], list[str]]:
-    """One requirement per installed package, and the packages that came from a local checkout.
+    """One requirement per installed package, and the packages whose source the body leaves out.
 
-    A git install pins its commit, with no credentials from its URL. A local checkout is a path on
-    the user's machine, which nobody else can install and which does not belong in a public issue,
-    so it is named alone.
+    A version with a colon is a URL, since a release version has none. A URL that anybody can
+    install from keeps its commit and loses its user and password, where a token can sit
+    (`https://x-access-token:<token>@github.com/...`). Any other source, a local checkout above
+    all, is a path on the user's machine. That package is named alone, so `doctor` still finds the
+    library, and it installs the version that the subject pins.
     """
     reqs: list[str] = []
-    local: list[str] = []
+    withheld: list[str] = []
     for name, version in sorted(subject.get("versions", {}).items()):
-        if version.startswith("file:"):
-            reqs.append(name)
-            local.append(name)
-        elif "://" in version:
-            url = CREDENTIALS.sub(r"\1", version)
-            reqs.append(f"{name} @ {url}")
-        else:
+        if ":" not in version:
             reqs.append(f"{name}=={version}")
-    return reqs, local
+            continue
+        try:
+            url = urlsplit(version)
+        except ValueError:
+            url = None
+        if url is not None and url.scheme.rpartition("+")[2] in SHARED_SCHEMES:
+            host = url.netloc.rpartition("@")[2]
+            reqs.append(f"{name} @ {urlunsplit(url._replace(netloc=host))}")
+        else:
+            reqs.append(name)
+            withheld.append(name)
+    return reqs, withheld
 
 
 def _on_pypi(version: str) -> bool:
@@ -211,7 +220,7 @@ def reproduce(doc: dict, finding: dict) -> list[str]:
     version = str(doc.get("spantruth", ""))
     pinned = _on_pypi(version)
     uvx = f"uvx spantruth@{version}" if pinned else "uvx spantruth"
-    reqs, local = _requirements(subject)
+    reqs, withheld = _requirements(subject)
     notes: list[str] = []
     if doc.get("command") == "doctor" and reqs:
         tracing = subject.get("env", {}).get(SELF_TRACING)
@@ -225,7 +234,7 @@ def reproduce(doc: dict, finding: dict) -> list[str]:
     else:
         command = f"{uvx} run --subject {shlex.quote(name)} --scenario {shlex.quote(sid)}"
         if not _node(name):
-            command += "".join(f" --with {shlex.quote(r)}" for r in reqs if r not in local)
+            command += "".join(f" --with {shlex.quote(r)}" for r in reqs if r not in withheld)
         elif doc.get("mode") == "latest":
             # A Node subject takes its versions from its lock file, or the latest with --latest.
             command += " --latest"
@@ -234,9 +243,9 @@ def reproduce(doc: dict, finding: dict) -> list[str]:
                 "`--latest` runs the latest releases of today, which can be newer."
             )
         commands = [command]
-    if local:
+    if withheld:
         notes.append(
-            f"{', '.join(local)} came from a local checkout, so the command installs the version "
+            f"{', '.join(withheld)} came from {WITHHELD}, so the command installs the version "
             "that the subject pins instead."
         )
     if not pinned:
@@ -313,9 +322,9 @@ def body(doc: dict, finding: dict) -> str:
     if truth := scenario.get("truth"):
         text = json.dumps(truth, indent=1, sort_keys=True)
         lines += ["## What the provider sent", "", "```json", text, "```", ""]
-    reqs, local = _requirements(subject)
+    reqs, withheld = _requirements(subject)
     versions = [
-        f"- {report._code(r)} from a local checkout" if r in local else f"- {report._code(r)}"
+        f"- {report._code(r)}, from {WITHHELD}" if r in withheld else f"- {report._code(r)}"
         for r in reqs
     ] or ["- Package versions: not in these results"]
     if python := doc.get("python"):

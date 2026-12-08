@@ -167,3 +167,9 @@ candidates.
   - An exact anchor wins in every group, so an exact inconclusive anchor refuses.
   - `doctor` records `ANTHROPIC_OPEN_TELEMETRY` for every subject when an Anthropic scenario ran,
     with the base value when doctor did not set it.
+- An automated security review of the feature commit found three sources that still reached the
+  body: the path of a `git+file` checkout, the user and password of an ssh URL, and a token in a
+  URL whose scheme is in capitals. Each source URL is now parsed. One with the scheme http, https,
+  ssh or git, with or without a VCS prefix, loses its user and password. Any other source is named
+  with no URL, as a local checkout is.
+
