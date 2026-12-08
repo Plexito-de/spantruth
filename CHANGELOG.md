@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `spantruth issue` kept three private things in the body. It now leaves out a package URL with a
+  query, or with a fragment key other than `subdirectory` and `egg`, because a presigned link
+  carries its token there. It names a directory subject with no path. And it writes the home
+  directory in a value from the library as `~`, so a traceback shows no user name.
+
 ## [0.8.0] - 2026-12-08
 
 ### Added

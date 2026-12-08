@@ -1,6 +1,6 @@
 # PLAN_FEAT: an upstream issue body for one finding, and a plugin manifest (2026-12-08)
 
-Status: in progress. Parent plan: [PLAN.md](../PLAN.md).
+Status: done, released in 0.8.0 and fixed in 0.8.1 (2026-12-08). Parent plan: [PLAN.md](../PLAN.md).
 
 ## Why
 
@@ -172,4 +172,8 @@ candidates.
   URL whose scheme is in capitals. Each source URL is now parsed. One with the scheme http, https,
   ssh or git, with or without a VCS prefix, loses its user and password. Any other source is named
   with no URL, as a local checkout is.
+- An independent judge of the 0.8.0 release found three more: a token in a URL query (a presigned
+  link), the path of a directory subject, and the home directory in a traceback from the library.
+  Fixed in 0.8.1: such a URL is left out, a directory subject is "a local directory", and the home
+  directory becomes `~`. Each has a test that a mutation of the fix turns red.
 

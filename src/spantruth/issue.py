@@ -12,7 +12,7 @@ import shlex
 import sys
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlsplit, urlunsplit
+from urllib.parse import SplitResult, urlsplit, urlunsplit
 
 from . import report, subjects
 from .doctor import SELF_TRACING
@@ -27,6 +27,8 @@ RELEASE = re.compile(r"\d+\.\d+\.\d+")
 FIRST_ON_PYPI = (0, 3, 0)
 # Anybody can install from a URL with one of these schemes, once it has no user or password.
 SHARED_SCHEMES = {"http", "https", "ssh", "git"}
+# The fragment keys that pip and uv read from a direct URL.
+FRAGMENT_KEYS = {"subdirectory", "egg"}
 WITHHELD = "a local checkout or another source that this body leaves out"
 GITHUB_REPO = re.compile(r"https://github\.com/([\w.-]+)/([\w.-]+?)(?:\.git)?/?")
 OWN_TRACKER = f"{report.REPO_URL}/issues"
@@ -145,7 +147,11 @@ def _field(label: str, value: Any, items: list[str], blocks: list[str]) -> None:
     if value == "":
         items.append(f"- {label}: an empty string")
         return
+    # A traceback names files in the user's home directory, for example in spantruth's cache.
     text = str(value)
+    home = str(Path.home())
+    if home not in ("", "/", "~"):
+        text = text.replace(home, "~")
     shown = _cut(text, VALUE_LIMIT)
     # The fence is one backtick longer than the longest run in the text, on each side, so a run
     # of backticks can make the block three times as long as the text.
@@ -169,9 +175,11 @@ def _requirements(subject: dict) -> tuple[list[str], list[str]]:
 
     A version with a colon is a URL, since a release version has none. A URL that anybody can
     install from keeps its commit and loses its user and password, where a token can sit
-    (`https://x-access-token:<token>@github.com/...`). Any other source, a local checkout above
-    all, is a path on the user's machine. That package is named alone, so `doctor` still finds the
-    library, and it installs the version that the subject pins.
+    (`https://x-access-token:<token>@github.com/...`). A query, or a fragment with more than the
+    keys pip reads, can hold a token too (a presigned link), so such a URL is left out. Any other
+    source, a local checkout above all, is a path on the user's machine. A package left out is
+    named alone, so `doctor` still finds the library, and it installs the version that the subject
+    pins.
     """
     reqs: list[str] = []
     withheld: list[str] = []
@@ -183,13 +191,21 @@ def _requirements(subject: dict) -> tuple[list[str], list[str]]:
             url = urlsplit(version)
         except ValueError:
             url = None
-        if url is not None and url.scheme.rpartition("+")[2] in SHARED_SCHEMES:
+        if url is not None and _shareable(url):
             host = url.netloc.rpartition("@")[2]
             reqs.append(f"{name} @ {urlunsplit(url._replace(netloc=host))}")
         else:
             reqs.append(name)
             withheld.append(name)
     return reqs, withheld
+
+
+def _shareable(url: SplitResult) -> bool:
+    """Whether anybody can install from the URL once its user and password are gone."""
+    keys = {part.partition("=")[0] for part in url.fragment.split("&") if part}
+    return (
+        url.scheme.rpartition("+")[2] in SHARED_SCHEMES and not url.query and keys <= FRAGMENT_KEYS
+    )
 
 
 def _on_pypi(version: str) -> bool:
@@ -213,9 +229,10 @@ def reproduce(doc: dict, finding: dict) -> list[str]:
     subject = doc["subjects"][name]
     ref = subject.get("ref") or name
     if ref != name:
+        # The path is on the user's machine, and its name can say what the project is.
         return [
-            f"The subject is the directory {report._code(ref)} on the machine that ran "
-            "spantruth, so there is no public command. It ran at the versions above.",
+            "The subject is a local directory on the machine that ran spantruth, so there is no "
+            "public command. It ran at the versions above.",
         ]
     version = str(doc.get("spantruth", ""))
     pinned = _on_pypi(version)

@@ -214,6 +214,17 @@ def test_reproduce_installs_a_git_override_from_its_commit(tmp_path, capsys):
         ("git+file:///home/someone/src/r@abc", "/home/someone", "a local checkout"),
         ("file:///home/someone/src/r", "/home/someone", "a local checkout"),
         ("svn+svn://opensesame.example/r", "opensesame", "a local checkout"),
+        # A presigned or token link carries the secret in its query or its fragment.
+        (
+            "https://github.com/o/r/archive/main.zip?token=opensesame",
+            "opensesame",
+            "a local checkout",
+        ),
+        (
+            "git+https://github.com/o/r@abc#subdirectory=p&k=opensesame",
+            "opensesame",
+            "a local checkout",
+        ),
     ],
 )
 def test_the_private_part_of_a_source_stays_off_the_issue(tmp_path, capsys, source, private, shown):
@@ -288,10 +299,20 @@ def test_reproduce_of_a_development_version_has_no_pin(tmp_path, capsys):
 
 def test_a_directory_subject_has_no_public_reproduce_command(tmp_path, capsys):
     document = doc()
-    document["subjects"]["openllmetry"]["ref"] = "./my-subjects/openllmetry"
+    document["subjects"]["openllmetry"]["ref"] = "/home/someone/secret-project/openllmetry"
     _, out, _ = run(capsys, "--results", write(tmp_path, document), ANCHOR)
     assert "uvx" not in out
-    assert "./my-subjects/openllmetry" in out and "directory" in out
+    assert "secret-project" not in out and "/home/someone" not in out
+    assert "a local directory" in out
+
+
+def test_the_home_directory_in_a_library_value_becomes_a_tilde(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("HOME", "/home/someone")
+    trace = "Traceback:\n  File /home/someone/.cache/spantruth/envs/x/site.py, line 3"
+    bad = check("span.ended", "lost", detail=trace, where="/home/someone/.cache/spantruth/a.py")
+    _, out, _ = run(capsys, "--results", write(tmp_path, doc(one("lost", bad))), "openllmetry")
+    assert "/home/someone" not in out
+    assert "~/.cache/spantruth/envs/x/site.py" in out and "~/.cache/spantruth/a.py" in out
 
 
 def test_untrusted_library_text_stays_in_code(tmp_path, capsys):
