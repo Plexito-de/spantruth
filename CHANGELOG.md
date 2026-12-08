@@ -10,14 +10,18 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
-- `spantruth issue` kept private things in the body:
-  - It now leaves out a package URL with a query, with a fragment key other than `subdirectory` and
-    `egg`, or on a host other than a public forge, because such a URL can carry a token or name a
-    company's own server.
+- `spantruth issue` kept private things in the body: the token in the query of a package URL, the
+  name of a private repository or of a company's own server, and the home directory.
+  - It now names the source of a package only when that source is a commit of the public
+    repository of a built-in subject, and it writes the address again from its own table, as
+    `git+https://github.com/<owner>/<repository>@<commit>`. Every other source is left out: a fork,
+    another host, a link with a query, a local checkout, a build with a local version label. The
+    package is then named with no source.
   - It refuses a finding of a directory subject. That subject is the user's own code, with no
     upstream tracker, and its title and packages can name the user's project.
-  - It writes the home directory in a value from the library as `~`, so a traceback shows no user
-    name.
+  - It writes the home directory in a value from the library as `~`, and it leaves out the
+    directories in front of `site-packages` and `node_modules`, so a traceback shows no user name
+    and no place of a cache.
 
 ## [0.8.0] - 2026-12-08
 

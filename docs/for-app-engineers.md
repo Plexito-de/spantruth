@@ -142,8 +142,11 @@ the library's tracker go to stderr, so `uvx spantruth issue <anchor> > issue.md`
 body. For the results of `spantruth run`, add `--results results.json`.
 
 The command posts nothing. Read the body before you file it. It holds the versions of the library's
-packages, and no code or data of your project. When the finding is already tracked upstream, the
-command gives that link: add to that issue instead of opening a new one.
+packages, and no code or data of your project. A package that you installed from a fork, a local
+checkout or a private index is named with no source. Your home directory is written as `~`. A
+traceback can still name another directory of your machine, for example a temporary directory.
+When the finding is already tracked upstream, the command gives that link: add to that issue instead
+of opening a new one.
 
 ## Know when a fix lands
 

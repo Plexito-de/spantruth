@@ -6,13 +6,13 @@ nothing, and it runs nothing.
 
 from __future__ import annotations
 
+import functools
 import json
 import re
 import shlex
 import sys
 from pathlib import Path
 from typing import Any
-from urllib.parse import SplitResult, urlsplit, urlunsplit
 
 from . import report, subjects
 from .doctor import SELF_TRACING
@@ -25,20 +25,25 @@ FIELD_LIMIT = 12_000
 RELEASE = re.compile(r"\d+\.\d+\.\d+")
 # `uvx spantruth@X.Y.Z` needs the release on PyPI, and 0.3.0 was the first one there.
 FIRST_ON_PYPI = (0, 3, 0)
-# Anybody can install from a URL with one of these schemes on one of these public hosts, once it
-# has no user or password. Any other host can be a company's own server.
-SHARED_SCHEMES = {"http", "https", "ssh", "git"}
-PUBLIC_HOSTS = {
-    "github.com",
-    "gitlab.com",
-    "bitbucket.org",
-    "codeberg.org",
-    "files.pythonhosted.org",
-}
-# The fragment keys that pip and uv read from a direct URL.
-FRAGMENT_KEYS = {"subdirectory", "egg"}
+# The one kind of package source that a body can name: a commit of a repository on github.com,
+# with at most a subdirectory. `uv pip freeze` writes a git source with its full commit, so a
+# branch or a tag never arrives here. `_public_source` decides whether the repository is public.
+SOURCE = re.compile(
+    r"git\+(?:https|ssh)://(?:[^/@?#\s]*@)?github\.com/"
+    r"(?P<owner>[\w.-]+)/(?P<repo>[\w.-]+?)(?:\.git)?@(?P<commit>[0-9a-f]{40}|[0-9a-f]{64})"
+    r"(?:#subdirectory=(?P<subdirectory>[\w.-]+(?:/[\w.-]+)*))?",
+    re.ASCII | re.IGNORECASE,
+)
+# A release version: it starts with a digit and has no colon (a URL has one) and no plus sign. A
+# local label (`1.2.3+acme.7`) marks a private build, which no public index has.
+PUBLIC_VERSION = re.compile(r"\d[^\s:+]*")
 WITHHELD = "a local checkout or another source that this body leaves out"
 GITHUB_REPO = re.compile(r"https://github\.com/([\w.-]+)/([\w.-]+?)(?:\.git)?/?")
+# A homepage can point below the repository: `https://github.com/<owner>/<repository>/tree/...`.
+HOMEPAGE = re.compile(r"https://github\.com/([\w.-]+)/([\w.-]+?)(?:\.git)?(?:/.*)?", re.ASCII)
+# The directory that holds the packages of a Python or a Node.js environment.
+PACKAGE_ROOT = re.compile(r"(?<=[/\\])(?:site-packages|node_modules)[/\\]")
+PATH_START = re.compile(r"(?:~|(?<![A-Za-z])[A-Za-z]:)?[/\\]")
 OWN_TRACKER = f"{report.REPO_URL}/issues"
 
 
@@ -169,12 +174,7 @@ def _field(label: str, value: Any, items: list[str], blocks: list[str]) -> None:
     if value == "":
         items.append(f"- {label}: an empty string")
         return
-    # A traceback names files in the user's home directory, for example in spantruth's cache.
-    text = str(value)
-    home = str(Path.home())
-    if home not in ("", "/", "~"):
-        # The whole directory only: /home/ann must not turn /home/anna into ~a.
-        text = re.sub(rf"{re.escape(home)}(?![\w.-])", "~", text)
+    text = _without_local_paths(str(value))
     shown = _cut(text, VALUE_LIMIT)
     # The fence is one backtick longer than the longest run in the text, on each side, so a run
     # of backticks can make the block three times as long as the text.
@@ -193,45 +193,91 @@ def _cut(text: str, keep: int) -> str:
     return f"{text[:keep]}\n(cut: {len(text) - keep} more characters are in the results file)"
 
 
+def _homes() -> list[str]:
+    """The home directory as the system names it and as it resolves, the longer one first."""
+    home = Path.home()
+    found = {str(home), str(home.resolve())} - {"", "/", "~"}
+    return sorted(found, key=len, reverse=True)
+
+
+def _from_package_root(word: re.Match[str]) -> str:
+    """A path into an environment without the directories that say where the environment is."""
+    text = word[0]
+    root = PACKAGE_ROOT.search(text)
+    start = PATH_START.search(text, 0, root.start()) if root else None
+    return text[: start.start()] + text[root.start() :] if root and start else text
+
+
+def _without_local_paths(text: str) -> str:
+    """Text from the library with no home directory and no place of an environment in it.
+
+    A traceback names files in spantruth's cache, which is in the home directory unless the user
+    moved it. The user name is part of such a path. The home directory becomes `~`, and a path
+    into an environment starts at `site-packages` or `node_modules`.
+    """
+    for home in _homes():
+        # A letter, a digit or an underscore after it makes it another name: /home/ann is not
+        # in /home/anna. Any other character ends it, a dot at the end of a sentence included.
+        text = re.sub(rf"{re.escape(home)}(?!\w)", "~", text)
+    return re.sub(r"[^\s\"'`]+", _from_package_root, text)
+
+
+@functools.cache
+def _public_repos() -> dict[tuple[str, str], str]:
+    """Owner and repository in lower case, to the address of that repository on github.com.
+
+    The repositories are the homepages of the built-in subjects, so each one is public.
+    """
+    repos: dict[tuple[str, str], str] = {}
+    for name in subjects.all_names():
+        if match := HOMEPAGE.fullmatch(subjects.load(name).homepage):
+            repos[(match[1].lower(), match[2].lower())] = (
+                f"https://github.com/{match[1]}/{match[2]}"
+            )
+    return repos
+
+
+def _public_source(version: str) -> str | None:
+    """The source as `git+https://github.com/<owner>/<repository>@<commit>`, or None.
+
+    The address is built again from spantruth's own table, never copied. So the only text of the
+    user in it is a commit hash and a directory of a public repository: no user, no password, no
+    token, no host and no repository of the user's own. An ssh source becomes the https form of
+    the same commit, which anybody can install.
+    """
+    match = SOURCE.fullmatch(version)
+    if not match:
+        return None
+    repo = _public_repos().get((match["owner"].lower(), match["repo"].lower()))
+    directory = match["subdirectory"]
+    if repo is None or (directory and any(set(part) == {"."} for part in directory.split("/"))):
+        return None
+    return f"git+{repo}@{match['commit'].lower()}" + (
+        f"#subdirectory={directory}" if directory else ""
+    )
+
+
 def _requirements(subject: dict) -> tuple[list[str], list[str]]:
     """One requirement per installed package, and the packages whose source the body leaves out.
 
-    A version with a colon is a URL, since a release version has none. A URL that anybody can
-    install from keeps its commit and loses its user and password, where a token can sit
-    (`https://x-access-token:<token>@github.com/...`). A query, or a fragment with more than the
-    keys pip reads, can hold a token too (a presigned link), so such a URL is left out. Any other
-    source, a local checkout above all, is a path on the user's machine. A package left out is
-    named alone, so `doctor` still finds the library, and it installs the version that the subject
-    pins.
+    A release version stays. A version with a colon is a URL, and it stays only as a commit of a
+    public repository that spantruth knows (`_public_source`). Every other source is left out: a
+    fork, another host, a link with a query (a presigned link holds a token), a local checkout (a
+    path on the user's machine), a build with a local label. github.com hosts private
+    repositories too, so the host alone says nothing. A package left out is named alone, so
+    `doctor` still finds the library, and it installs the version that the subject pins.
     """
     reqs: list[str] = []
     withheld: list[str] = []
     for name, version in sorted(subject.get("versions", {}).items()):
-        if ":" not in version:
+        if PUBLIC_VERSION.fullmatch(version):
             reqs.append(f"{name}=={version}")
-            continue
-        try:
-            url = urlsplit(version)
-        except ValueError:
-            url = None
-        if url is not None and _shareable(url):
-            host = url.netloc.rpartition("@")[2]
-            reqs.append(f"{name} @ {urlunsplit(url._replace(netloc=host))}")
+        elif source := _public_source(version):
+            reqs.append(f"{name} @ {source}")
         else:
             reqs.append(name)
             withheld.append(name)
     return reqs, withheld
-
-
-def _shareable(url: SplitResult) -> bool:
-    """Whether anybody can install from the URL once its user and password are gone."""
-    keys = {part.partition("=")[0] for part in url.fragment.split("&") if part}
-    return (
-        url.scheme.rpartition("+")[2] in SHARED_SCHEMES
-        and url.hostname in PUBLIC_HOSTS
-        and not url.query
-        and keys <= FRAGMENT_KEYS
-    )
 
 
 def _on_pypi(version: str) -> bool:

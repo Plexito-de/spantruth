@@ -1,8 +1,7 @@
 # PLAN_FEAT: an upstream issue body for one finding, and a plugin manifest (2026-12-08)
 
-Status: released in 0.8.0. The 0.8.1 fixes are committed but not pushed or tagged: the third judge
-round said FIX, so the loop stopped (last item of "Found while building"). Parent plan:
-[PLAN.md](../PLAN.md).
+Status: released in 0.8.0. 0.8.1 builds the source of a package from an allow-list (last item of
+"Found while building"). Parent plan: [PLAN.md](../PLAN.md).
 
 ## Why
 
@@ -124,6 +123,11 @@ candidates.
     runs and downloads. Check: `uv run pytest -q tests/test_plugin.py -k readme`
 13. `SKILL.md` and the doctor text name `spantruth issue`. Check:
     `uv run pytest -q tests/test_plugin.py tests/test_doctor.py`
+14. The source of a package is in the body only as a commit of a repository that a built-in subject
+    names as its homepage, rebuilt in one form. Every other source is left out. Check:
+    `uv run pytest -q tests/test_issue.py -k "source or checkout or public"`
+15. The home directory is `~` in every value from the library, also at the end of a sentence.
+    Check: `uv run pytest -q tests/test_issue.py -k home`
 
 ## Modules
 
@@ -194,4 +198,30 @@ candidates.
   homepage (each is a public GitHub repository), keep the `git` user of an ssh URL, and withhold
   every other URL. Replace the home directory unless a path character follows it, where a dot or
   hyphen counts only when another path character comes after it.
+- 0.8.1 takes that step, in a stricter form. Measured first: the 0.8.0 release from PyPI, run on
+  seven crafted results files, printed the token of a URL query, a body for a directory subject, the
+  home directory, the name of a private organization and of a company host, and an ssh URL without
+  its `git` user.
+  - **The source is rebuilt, never copied.** `_public_repos` reads the homepage of every built-in
+    subject. A source stays only when it is `git+https` or `git+ssh` on github.com, names one of
+    those repositories, and pins a commit in hex, with at most a `subdirectory`. The body then
+    writes `git+https://github.com/<owner>/<repository>@<commit>`, with the owner and the
+    repository from spantruth's own table. So the only text of the user in it is a commit hash and
+    a directory of a public repository. An ssh source becomes the https form of the same commit,
+    which anybody can install. `uv pip freeze` prints a git source with its full commit
+    (measured with uv on `pypa/sampleproject@main`), so a branch name never arrives here.
+  - Every other source is left out: a fork, another host, an archive link, a wheel link, a query, a
+    port. The package is then named alone, as a local checkout is. A version with a local label
+    (`1.2.3+acme.7`) is left out the same way: it marks a private build.
+  - **The home directory** becomes `~` unless a letter, a digit or an underscore follows it, so
+    `/home/ann.` and `/home/ann-old` lose the name and `/home/anna` stays. The resolved home
+    directory is replaced too, for a home directory behind a symbolic link.
+  - **A path into an environment starts at `site-packages` or `node_modules`.** The cache can be
+    outside the home directory (`--cache`, `XDG_CACHE_HOME`), and the directories in front of an
+    environment say where it is, never what the library did.
+  - Rejected: a longer deny-list (three rounds found a new hole each time), and a copy of the
+    user's URL after a check of each part (one unchecked part is a new hole; a rebuilt URL has no
+    unchecked part).
+  - The docs say what is left: a traceback can name another directory of the machine, for example
+    a temporary directory, and the body is printed for the user to read before it is filed.
 

@@ -5,10 +5,16 @@ import re
 
 import pytest
 
-from spantruth import cli, history, report
+from spantruth import cli, history, issue, report, subjects
 
 TRUTH = {"request_model": "claude-sonnet-5-5", "input_tokens": 100, "output_tokens": 10}
 ANCHOR = "openllmetry--anthropic--stream--tokens.single-report"
+# A fixture, not a credential: the tests prove that it never reaches a body.
+SECRET = "opensesame"
+COMMIT = "0123456789abcdef0123456789abcdef01234567"
+REPO = "github.com/traceloop/openllmetry"
+PUBLIC = f"git+https://{REPO}"
+OTHER = f"git+https://github.com/Arize-ai/openinference@{COMMIT}"
 
 
 def check(id_, verdict, expected=None, got=None, detail="", where=None):
@@ -185,7 +191,7 @@ def test_reproduce_of_a_doctor_result_runs_doctor_on_the_same_versions(tmp_path,
 def test_reproduce_installs_a_git_override_from_its_commit(tmp_path, capsys):
     document = doc()
     del document["command"]
-    git = "git+https://github.com/traceloop/openllmetry@abc123#subdirectory=packages/traceloop-sdk"
+    git = f"{PUBLIC}@{COMMIT}#subdirectory=packages/traceloop-sdk"
     document["subjects"]["openllmetry"]["versions"]["traceloop-sdk"] = git
     _, out, _ = run(capsys, "--results", write(tmp_path, document), ANCHOR)
     assert f"--with anthropic==2.4.0 --with 'traceloop-sdk @ {git}'" in out
@@ -194,53 +200,92 @@ def test_reproduce_installs_a_git_override_from_its_commit(tmp_path, capsys):
 
 
 @pytest.mark.parametrize(
-    "source, private, shown",
+    "source, shown",
     [
-        (
-            "git+https://someone:opensesame@github.com/o/r@abc#subdirectory=p",
-            "opensesame",
-            "'traceloop-sdk @ git+https://github.com/o/r@abc#subdirectory=p'",
-        ),
-        (
-            "GIT+HTTPS://opensesame@github.com/o/r@abc",
-            "opensesame",
-            "git+https://github.com/o/r@abc",
-        ),
-        (
-            "git+ssh://git:opensesame@github.com/o/r@abc",
-            "opensesame",
-            "git+ssh://github.com/o/r@abc",
-        ),
-        ("git+file:///home/someone/src/r@abc", "/home/someone", "a local checkout"),
-        ("file:///home/someone/src/r", "/home/someone", "a local checkout"),
-        ("svn+svn://opensesame.example/r", "opensesame", "a local checkout"),
-        # A presigned or token link carries the secret in its query or its fragment.
-        (
-            "https://github.com/o/r/archive/main.zip?token=opensesame",
-            "opensesame",
-            "a local checkout",
-        ),
-        (
-            "git+https://github.com/o/r@abc#subdirectory=p&k=opensesame",
-            "opensesame",
-            "a local checkout",
-        ),
-        # A host that is not a public forge names a private server and a private repository.
-        (
-            "git+https://gitlab.acme-internal.corp/team/secret-fork.git@abc123",
-            "acme-internal",
-            "a local checkout",
-        ),
+        # A user, a password or a token in front of the host goes. The repository is public.
+        (f"git+https://someone:{SECRET}@{REPO}@{COMMIT}", f"{PUBLIC}@{COMMIT}"),
+        (f"GIT+HTTPS://{SECRET}@GitHub.com/Traceloop/OpenLLMetry.git@{COMMIT.upper()}", ""),
+        # An ssh source becomes the https form of the same commit, which anybody can install.
+        (f"git+ssh://git@{REPO}.git@{COMMIT}#subdirectory=packages/x", "#subdirectory=packages/x"),
+        (f"git+ssh://git:{SECRET}@{REPO}@{COMMIT}", ""),
+        # The repository of another built-in subject.
+        (f"git+https://github.com/arize-ai/openinference@{COMMIT}", OTHER),
     ],
 )
-def test_the_private_part_of_a_source_stays_off_the_issue(tmp_path, capsys, source, private, shown):
-    # A user, a password or a token in a URL, or a path on the user's machine.
+def test_a_commit_of_a_built_in_repository_is_a_public_source(tmp_path, capsys, source, shown):
+    # The body rebuilds the address from spantruth's own table: the commit is the user's only text.
+    shown = shown if shown.startswith("git+") else f"{PUBLIC}@{COMMIT}{shown}"
+    document = doc()
+    del document["command"]
+    document["subjects"]["openllmetry"]["versions"]["traceloop-sdk"] = source
+    _, out, _ = run(capsys, "--results", write(tmp_path, document), ANCHOR)
+    assert f"--with 'traceloop-sdk @ {shown}'" in out
+    assert f"`traceloop-sdk @ {shown}`" in out
+    assert SECRET not in out and "ssh" not in out and "a local checkout" not in out
+
+
+@pytest.mark.parametrize(
+    "source, private",
+    [
+        # github.com hosts private repositories too: only a built-in subject's repository stays.
+        (
+            f"git+https://x-access-token:{SECRET}@github.com/acme-org/secret-fork.git@{COMMIT}",
+            "acme",
+        ),
+        (f"git+https://github.com/acme-org/secret-fork@{COMMIT}", "secret-fork"),
+        (f"git+ssh://git@github.com/acme-org/secret-fork.git@{COMMIT}", "acme"),
+        (f"git+https://github.com/someone/openllmetry@{COMMIT}", "someone"),
+        # A branch or a tag is the user's text. `uv pip freeze` writes the full commit.
+        (f"{PUBLIC}@customer-acme-hotfix", "acme"),
+        (f"{PUBLIC}@{COMMIT[:12]}", COMMIT[:12]),
+        # A path that leaves the repository.
+        (f"{PUBLIC}/../../acme-org/secret-fork@{COMMIT}", "acme"),
+        (f"{PUBLIC}/tree/acme-branch@{COMMIT}", "acme"),
+        (f"{PUBLIC}@{COMMIT}#subdirectory=../../acme-secret", "acme"),
+        # A presigned or token link carries the secret in its query or its fragment.
+        (f"https://{REPO}/archive/main.zip?token={SECRET}", SECRET),
+        (f"{PUBLIC}@{COMMIT}?token={SECRET}", SECRET),
+        (f"{PUBLIC}@{COMMIT}#subdirectory=p&k={SECRET}", SECRET),
+        (f"{PUBLIC}@{COMMIT}#egg={SECRET}", SECRET),
+        # Another host, a port, or a name that only starts or ends like github.com.
+        (f"git+https://gitlab.acme-internal.corp/team/secret-fork.git@{COMMIT}", "acme"),
+        (f"git+https://github.com:8443/traceloop/openllmetry@{COMMIT}", "8443"),
+        (f"git+https://github.com.acme.example/traceloop/openllmetry@{COMMIT}", "acme"),
+        (f"git+https://acme.example#@{REPO}@{COMMIT}", "acme"),
+        (f"git+https://{SECRET}@acme.example@{REPO}@{COMMIT}", "acme"),
+        # Any other kind of source.
+        ("https://files.pythonhosted.org/packages/ab/cd/acme_build-1.0-py3-none-any.whl", "acme"),
+        (f"https://{REPO}/archive/{COMMIT}.zip", "archive"),
+        (f"git+http://{REPO}@{COMMIT}", "git+http:"),
+        (f"git+file:///home/someone/src/r@{COMMIT}", "/home/someone"),
+        ("file:///home/someone/src/r", "/home/someone"),
+        (f"svn+svn://{SECRET}.example/r", SECRET),
+        # A version with a local label is a private build: no public index has it.
+        ("0.62.4+acme.7", "acme"),
+    ],
+)
+def test_any_other_source_stays_off_the_issue(tmp_path, capsys, source, private):
     document = doc()
     del document["command"]
     document["subjects"]["openllmetry"]["versions"]["traceloop-sdk"] = source
     _, out, _ = run(capsys, "--results", write(tmp_path, document), ANCHOR)
     assert private not in out
-    assert shown in out
+    assert "- `traceloop-sdk`, from a local checkout or another source" in out
+    assert "traceloop-sdk came from a local checkout or another source" in out
+    assert "--with anthropic==2.4.0\n" in out
+
+
+def test_the_table_of_public_repositories_holds_every_built_in_homepage():
+    # A source stays in a body only when its repository is in this table.
+    repos = issue._public_repos()
+    assert repos[("traceloop", "openllmetry")] == "https://github.com/traceloop/openllmetry"
+    assert repos[("arize-ai", "openinference")] == "https://github.com/Arize-ai/openinference"
+    for name in subjects.all_names():
+        homepage = subjects.load(name).homepage
+        if match := issue.HOMEPAGE.fullmatch(homepage):
+            assert (match[1].lower(), match[2].lower()) in repos, name
+        else:
+            assert "github.com" not in homepage, name
 
 
 def test_a_local_checkout_stays_off_the_issue(tmp_path, capsys):
@@ -325,6 +370,61 @@ def test_the_home_directory_in_a_library_value_becomes_a_tilde(tmp_path, capsys,
     assert "~/.cache/spantruth/envs/x/site.py" in out and "~/.cache/spantruth/a.py" in out
     # Only the whole directory: another user's home that starts with the same name stays.
     assert "/home/someoneelse/b.py" in out and "~else" not in out
+
+
+@pytest.mark.parametrize(
+    "text, shown",
+    [
+        ("could not write to /home/someone.", "could not write to ~."),
+        ("cwd is /home/someone", "cwd is ~"),
+        ("in /home/someone, /home/someone-old/x and /home/someone.d/y", "in ~, ~-old/x and ~.d/y"),
+        ("(/home/someone)", "(~)"),
+    ],
+)
+def test_the_home_directory_is_replaced_wherever_it_ends(
+    tmp_path, capsys, monkeypatch, text, shown
+):
+    # Only a letter, a digit or an underscore after it makes it another name.
+    monkeypatch.setenv("HOME", "/home/someone")
+    bad = check("span.ended", "lost", detail=text)
+    _, out, _ = run(capsys, "--results", write(tmp_path, doc(one("lost", bad))), "openllmetry")
+    assert "someone" not in out
+    assert shown in out
+
+
+def test_a_home_directory_behind_a_link_is_replaced_in_both_forms(tmp_path, capsys, monkeypatch):
+    real = tmp_path / "volumes" / "someone"
+    real.mkdir(parents=True)
+    link = tmp_path / "home"
+    link.symlink_to(real)
+    monkeypatch.setenv("HOME", str(link))
+    bad = check("span.ended", "lost", detail=f"File {real}/a.py, then {link}/b.py")
+    _, out, _ = run(capsys, "--results", write(tmp_path, doc(one("lost", bad))), "openllmetry")
+    assert "File ~/a.py, then ~/b.py" in out
+
+
+def test_the_directories_in_front_of_an_environment_stay_off_the_issue(
+    tmp_path, capsys, monkeypatch
+):
+    # The cache can be outside the home directory (--cache, XDG_CACHE_HOME).
+    monkeypatch.setenv("HOME", "/home/someone")
+    trace = (
+        'Traceback:\n  File "/srv/acme-team/cache/openllmetry-1a2b/lib/python3.12/site-packages/'
+        'opentelemetry/a.py", line 3\n'
+        "  File /home/someone/.cache/spantruth/x/lib/python3.12/site-packages/b.py, line 4\n"
+        "  at run (/srv/acme-team/app/node_modules/ai/dist/index.js:10:5)\n"
+        "  at file:///srv/acme-team/app/node_modules/x/node_modules/y/z.js:1:1\n"
+        "  see /srv/mysite-packages/c.py and site-packages/d.py"
+    )
+    bad = check("span.ended", "lost", detail=trace)
+    _, out, _ = run(capsys, "--results", write(tmp_path, doc(one("lost", bad))), "openllmetry")
+    assert "acme-team" not in out and "someone" not in out
+    assert 'File "site-packages/opentelemetry/a.py", line 3' in out
+    assert "File site-packages/b.py, line 4" in out
+    assert "at run (node_modules/ai/dist/index.js:10:5)" in out
+    assert "at file:node_modules/x/node_modules/y/z.js:1:1" in out
+    # Only a whole directory name marks an environment.
+    assert "see /srv/mysite-packages/c.py and site-packages/d.py" in out
 
 
 def test_untrusted_library_text_stays_in_code(tmp_path, capsys):
