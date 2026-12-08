@@ -10,10 +10,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
-- `spantruth issue` kept three private things in the body. It now leaves out a package URL with a
-  query, or with a fragment key other than `subdirectory` and `egg`, because a presigned link
-  carries its token there. It names a directory subject with no path. And it writes the home
-  directory in a value from the library as `~`, so a traceback shows no user name.
+- `spantruth issue` kept private things in the body:
+  - It now leaves out a package URL with a query, with a fragment key other than `subdirectory` and
+    `egg`, or on a host other than a public forge, because such a URL can carry a token or name a
+    company's own server.
+  - It refuses a finding of a directory subject. That subject is the user's own code, with no
+    upstream tracker, and its title and packages can name the user's project.
+  - It writes the home directory in a value from the library as `~`, so a traceback shows no user
+    name.
 
 ## [0.8.0] - 2026-12-08
 

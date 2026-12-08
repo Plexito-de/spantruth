@@ -225,6 +225,12 @@ def test_reproduce_installs_a_git_override_from_its_commit(tmp_path, capsys):
             "opensesame",
             "a local checkout",
         ),
+        # A host that is not a public forge names a private server and a private repository.
+        (
+            "git+https://gitlab.acme-internal.corp/team/secret-fork.git@abc123",
+            "acme-internal",
+            "a local checkout",
+        ),
     ],
 )
 def test_the_private_part_of_a_source_stays_off_the_issue(tmp_path, capsys, source, private, shown):
@@ -297,22 +303,28 @@ def test_reproduce_of_a_development_version_has_no_pin(tmp_path, capsys):
     assert "0.8.0.dev3+g1234" in out and "not a release" in out
 
 
-def test_a_directory_subject_has_no_public_reproduce_command(tmp_path, capsys):
+def test_a_finding_of_a_directory_subject_refuses(tmp_path, capsys):
+    # The user's own code: no upstream tracker, and its title and packages can name the project.
     document = doc()
     document["subjects"]["openllmetry"]["ref"] = "/home/someone/secret-project/openllmetry"
-    _, out, _ = run(capsys, "--results", write(tmp_path, document), ANCHOR)
-    assert "uvx" not in out
-    assert "secret-project" not in out and "/home/someone" not in out
-    assert "a local directory" in out
+    path = write(tmp_path, document)
+    code, out, err = run(capsys, "--results", path, ANCHOR)
+    assert code == 2 and "directory subject" in err
+    assert out == ""
+    _, listed, _ = run(capsys, "--results", path)
+    assert ANCHOR not in listed and "1 in a directory subject" in listed
 
 
 def test_the_home_directory_in_a_library_value_becomes_a_tilde(tmp_path, capsys, monkeypatch):
     monkeypatch.setenv("HOME", "/home/someone")
     trace = "Traceback:\n  File /home/someone/.cache/spantruth/envs/x/site.py, line 3"
-    bad = check("span.ended", "lost", detail=trace, where="/home/someone/.cache/spantruth/a.py")
+    where = "/home/someone/.cache/spantruth/a.py, then /home/someoneelse/b.py"
+    bad = check("span.ended", "lost", detail=trace, where=where)
     _, out, _ = run(capsys, "--results", write(tmp_path, doc(one("lost", bad))), "openllmetry")
-    assert "/home/someone" not in out
+    assert "/home/someone/" not in out
     assert "~/.cache/spantruth/envs/x/site.py" in out and "~/.cache/spantruth/a.py" in out
+    # Only the whole directory: another user's home that starts with the same name stays.
+    assert "/home/someoneelse/b.py" in out and "~else" not in out
 
 
 def test_untrusted_library_text_stays_in_code(tmp_path, capsys):

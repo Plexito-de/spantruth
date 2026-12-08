@@ -25,8 +25,16 @@ FIELD_LIMIT = 12_000
 RELEASE = re.compile(r"\d+\.\d+\.\d+")
 # `uvx spantruth@X.Y.Z` needs the release on PyPI, and 0.3.0 was the first one there.
 FIRST_ON_PYPI = (0, 3, 0)
-# Anybody can install from a URL with one of these schemes, once it has no user or password.
+# Anybody can install from a URL with one of these schemes on one of these public hosts, once it
+# has no user or password. Any other host can be a company's own server.
 SHARED_SCHEMES = {"http", "https", "ssh", "git"}
+PUBLIC_HOSTS = {
+    "github.com",
+    "gitlab.com",
+    "bitbucket.org",
+    "codeberg.org",
+    "files.pythonhosted.org",
+}
 # The fragment keys that pip and uv read from a direct URL.
 FRAGMENT_KEYS = {"subdirectory", "egg"}
 WITHHELD = "a local checkout or another source that this body leaves out"
@@ -51,23 +59,30 @@ def load(path: Path) -> dict[str, Any]:
         raise IssueError(f"cannot read {path}: {exc}") from None
 
 
-def split(doc: dict, known: list[dict] | None = None) -> tuple[list, list, list]:
-    """The findings of libraries, of controls, and the inconclusive ones of libraries.
+def split(doc: dict, known: list[dict] | None = None) -> tuple[list, list, list, list]:
+    """The findings of libraries, of controls, of directory subjects, and the inconclusive ones.
 
-    A control has no upstream tracker. An inconclusive cell is a failure of the harness or the
-    setup, not of the library, so neither becomes an upstream issue.
+    A control has no upstream tracker. Neither has a directory subject: it is the user's own code,
+    and its title, packages and homepage can name the user's project. An inconclusive cell is a
+    failure of the harness or the setup, not of the library. None of these becomes an issue.
     """
     library: list[dict] = []
     control: list[dict] = []
+    local: list[dict] = []
     inconclusive: list[dict] = []
     for finding in report.findings(doc, known):
-        if doc["subjects"][finding["subject"]]["kind"] == "control":
+        name = finding["subject"]
+        subject = doc["subjects"][name]
+        if subject["kind"] == "control":
             control.append(finding)
+        elif (subject.get("ref") or name) != name:
+            # A built-in subject's ref is its name; a directory subject's ref is the path typed.
+            local.append(finding)
         elif finding["verdict"] == "inconclusive":
             inconclusive.append(finding)
         else:
             library.append(finding)
-    return library, control, inconclusive
+    return library, control, local, inconclusive
 
 
 def select(doc: dict, name: str, known: list[dict] | None = None) -> dict[str, Any]:
@@ -76,10 +91,11 @@ def select(doc: dict, name: str, known: list[dict] | None = None) -> dict[str, A
     An exact anchor wins in every group. A prefix looks at the library findings first, which are
     the ones that the list shows.
     """
-    library, control, inconclusive = split(doc, known)
+    library, control, local, inconclusive = split(doc, known)
     tagged = [
         *(("library", f) for f in library),
         *(("control", f) for f in control),
+        *(("local", f) for f in local),
         *(("inconclusive", f) for f in inconclusive),
     ]
     exact = [(kind, f) for kind, f in tagged if f["anchor"] == name]
@@ -90,6 +106,11 @@ def select(doc: dict, name: str, known: list[dict] | None = None) -> dict[str, A
     kind, finding = hits[0]
     if kind == "control":
         raise IssueError(f"{name} is a finding of a control subject, which has no upstream tracker")
+    if kind == "local":
+        raise IssueError(
+            f"{name} is a finding of a directory subject: your own code, with no upstream "
+            "tracker, whose title and packages can name your project. `spantruth report` shows it"
+        )
     if kind == "inconclusive":
         raise IssueError(
             f"{name} is inconclusive: spantruth could not grade it, so it is not a finding of "
@@ -108,7 +129,7 @@ def _count(n: int, one: str, many: str) -> str:
 
 def listing(doc: dict, path: Path, known: list[dict] | None = None) -> str:
     """Every library finding with its anchor, and what the list leaves out."""
-    library, control, inconclusive = split(doc, known)
+    library, control, local, inconclusive = split(doc, known)
     made = f"spantruth {doc.get('spantruth', 'unknown')} on {str(doc.get('created', ''))[:10]}"
     lines = [f"Findings in {path}, written by {made}:", ""]
     for f in library:
@@ -121,6 +142,7 @@ def listing(doc: dict, path: Path, known: list[dict] | None = None) -> str:
         lines.append("  none of a library")
     left = [
         _count(len(control), "in a control subject", "in control subjects") if control else "",
+        _count(len(local), "in a directory subject", "in directory subjects") if local else "",
         _count(len(inconclusive), "inconclusive", "inconclusive") if inconclusive else "",
     ]
     if left := [part for part in left if part]:
@@ -151,7 +173,8 @@ def _field(label: str, value: Any, items: list[str], blocks: list[str]) -> None:
     text = str(value)
     home = str(Path.home())
     if home not in ("", "/", "~"):
-        text = text.replace(home, "~")
+        # The whole directory only: /home/ann must not turn /home/anna into ~a.
+        text = re.sub(rf"{re.escape(home)}(?![\w.-])", "~", text)
     shown = _cut(text, VALUE_LIMIT)
     # The fence is one backtick longer than the longest run in the text, on each side, so a run
     # of backticks can make the block three times as long as the text.
@@ -204,7 +227,10 @@ def _shareable(url: SplitResult) -> bool:
     """Whether anybody can install from the URL once its user and password are gone."""
     keys = {part.partition("=")[0] for part in url.fragment.split("&") if part}
     return (
-        url.scheme.rpartition("+")[2] in SHARED_SCHEMES and not url.query and keys <= FRAGMENT_KEYS
+        url.scheme.rpartition("+")[2] in SHARED_SCHEMES
+        and url.hostname in PUBLIC_HOSTS
+        and not url.query
+        and keys <= FRAGMENT_KEYS
     )
 
 
@@ -227,13 +253,6 @@ def reproduce(doc: dict, finding: dict) -> list[str]:
     """Markdown lines with the command that makes this cell again, at the same versions."""
     name, sid = finding["subject"], finding["scenario"]
     subject = doc["subjects"][name]
-    ref = subject.get("ref") or name
-    if ref != name:
-        # The path is on the user's machine, and its name can say what the project is.
-        return [
-            "The subject is a local directory on the machine that ran spantruth, so there is no "
-            "public command. It ran at the versions above.",
-        ]
     version = str(doc.get("spantruth", ""))
     pinned = _on_pypi(version)
     uvx = f"uvx spantruth@{version}" if pinned else "uvx spantruth"

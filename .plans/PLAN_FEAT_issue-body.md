@@ -176,4 +176,9 @@ candidates.
   link), the path of a directory subject, and the home directory in a traceback from the library.
   Fixed in 0.8.1: such a URL is left out, a directory subject is "a local directory", and the home
   directory becomes `~`. Each has a test that a mutation of the fix turns red.
+- A second judge found that a directory subject still named the project through its title, its
+  packages and its homepage, and that a URL on a company's own git host passed in full. So 0.8.1
+  refuses a finding of a directory subject, as it refuses a control (both have no upstream tracker),
+  keeps a URL only on a public forge (github.com, gitlab.com, bitbucket.org, codeberg.org,
+  files.pythonhosted.org), and replaces the home directory only as a whole path part.
 
