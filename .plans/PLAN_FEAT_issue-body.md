@@ -1,7 +1,8 @@
 # PLAN_FEAT: an upstream issue body for one finding, and a plugin manifest (2026-12-08)
 
-Status: released in 0.8.0. 0.8.1 builds the source of a package from an allow-list (last item of
-"Found while building"). Parent plan: [PLAN.md](../PLAN.md).
+Status: released in 0.8.0. 0.8.1, released on 2026-12-08, builds the source of a package from an
+allow-list and cuts local paths (last items of "Found while building"). Parent plan:
+[PLAN.md](../PLAN.md).
 
 ## Why
 
@@ -251,4 +252,17 @@ candidates.
   - Not covered: a path with a space outside quotes and brackets keeps the directories in front
     of the space (`/opt/Acme site-packages/x.py`). The docs say that a traceback can name another
     directory.
+  - A sixth judge, fresh, answered `JUDGE: SHIP` on `8cb4009` after 31 inputs of its own (Python
+    tracebacks and warnings, pytest lines, pip and npm errors, Node.js stacks, Windows and UNC
+    paths). 9 of the 12 new cases fail on the code before. Three of its wishes stay open, and each
+    removes too much or is rare: in quotes, the text in front of the path goes with the
+    directories; a path with a round bracket in a name (`/srv/a (copy)/node_modules`) keeps the
+    part in front of the bracket; so does a path with an apostrophe in double quotes.
+  - **0.8.1 is released** (tag `v0.8.1` on `8cb4009`). The proof ran on the wheel from PyPI: seven
+    results files, each with one private thing in it (the token of a URL query, a private
+    organization, a company host, the home directory in two forms, an ssh source, a directory
+    subject), gave 0 lines with that thing, and the directory subject gave exit 2. The 0.8.0 wheel
+    prints the private thing for each of the files. One real run with a package from a commit of
+    a built-in repository gave a body whose reproduce command found the same two findings in a
+    fresh cache.
 
