@@ -10,7 +10,7 @@
       "name": "spantruth",
       "source": "./skills/spantruth",
       "description": "Run spantruth after a change to LLM tracing or token and cost tracking, and read what it finds.",
-      "version": "0.7.2",
+      "version": "0.8.0",
       "author": {
         "name": "Plexito",
         "url": "https://plexito.de"

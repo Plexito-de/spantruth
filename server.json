@@ -8,12 +8,12 @@
     "url": "https://github.com/Plexito-de/spantruth",
     "source": "github"
   },
-  "version": "0.7.2",
+  "version": "0.8.0",
   "packages": [
     {
       "registryType": "pypi",
       "identifier": "spantruth",
-      "version": "0.7.2",
+      "version": "0.8.0",
       "runtimeHint": "uvx",
       "transport": {
         "type": "stdio"

@@ -20,8 +20,8 @@ In Claude Code:
 
 ## What the skill runs
 
-The skill runs `uvx spantruth@0.7.2`, so it needs [uv](https://docs.astral.sh/uv/). On the first run,
-uv downloads spantruth 0.7.2 from PyPI, and spantruth builds one environment per library with the
+The skill runs `uvx spantruth@0.8.0`, so it needs [uv](https://docs.astral.sh/uv/). On the first run,
+uv downloads spantruth 0.8.0 from PyPI, and spantruth builds one environment per library with the
 packages from PyPI. A new spantruth release changes nothing that the skill runs until the plugin
 moves to it.
 

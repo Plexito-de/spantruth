@@ -9,7 +9,7 @@ authors:
 repository-code: https://github.com/Plexito-de/spantruth
 url: https://plexito-de.github.io/spantruth/
 license: Apache-2.0
-version: 0.7.2
+version: 0.8.0
 date-released: 2026-12-08
 keywords:
   - opentelemetry
