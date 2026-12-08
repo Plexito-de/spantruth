@@ -166,3 +166,5 @@ on their pull request.
 ## License
 
 [Apache-2.0](LICENSE). Maintained by [Plexito](https://plexito.de).
+
+<!-- mcp-name: io.github.Plexito-de/spantruth -->

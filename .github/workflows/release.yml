@@ -69,3 +69,48 @@ jobs:
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
       - run: uv build
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+
+  mcp-registry:
+    # Lists `spantruth mcp` in the MCP Registry under io.github.Plexito-de. The registry grants an
+    # organization namespace to GitHub OIDC; `mcp-publisher login github` on a laptop gets only the
+    # personal one. It checks the wheel's PyPI description for the `mcp-name` line, so it runs
+    # after the upload, and server.json names this version (tests/test_packaging.py).
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      MCP_PUBLISHER_VERSION: v1.8.23
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Wait for the version on PyPI
+        run: |
+          for i in $(seq 30); do
+            if curl --fail --silent --output /dev/null "https://pypi.org/pypi/spantruth/${TAG#v}/json"; then
+              exit 0
+            fi
+            echo "spantruth ${TAG#v} is not on PyPI yet, try $i of 30"
+            sleep 10
+          done
+          echo "::error::spantruth ${TAG#v} did not appear on PyPI in 5 minutes"
+          exit 1
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+      - name: Download and verify mcp-publisher
+        run: |
+          set -euo pipefail
+          archive=mcp-publisher_linux_amd64.tar.gz
+          base_url="https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}"
+          curl --fail --location --silent --show-error --output "$archive" "$base_url/$archive"
+          curl --fail --location --silent --show-error --output "$archive.sigstore.json" "$base_url/$archive.sigstore.json"
+          cosign verify-blob \
+            --bundle "$archive.sigstore.json" \
+            --certificate-identity "https://github.com/modelcontextprotocol/registry/.github/workflows/release.yml@refs/tags/${MCP_PUBLISHER_VERSION}" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            "$archive"
+          tar xzf "$archive" mcp-publisher
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish

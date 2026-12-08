@@ -153,10 +153,10 @@ workflow stops.
 1. Move **Unreleased** in `CHANGELOG.md` to a section `## [X.Y.Z] - date`, and add its compare
    link at the end of the file.
 2. Set the version in `src/spantruth/__init__.py`, `CITATION.cff` (also `date-released`),
-   `.claude-plugin/marketplace.json`, `npm/package.json`, the `uvx spantruth@` pins in
-   `skills/spantruth/SKILL.md`, and the action refs, the image tag and the call-plan example in
-   `docs/`. `tests/test_packaging.py` fails when one of them names another version. Push to
-   `main`.
+   `.claude-plugin/marketplace.json`, `npm/package.json`, both versions in `server.json`, the
+   `uvx spantruth@` pins in `skills/spantruth/SKILL.md`, and the action refs, the image tag and
+   the call-plan example in `docs/`. `tests/test_packaging.py` fails when one of them names
+   another version. Push to `main`.
 3. Ship the version table that this version makes. A run on push keeps the old table, so start the
    Report workflow by hand (`gh workflow run report.yml`). When it has deployed, run
    `scripts/refresh-versions.sh` and commit `versions.json`. `doctor --fast` and `spantruth mcp`
@@ -167,6 +167,10 @@ workflow stops.
    release and publishes the wheel to PyPI. The Container workflow publishes the image. The
    release also opens an issue for the GitHub Marketplace listing, which a maintainer completes
    by hand with 2FA.
+5. When the wheel is on PyPI, the Release workflow publishes `server.json` to the
+   [MCP Registry](https://registry.modelcontextprotocol.io/). The registry accepts it only when the
+   PyPI description, which is `README.md`, holds the `mcp-name` line. If only that job fails,
+   re-run the failed job: the wheel is already on PyPI.
 
 ## Contributor License Agreement
 

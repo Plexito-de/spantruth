@@ -74,6 +74,21 @@ def test_every_file_that_names_the_release_names_this_version():
     assert re.findall(r"ghcr\.io/plexito-de/spantruth:(\d[\w.]*)", app) == [v]
     pack = (REPO / "docs/scenario-pack.md").read_text()
     assert re.findall(r'"spantruth": "([^"]+)"', pack) == [v]
+    server = json.loads((REPO / "server.json").read_text())
+    assert [server["version"]] == [p["version"] for p in server["packages"]] == [v]
+
+
+def test_the_mcp_registry_entry_runs_the_server_and_proves_the_package():
+    """The MCP registry starts `uvx spantruth mcp`, and accepts the entry only when the PyPI
+    description, which is the README, names the server."""
+    server = json.loads((REPO / "server.json").read_text())
+    [package] = server["packages"]
+    assert (package["registryType"], package["identifier"]) == ("pypi", "spantruth")
+    assert package["runtimeHint"] == "uvx"
+    assert [a["value"] for a in package["packageArguments"]] == ["mcp"]
+    assert len(server["description"]) <= 100
+    readme = (REPO / "README.md").read_text()
+    assert re.findall(r"mcp-name: (\S+) -->", readme) == [server["name"]]
 
 
 def test_the_image_copies_every_file_the_build_needs():
@@ -186,6 +201,10 @@ def test_wheel_runs_a_control_without_a_clone(tmp_path):
         "spantruth",
         wheel.name.split("-py3")[0] + ".dist-info",
     }
+    # PyPI shows METADATA as the description, and the MCP Registry looks there for this line.
+    server = json.loads((REPO / "server.json").read_text())
+    metadata = zipfile.ZipFile(wheel).read(wheel.name.split("-py3")[0] + ".dist-info/METADATA")
+    assert f"mcp-name: {server['name']} -->" in metadata.decode()
     venv = tmp_path / "venv"
     subprocess.run(["uv", "venv", "--quiet", "--python", "3.12", str(venv)], check=True)
     py = str(venv / "bin" / "python")

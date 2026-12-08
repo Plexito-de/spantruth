@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Plexito-de/spantruth",
+  "title": "spantruth",
+  "description": "Check what your LLM instrumentation reports against what the provider sent.",
+  "websiteUrl": "https://plexito-de.github.io/spantruth/",
+  "repository": {
+    "url": "https://github.com/Plexito-de/spantruth",
+    "source": "github"
+  },
+  "version": "0.7.1",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "spantruth",
+      "version": "0.7.1",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ]
+}

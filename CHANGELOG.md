@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- `spantruth mcp` is listed in the [MCP Registry](https://registry.modelcontextprotocol.io/) as
+  `io.github.Plexito-de/spantruth`, so an MCP client can find the server and start it with
+  `uvx spantruth mcp`. `server.json` describes it, and the Release workflow publishes it after
+  each upload to PyPI.
+
 ## [0.7.1] - 2026-12-04
 
 ### Fixed
