@@ -427,6 +427,20 @@ def test_the_directories_in_front_of_an_environment_stay_off_the_issue(
     assert "see /srv/mysite-packages/c.py and site-packages/d.py" in out
 
 
+def test_an_environment_path_with_a_space_or_in_a_list_stays_off_the_issue(tmp_path, capsys):
+    trace = (
+        'File "/opt/Acme Corp/venv/lib/python3.12/site-packages/x.py", line 1\n'
+        "it's at '/opt/Acme Corp/app/node_modules/y/z.js'\n"
+        "path: /srv/acme-a/lib/python3.12/site-packages:/srv/acme-b/node_modules/w"
+    )
+    bad = check("span.ended", "lost", detail=trace)
+    _, out, _ = run(capsys, "--results", write(tmp_path, doc(one("lost", bad))), "openllmetry")
+    assert "Acme" not in out and "acme" not in out
+    assert 'File "site-packages/x.py", line 1' in out
+    assert "it's at 'node_modules/y/z.js'" in out
+    assert "path: site-packages:node_modules/w" in out
+
+
 def test_untrusted_library_text_stays_in_code(tmp_path, capsys):
     nasty = "``` @maintainer\n\n@everyone `x` <b>"
     bad = check("finish_reasons", "wrong", expected="stop", got=nasty, detail=nasty, where=nasty)

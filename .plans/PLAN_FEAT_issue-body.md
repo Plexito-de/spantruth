@@ -224,4 +224,10 @@ candidates.
     unchecked part).
   - The docs say what is left: a traceback can name another directory of the machine, for example
     a temporary directory, and the body is printed for the user to read before it is filed.
+  - A fourth judge, fresh, answered `JUDGE: SHIP` on that state (`b4c4ae6`) after its own inputs and
+    after three mutations of the fix each turned tests red. Two of its wishes are closed after
+    it: a quoted path with a space, and each path of a list (`a:b`), are cut at the environment
+    too. Two stay open: a Windows `file:///C:/Users/...` address is not replaced (no Windows
+    support is claimed), and no test fails when `doctor` starts to record a git source, which its
+    requirements reader would treat as unpinned in the reproduce block.
 

@@ -41,9 +41,10 @@ WITHHELD = "a local checkout or another source that this body leaves out"
 GITHUB_REPO = re.compile(r"https://github\.com/([\w.-]+)/([\w.-]+?)(?:\.git)?/?")
 # A homepage can point below the repository: `https://github.com/<owner>/<repository>/tree/...`.
 HOMEPAGE = re.compile(r"https://github\.com/([\w.-]+)/([\w.-]+?)(?:\.git)?(?:/.*)?", re.ASCII)
-# The directory that holds the packages of a Python or a Node.js environment.
-PACKAGE_ROOT = re.compile(r"(?<=[/\\])(?:site-packages|node_modules)[/\\]")
+# The directory that holds the packages of a Python or a Node.js environment, as a whole name.
+PACKAGE_ROOT = re.compile(r"(?<=[/\\])(?:site-packages|node_modules)(?![\w-]|\.\w)")
 PATH_START = re.compile(r"(?:~|(?<![A-Za-z])[A-Za-z]:)?[/\\]")
+QUOTED_PATH = re.compile(r"""(["'`])((?:~|(?<![A-Za-z])[A-Za-z]:)?[/\\][^"'`\n]*)\1""")
 OWN_TRACKER = f"{report.REPO_URL}/issues"
 
 
@@ -200,12 +201,14 @@ def _homes() -> list[str]:
     return sorted(found, key=len, reverse=True)
 
 
-def _from_package_root(word: re.Match[str]) -> str:
-    """A path into an environment without the directories that say where the environment is."""
-    text = word[0]
-    root = PACKAGE_ROOT.search(text)
-    start = PATH_START.search(text, 0, root.start()) if root else None
-    return text[: start.start()] + text[root.start() :] if root and start else text
+def _from_package_root(paths: str) -> str:
+    """Each path of a list (`a:b`) without the directories that say where its environment is."""
+    cut = []
+    for path in paths.split(":"):
+        root = PACKAGE_ROOT.search(path)
+        start = PATH_START.search(path, 0, root.start()) if root else None
+        cut.append(path[: start.start()] + path[root.start() :] if root and start else path)
+    return ":".join(cut)
 
 
 def _without_local_paths(text: str) -> str:
@@ -219,7 +222,11 @@ def _without_local_paths(text: str) -> str:
         # A letter, a digit or an underscore after it makes it another name: /home/ann is not
         # in /home/anna. Any other character ends it, a dot at the end of a sentence included.
         text = re.sub(rf"{re.escape(home)}(?!\w)", "~", text)
-    return re.sub(r"[^\s\"'`]+", _from_package_root, text)
+    # A path in quotes can hold a space. Any other path ends at white space.
+    text = QUOTED_PATH.sub(
+        lambda quoted: quoted[1] + _from_package_root(quoted[2]) + quoted[1], text
+    )
+    return re.sub(r"[^\s\"'`]+", lambda word: _from_package_root(word[0]), text)
 
 
 @functools.cache
