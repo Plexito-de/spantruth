@@ -173,6 +173,29 @@ workflow stops.
    PyPI description, which is `README.md`, holds the `mcp-name` line. If only that job fails,
    re-run the failed job: the wheel is already on PyPI.
 
+## Post the feed to Bluesky
+
+For maintainers. The job `bluesky` in the Report workflow runs
+[`scripts/post_feed_to_bluesky.py`](scripts/post_feed_to_bluesky.py) after the Pages deploy. It posts
+each new entry of `feed.xml` to [@spantruth.bsky.social](https://bsky.app/profile/spantruth.bsky.social).
+A failure in this job does not stop the deploy.
+
+- **Which entries:** only entries updated after `--since` (default `2026-12-09T00:00:00Z`) and in the
+  last `--max-age-days` (default 14), at most `--max-posts` a run (default 3), oldest first. The others
+  wait for the next run. An entry that is older than 14 days before its turn comes is not posted.
+- **No double posts:** the script keeps no state. Each post links to
+  `changes.html#e-<key>`, where the key comes from the entry's `<id>`. Before it posts, the script
+  reads the account's own posts back to the cutoff and skips an entry whose link it finds. The age
+  limit keeps that read short.
+- **Credentials:** the app password is `BLUESKY_APP_PASSWORD` in Doppler, project `spantruth`, config
+  `prd`. The workflow reads it with the repository secret `DOPPLER_TOKEN`, a service token for that
+  config. No other job reads a secret.
+- **Switch it on:** set the repository variable `BLUESKY_POSTING` to `on`.
+- **Stop it:** delete the variable `BLUESKY_POSTING`, or set it to anything other than `on`. The next
+  run skips the job.
+- **See what it would post:** `python3 scripts/post_feed_to_bluesky.py --dry-run`. It needs no
+  credentials and posts nothing.
+
 ## Contributor License Agreement
 
 Before we can merge your first pull request, you sign the

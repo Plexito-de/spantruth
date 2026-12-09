@@ -122,7 +122,9 @@ Your library's page, `libraries/<subject>.html`, shows the badge with this snipp
 
 Every night spantruth runs the latest release of each library. When a new release changes a result, it
 appears on [the changes page](https://plexito-de.github.io/spantruth/changes.html) and in
-[the feed](https://plexito-de.github.io/spantruth/feed.xml).
+[the feed](https://plexito-de.github.io/spantruth/feed.xml). The project's Bluesky account,
+[@spantruth.bsky.social](https://bsky.app/profile/spantruth.bsky.social), posts each new entry of the
+feed: the title, what changed, and a link to the changes page.
 
 ## Is the adapter for your library fair?
 

@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The nightly run posts each new entry of the
+  [changes feed](https://plexito-de.github.io/spantruth/feed.xml) to the project's Bluesky account,
+  [@spantruth.bsky.social](https://bsky.app/profile/spantruth.bsky.social). It posts at most 3 entries
+  a run, oldest first, and never an entry it posted before.
+
 ## [0.8.1] - 2026-12-08
 
 ### Fixed

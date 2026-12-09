@@ -2,7 +2,7 @@
 
 A new release that changes a cell is news. So this module compares two results documents, keeps
 one history line per subject per day, and writes an Atom feed and a page. It posts nothing
-anywhere: a person reads the feed and decides.
+anywhere. After the deploy, scripts/post_feed_to_bluesky.py posts the new entries of the feed.
 
 A cell that moved while every package stayed at its version moved because spantruth changed, so
 it is not news about the library, and it is not in the feed. The history still shows it.

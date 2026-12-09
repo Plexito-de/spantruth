@@ -128,3 +128,35 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Posts each new entry of the deployed feed to @spantruth.bsky.social. Its own job after the
+  # deploy, so a Bluesky failure never holds back the site, and the only job that holds a secret.
+  # It runs when the repository variable BLUESKY_POSTING is "on": delete the variable to stop it.
+  # The script keeps no state. It reads the account's own posts and skips an entry it posted.
+  bluesky:
+    needs: deploy
+    if: vars.BLUESKY_POSTING == 'on'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: dopplerhq/cli-action@4819d808ab99e5cde19a0637a16536a4038fad73 # v4.0.1
+      # The app password lives in Doppler (project spantruth, config prd). DOPPLER_TOKEN is a
+      # service token for that config. Read once and masked.
+      - name: Read the Bluesky app password
+        env:
+          DOPPLER_TOKEN: ${{ secrets.DOPPLER_TOKEN }}
+        run: |
+          set -euo pipefail
+          value="$(doppler secrets get BLUESKY_APP_PASSWORD --plain --project spantruth --config prd)"
+          [ -n "$value" ] || { echo "::error::BLUESKY_APP_PASSWORD is empty in Doppler"; exit 1; }
+          # A line break in the value would write a second variable into GITHUB_ENV.
+          case "$value" in *$'\n'*|*$'\r'*) echo "::error::BLUESKY_APP_PASSWORD has a line break"; exit 1 ;; esac
+          echo "::add-mask::$value"
+          echo "BLUESKY_APP_PASSWORD=$value" >> "$GITHUB_ENV"
+      # The query skips a cached copy of the feed from before this deploy.
+      - name: Post new feed entries
+        run: python3 scripts/post_feed_to_bluesky.py --feed "https://plexito-de.github.io/spantruth/feed.xml?run=$GITHUB_RUN_ID"

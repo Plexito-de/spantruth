@@ -65,6 +65,11 @@ would hold write tokens for other people's repositories. The action uses the tok
 and it would post in Christopher's name with no review, which his rules forbid. The feed is public, and he
 posts from it.
 
+Changed 2026-12-09: the project's own Bluesky account, @spantruth.bsky.social, now posts each new entry
+with no review per post. Christopher approved this. It is the project's account, not his, and the post
+is the feed entry as it stands. `watch.py` still posts nothing: `scripts/post_feed_to_bluesky.py` posts
+in its own job of `report.yml`, after the deploy, and only while the variable `BLUESKY_POSTING` is `on`.
+
 **No MCP server in 0.4.** An agent skill and `doctor --json` give an agent the same thing with no new
 dependency. Rejected for now, because a server adds a dependency to a tool whose subject environments are
 meant to stay small. Revisit when somebody asks.
