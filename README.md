@@ -42,6 +42,7 @@ OpenLLMetry  (anthropic 2.4.0, openai 3.42.1, opentelemetry-instrumentation-anth
 [![Report](https://github.com/Plexito-de/spantruth/actions/workflows/report.yml/badge.svg)](https://plexito-de.github.io/spantruth/)
 [![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 ![Python](https://img.shields.io/badge/python-3.11%20to%203.14-blue)
+[![spantruth MCP server: quality and maintenance score on Glama](https://glama.ai/mcp/servers/Plexito-de/spantruth/badges/score.svg)](https://glama.ai/mcp/servers/Plexito-de/spantruth)
 
 **[Read the report](https://plexito-de.github.io/spantruth/)**: every library, every scenario,
 every finding with the rule it applies. It is rebuilt every night, at pinned versions and at the
