@@ -10,6 +10,8 @@ in [MAINTAINERS.md](MAINTAINERS.md).
 - A disputed finding is decided in public, in the issue that disputes it. The deciding question
   is always the same: does the cited rule say what the check claims? When the spec is unclear,
   the cell is marked as disputed and we ask the spec owners.
+- A maintainer answers every issue within 7 days. An issue is never closed without a comment that
+  says why: the pull request and release that fixed it, or the reason it is not planned.
 - The project publishes no ranking and no total score. It shows each finding with its evidence.
   These four forms are allowed, because none of them orders vendors against each other:
   - `doctor` orders the findings inside one user's own stack, the largest cost error first.
