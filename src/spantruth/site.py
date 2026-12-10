@@ -27,10 +27,13 @@ from .report import (
     site_libraries,
 )
 
+# The mark of docs/assets/plugin-icon.py, inline, so a report on a local disk loads nothing.
 ICON = (
     '<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' '
-    "viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%231a6b37'/%3E"
-    "%3Cpath d='M4 8l3 3 5-6' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E\">"
+    "viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23121417'/%3E"
+    "%3Cpath d='M3 3.5h10M4.3 5.8h3.8M7.9 8.2h3' stroke='%23a7aeb8' stroke-width='1.4' "
+    "stroke-linecap='round'/%3E%3Cpath d='M8.7 11.4l1.4 1.4 3.2-3.7' stroke='%237fd49b' "
+    "stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E\">"
 )
 CSS = """
 :root{--bg:#fbfbf9;--fg:#1b1d21;--muted:#545b66;--line:#e2e4e8;--card:#fff;

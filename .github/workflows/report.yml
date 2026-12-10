@@ -87,6 +87,9 @@ jobs:
             --libraries site --latest-results site/latest.json
           uv run spantruth report site/latest.json --html site/latest.html --badges site/badges
           cp -R docs/site/. site/
+          # PNG icons, for Safari and phone home screens. Only here: a report rendered on a
+          # local disk keeps the inline icon and loads nothing from the network.
+          find site -name '*.html' -exec sed -i 's|<link rel="icon" href="data:|<link rel="icon" type="image/png" sizes="96x96" href="/spantruth/favicon-96.png">\n<link rel="apple-touch-icon" href="/spantruth/apple-touch-icon.png">\n&|' {} +
       # Dated copies of the report, so a link to a finding still shows it after the fix lands.
       # Pages keeps nothing between deployments, so the kept copies come back from the live site.
       # A missing index (404) is the first run. Any other failure stops the job: publishing
