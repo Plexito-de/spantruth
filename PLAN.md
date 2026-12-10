@@ -3,6 +3,8 @@
 Written 2026-11-03, for November 2026 to October 2027. This is the project-level plan. Feature plans
 are in [`.plans/`](.plans/), and the research behind this plan is in
 [`.context/CONTEXT_llm_telemetry_testing_landscape.md`](.context/CONTEXT_llm_telemetry_testing_landscape.md).
+Candidates for new scenarios and bug classes are in
+[`.context/CONTEXT_FEAT_scenario-candidates.md`](.context/CONTEXT_FEAT_scenario-candidates.md).
 
 ## Progress
 
