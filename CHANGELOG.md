@@ -49,6 +49,8 @@ All notable changes to this project are documented here. The format follows
   `error.type`.
 - The fixes page and each library's page list an upstream thread one time, also when several
   checks link to it.
+- The content scenarios of the Sentry SDK had no verdict on 3.x, which removed `send_default_pii`. The
+  adapter now sets its successor, `data_collection`, so 8 more cells of the latest releases are graded.
 - On a phone, the report and two library pages no longer scroll sideways: a long word in a library's
   note now wraps.
 

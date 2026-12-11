@@ -104,6 +104,17 @@ def _adapt_3(start, end):
     traces.Span._end = finish(traces.Span._end)
 
 
+def _content_switch(major):
+    # A content scenario sets the documented switch of the version. Others leave it.
+    mode = os.environ.get("SPANTRUTH_CONTENT")
+    if not mode:
+        return {}
+    on = mode == "on"
+    if major >= 3:
+        return {"data_collection": {"gen_ai": {"inputs": on, "outputs": on}}}
+    return {"send_default_pii": on}
+
+
 def instrument(tracer_provider, otlp_endpoint):
     import sentry_sdk
     from opentelemetry import trace
@@ -112,12 +123,10 @@ def instrument(tracer_provider, otlp_endpoint):
     tracer = tracer_provider.get_tracer(SCOPE, sentry_sdk.VERSION)
     start, end = _shadow(tracer)
 
-    if int(sentry_sdk.VERSION.split(".")[0]) >= 3:
+    major = int(sentry_sdk.VERSION.split(".")[0])
+    if major >= 3:
         _adapt_3(start, end)
     else:
         _adapt_2(start, end)
 
-    # A content scenario sets the documented switch, send_default_pii. Others leave it.
-    mode = os.environ.get("SPANTRUTH_CONTENT")
-    content = {"send_default_pii": mode == "on"} if mode else {}
-    sentry_sdk.init(traces_sample_rate=1.0, **content)
+    sentry_sdk.init(traces_sample_rate=1.0, **_content_switch(major))
