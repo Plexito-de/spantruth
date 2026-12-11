@@ -47,10 +47,13 @@ Four shapes do not fit ST01 to ST10. Each one needs a new check and a rule first
 The model receives something other than what the app sent. Check: compare the request body with and
 without the library. Generator messages are the clearest case.
 
-- **Ran:** ddtrace (OpenAI) and OpenLLMetry (Anthropic) send `"messages":[]`. No error is raised, and
-  every current check passes on the OpenLLMetry cell.
-- **Reported:** [openllmetry#4537](https://github.com/traceloop/openllmetry/issues/4537) (closed, the
-  OpenAI path), [otel-genai#825](https://github.com/open-telemetry/opentelemetry-python-genai/issues/825)
+- **Ran:** ddtrace (OpenAI) and OpenLLMetry (Anthropic) send `"messages":[]`. The probe's fake provider
+  answered that request, so every check passed on the OpenLLMetry cell. In
+  `anthropic/messages-generator` the fake provider refuses it, as the API does, and `app.unchanged`
+  fails.
+- **Reported:** [openllmetry#4537](https://github.com/traceloop/openllmetry/issues/4537) (closed, fixed on
+  the OpenAI path), [openllmetry#4544](https://github.com/traceloop/openllmetry/pull/4544) (open, for
+  Anthropic too), [otel-genai#825](https://github.com/open-telemetry/opentelemetry-python-genai/issues/825)
   (open, with content capture on), [logfire#2587](https://github.com/pydantic/logfire/issues/2587) (closed).
 - Rule: [error handling](https://github.com/open-telemetry/opentelemetry-specification/blob/97ef7270f436ca703ba890b6231797fd99a56160/specification/error-handling.md#L5)
   in the OpenTelemetry specification.

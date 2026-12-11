@@ -209,7 +209,7 @@ The cells that show something new. An empty last column means that `known_issues
 | openlit | `openai/responses-incomplete` | `response_model`, `response_id`, `input_tokens`, `output_tokens`, `metric.input_tokens`, `metric.output_tokens` | It reads `response.completed` alone, and estimates the token counts. | [openlit#1750](https://github.com/openlit/openlit/issues/1750), fixed on the main branch |
 | openlit | `openai/stream-n2` | `finish_reasons` | It keeps one finish reason, the last. | |
 | openllmetry | `openai/async-cancelled`, `anthropic/async-cancelled`, `gemini/async-cancelled` | `span.ended` | A failed call ends its span in `except Exception`, and `CancelledError` is not one. | [openllmetry#4576](https://github.com/traceloop/openllmetry/issues/4576) |
-| openllmetry | `anthropic/messages-generator` | `app.unchanged` | It reads the generator before the SDK does, so the request has no messages. | |
+| openllmetry | `anthropic/messages-generator` | `app.unchanged` | It reads the generator before the SDK does, so the request has no messages. | [openllmetry#4544](https://github.com/traceloop/openllmetry/pull/4544) |
 | openllmetry | `anthropic/stream-usage-grows` | `input_tokens`, `metric.input_tokens` | It reads the input count of `message_start` alone. | |
 | openllmetry | `bedrock/cache-hit`, `bedrock/stream-cache-hit` | `input_tokens`, `metric.input_tokens` | It reports Bedrock's `inputTokens`, which leaves out the cached tokens. | [openllmetry#4449](https://github.com/traceloop/openllmetry/issues/4449) |
 | openllmetry | `gemini/tool-use-prompt` | `input_tokens`, `metric.input_tokens` | It reads `prompt_token_count` alone. | |

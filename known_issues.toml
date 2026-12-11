@@ -466,6 +466,16 @@ fixed_in = ["logfire>=6.0.0"]
 note = "Fixed in logfire 6.0.0, by https://github.com/pydantic/logfire/pull/2714."
 
 [[issue]]
+subject = "openllmetry"
+scenarios = ["anthropic/messages-generator"]
+check = "app.unchanged"
+status = "reported"
+url = "https://github.com/traceloop/openllmetry/pull/4544"
+reported_by = "rupak-eng"
+reported_on = "2026-10-03"
+note = "The open pull request fixes the Anthropic package too. https://github.com/traceloop/openllmetry/pull/4806, merged 2026-12-09, fixed the OpenAI package alone."
+
+[[issue]]
 subject = "openinference"
 scenarios = ["anthropic/stream-next"]
 check = "app.unchanged"
