@@ -288,6 +288,7 @@ documentation.
 | --- | --- |
 | An unfair red cell | Rule permalinks, the controls, the dispute path, and every red cell traced to code before publication |
 | Churn in the semantic conventions, where every GenAI attribute is still in development | Reads under every known name, pinned permalinks, and a scheduled check that cited lines still say what the rule quotes |
+| A new release of a library breaks our setup code, and the report blames the library | Open. Sentry SDK 3.x did this: from 2026-11-26, 8 cells said that its documented setup raises (#133). Proposed: the report run fails, after it publishes, when a setup works at the pinned versions and raises at the latest release. |
 | SDK churn breaks fixtures | Fixtures parse with the SDK types in the test environment, and the nightly run uses the latest SDKs |
 | New scenarios break a maintainer's CI | The action runs the spantruth of its own ref. A maintainer pins a tag and takes new scenarios with a deliberate bump. |
 | Overlap with the OpenTelemetry conformance work | Position spantruth as the complement, and offer the value checks upstream |
