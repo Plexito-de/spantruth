@@ -1,6 +1,9 @@
 """Requirement resolution, including `--with` overrides, without building an environment."""
 
+import sys
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import Mock
 
 import pytest
 
@@ -288,6 +291,36 @@ def test_a_bad_content_table_is_one_clear_error(tmp_path, table, error):
     config.write_text(config.read_text().split("[content]")[0] + "[content]\n" + table)
     with pytest.raises(subjects.SubjectError, match=error):
         subjects.load(str(directory))
+
+
+@pytest.mark.parametrize(
+    ("version", "mode", "switch"),
+    [
+        ("2.74.0", "on", {"send_default_pii": True}),
+        ("2.74.0", "off", {"send_default_pii": False}),
+        ("2.74.0", None, {}),
+        ("3.0.0", "on", {"data_collection": {"gen_ai": {"inputs": True, "outputs": True}}}),
+        ("3.0.0", "off", {"data_collection": {"gen_ai": {"inputs": False, "outputs": False}}}),
+        ("3.0.0", None, {}),
+    ],
+)
+def test_sentry_gets_the_content_switch_of_its_own_version(monkeypatch, version, mode, switch):
+    """Sentry SDK 3.0 removed send_default_pii, and its init() raises on an unknown option."""
+    span = type("Span", (), {"finish": lambda self: None, "_end": lambda self: None})
+    spans = SimpleNamespace(Span=span, Transaction=span)
+    sdk = SimpleNamespace(VERSION=version, tracing=spans, traces=spans, init=Mock())
+    monkeypatch.setitem(sys.modules, "sentry_sdk", sdk)
+    monkeypatch.setattr("opentelemetry.trace.set_tracer_provider", lambda provider: None)
+    if mode:
+        monkeypatch.setenv("SPANTRUTH_CONTENT", mode)
+    else:
+        monkeypatch.delenv("SPANTRUTH_CONTENT", raising=False)
+
+    namespace: dict = {}
+    exec((subjects.SUBJECTS / "sentry" / "instrument.py").read_text(), namespace)
+    namespace["instrument"](Mock(), "http://127.0.0.1:9")
+
+    sdk.init.assert_called_once_with(traces_sample_rate=1.0, **switch)
 
 
 def test_only_a_subject_that_documents_token_metrics_has_them_graded(tmp_path):
