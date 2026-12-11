@@ -24,7 +24,7 @@ All notable changes to this project are documented here. The format follows
   five new values, and the truth has a new key, `cancelled`. See
   [the scenario pack](docs/scenario-pack.md).
 - The checks read the token counts that Langfuse records for the OpenAI Responses API.
-- The report links 15 more public reports to the findings that they explain, some of them on older
+- The report links 16 more public reports to the findings that they explain, some of them on older
   scenarios.
 - The nightly run posts each new entry of the
   [changes feed](https://plexito-de.github.io/spantruth/feed.xml) to the project's Bluesky account,
@@ -49,7 +49,8 @@ All notable changes to this project are documented here. The format follows
   `error.type`.
 - The fixes page and each library's page list an upstream thread one time, also when several
   checks link to it.
-- On a phone, the report no longer scrolls sideways: a long word in a library's note now wraps.
+- On a phone, the report and two library pages no longer scroll sideways: a long word in a library's
+  note now wraps.
 
 ## [0.8.1] - 2026-12-08
 

@@ -44,7 +44,7 @@ CSS = """
 --line:#2a2e35;--card:#181b20;--pass:#7fd49b;--pass-bg:#173322;--missing:#f1cf6b;
 --missing-bg:#3a3014;--wrong:#ff9aa0;--wrong-bg:#3d1a1d;--lost:#cfaaf5;--lost-bg:#2c1e3d;
 --broken:#ffb27c;--broken-bg:#3d2414;--inc:#c3c9d1;--inc-bg:#272b31;--link:#8ab4ff}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);overflow-wrap:break-word;
 font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:1100px;margin:0 auto;padding:32px 16px 64px}
 h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:40px 0 12px}
@@ -77,8 +77,7 @@ section h2{margin:0 0 6px}.id{color:var(--muted);font-weight:400;font-size:14px;
 .num{white-space:nowrap;text-align:right}
 pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;
 overflow-x:auto}pre code{font-size:14px}pre.wrap-code{white-space:pre-wrap;
-overflow-wrap:anywhere}
-li{overflow-wrap:anywhere}.libs li{margin:10px 0}
+overflow-wrap:anywhere}.libs li{margin:10px 0;overflow-wrap:anywhere}
 @media (max-width:640px){.stack table,.stack tbody,.stack tr,.stack th,.stack td{display:block}
 .stack thead{display:none}.stack tr{border-bottom:1px solid var(--line);padding:8px 0}
 .stack th,.stack td{border:0;padding:2px 12px}.stack td[data-label]::before{
