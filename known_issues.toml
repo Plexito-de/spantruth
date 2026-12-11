@@ -128,41 +128,57 @@ note = "With the Anthropic SDK's own tracing on (anthropic 1.14.0 or later), eac
 subject = "openinference"
 scenarios = ["openai/async-stream-helper"]
 check = "response_model"
-status = "reported"
+status = "fixed-upstream"
 url = "https://github.com/Arize-ai/openinference/issues/1134"
 reported_by = "SiyuanQi"
+fix_url = "https://github.com/Arize-ai/openinference/pull/4020"
+fixed_by = "darshjoshi"
 reported_on = "2024-11-23"
-note = "The span of an async with_streaming_response stream gets no model, finish reason or token counts. The issue reports the likely cause: on the async path the wrapper calls AsyncAPIResponse.parse() without awaiting it."
+fixed_on = "2026-12-10"
+fixed_in = ["openinference-instrumentation-openai>=0.1.79"]
+note = "The span of an async with_streaming_response stream gets no model, finish reason or token counts. Fixed in openinference-instrumentation-openai 0.1.79, by https://github.com/Arize-ai/openinference/pull/4020."
 
 [[issue]]
 subject = "openinference"
 scenarios = ["openai/async-stream-helper"]
 check = "finish_reasons"
-status = "reported"
+status = "fixed-upstream"
 url = "https://github.com/Arize-ai/openinference/issues/1134"
 reported_by = "SiyuanQi"
+fix_url = "https://github.com/Arize-ai/openinference/pull/4020"
+fixed_by = "darshjoshi"
 reported_on = "2024-11-23"
-note = "The span of an async with_streaming_response stream gets no model, finish reason or token counts. The issue reports the likely cause: on the async path the wrapper calls AsyncAPIResponse.parse() without awaiting it."
+fixed_on = "2026-12-10"
+fixed_in = ["openinference-instrumentation-openai>=0.1.79"]
+note = "The span of an async with_streaming_response stream gets no model, finish reason or token counts. Fixed in openinference-instrumentation-openai 0.1.79, by https://github.com/Arize-ai/openinference/pull/4020."
 
 [[issue]]
 subject = "openinference"
 scenarios = ["openai/async-stream-helper"]
 check = "input_tokens"
-status = "reported"
+status = "fixed-upstream"
 url = "https://github.com/Arize-ai/openinference/issues/1134"
 reported_by = "SiyuanQi"
+fix_url = "https://github.com/Arize-ai/openinference/pull/4020"
+fixed_by = "darshjoshi"
 reported_on = "2024-11-23"
-note = "The span of an async with_streaming_response stream gets no model, finish reason or token counts. The issue reports the likely cause: on the async path the wrapper calls AsyncAPIResponse.parse() without awaiting it."
+fixed_on = "2026-12-10"
+fixed_in = ["openinference-instrumentation-openai>=0.1.79"]
+note = "The span of an async with_streaming_response stream gets no model, finish reason or token counts. Fixed in openinference-instrumentation-openai 0.1.79, by https://github.com/Arize-ai/openinference/pull/4020."
 
 [[issue]]
 subject = "openinference"
 scenarios = ["openai/async-stream-helper"]
 check = "output_tokens"
-status = "reported"
+status = "fixed-upstream"
 url = "https://github.com/Arize-ai/openinference/issues/1134"
 reported_by = "SiyuanQi"
+fix_url = "https://github.com/Arize-ai/openinference/pull/4020"
+fixed_by = "darshjoshi"
 reported_on = "2024-11-23"
-note = "The span of an async with_streaming_response stream gets no model, finish reason or token counts. The issue reports the likely cause: on the async path the wrapper calls AsyncAPIResponse.parse() without awaiting it."
+fixed_on = "2026-12-10"
+fixed_in = ["openinference-instrumentation-openai>=0.1.79"]
+note = "The span of an async with_streaming_response stream gets no model, finish reason or token counts. Fixed in openinference-instrumentation-openai 0.1.79, by https://github.com/Arize-ai/openinference/pull/4020."
 
 [[issue]]
 subject = "mlflow"
