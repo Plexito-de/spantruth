@@ -43,6 +43,7 @@ def attach(monkeypatch, spantruth):
     def attach_reference(faults=frozenset()):
         for cls in PATCHED:
             monkeypatch.setattr(cls, "create", cls.create)
+        monkeypatch.setattr(am.Messages, "stream", am.Messages.stream)
         for cls in (gm.Models, gm.AsyncModels):
             for name in ("generate_content", "generate_content_stream"):
                 monkeypatch.setattr(cls, name, getattr(cls, name))
@@ -53,9 +54,13 @@ def attach(monkeypatch, spantruth):
     return attach_reference
 
 
-# A content cell sets a subject's switch, which the plugin has not got, and a scenario with
-# several calls needs the driver's call windows.
-IN_PROCESS = [sid for sid, sc in scenarios.SCENARIOS.items() if not (sc.content or sc.calls)]
+# A content cell sets a subject's switch, which the plugin has not got, a scenario with several
+# calls needs the driver's call windows, and a cancelled call needs a provider that never answers.
+IN_PROCESS = [
+    sid
+    for sid, sc in scenarios.SCENARIOS.items()
+    if not (sc.content or sc.calls or sc.entrypoint == "cancelled")
+]
 
 
 def test_a_content_scenario_is_refused_in_process(spantruth):
@@ -126,10 +131,20 @@ def test_scenario_ids_filter_by_provider_and_api():
     openai_ids = scenario_ids("openai")
     assert "openai/basic" in openai_ids and "anthropic/basic" not in openai_ids
     assert scenario_ids("openai", api="responses") == [
-        "openai/responses-stream-missing-finish-abort"
+        "openai/responses-incomplete",
+        "openai/responses-stream-missing-finish-abort",
     ]
     assert scenario_ids() == IN_PROCESS
     assert "openai/content-on" not in openai_ids and "openai/agent-loop" not in openai_ids
+    assert "openai/async-cancelled" not in openai_ids
+
+
+@pytest.mark.parametrize(
+    "sid", ["openai/content-on", "openai/agent-loop", "openai/async-cancelled"]
+)
+def test_a_scenario_the_plugin_cannot_grade_is_refused(spantruth, sid):
+    with pytest.raises(ValueError, match="use spantruth run"):
+        spantruth.run(sid)
 
 
 @pytest.mark.slow

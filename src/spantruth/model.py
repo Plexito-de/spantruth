@@ -99,6 +99,9 @@ class Truth:
     # Token facts the usage has no field for, such as a cache count from a server that sends no
     # `prompt_tokens_details`. A non-zero value for one of them did not come from the wire.
     uncounted: tuple[str, ...] = ()
+    # The app cancelled the call before an answer came, for example by a timeout. No rule says which
+    # status the span of such a call has, so only its existence, its end and its trace are graded.
+    cancelled: bool = False
     # The truth of each call, for a scenario that makes more than one. The fields above then hold
     # only the request model of the first call.
     calls: tuple[Truth, ...] = ()
@@ -119,6 +122,10 @@ class Scenario:
     `read_events` makes the app stop reading after that many stream events and close the stream.
     `with_block` makes the app read the stream inside a `with` block and leave it, instead of
     calling `close()`.
+    `entrypoint` is the way into the SDK: `create`, or one that docs/scenario-pack.md lists.
+    `cancelled` is a call that the app cancels while the provider is silent, so its `response` is
+    never sent.
+    `n` is the number of choices the app asks for.
     `stream_usage` False leaves out OpenAI's `include_usage`, so the stream carries no usage.
     `api` is the OpenAI API the app calls: `chat` (Chat Completions) or `responses`.
     `content` is `off` or `on` for a scenario that sets the library's own switch for recording
@@ -148,6 +155,7 @@ class Scenario:
     content: str = ""
     calls: tuple[Call, ...] = ()
     concurrent: bool = False
+    n: int = 1
 
     def __post_init__(self) -> None:
         if not self.responses:
@@ -184,6 +192,7 @@ class Scenario:
             "api": self.api,
             "entrypoint": self.entrypoint,
             "retries": self.retries,
+            "n": self.n,
         }
 
     @property
@@ -192,7 +201,8 @@ class Scenario:
             self.response.status >= 400
             or self.response.drop_after is not None
             or any(
-                isinstance(e.data, dict) and e.data.get("type") == "error"
+                # Anthropic sends an event of type `error`, OpenAI a chunk with an `error` object.
+                isinstance(e.data, dict) and (e.data.get("type") == "error" or "error" in e.data)
                 for e in self.response.events or ()
             )
         )

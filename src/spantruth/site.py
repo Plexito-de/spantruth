@@ -44,7 +44,7 @@ CSS = """
 --line:#2a2e35;--card:#181b20;--pass:#7fd49b;--pass-bg:#173322;--missing:#f1cf6b;
 --missing-bg:#3a3014;--wrong:#ff9aa0;--wrong-bg:#3d1a1d;--lost:#cfaaf5;--lost-bg:#2c1e3d;
 --broken:#ffb27c;--broken-bg:#3d2414;--inc:#c3c9d1;--inc-bg:#272b31;--link:#8ab4ff}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);overflow-wrap:break-word;
 font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
 main{max-width:1100px;margin:0 auto;padding:32px 16px 64px}
 h1{font-size:28px;margin:0 0 4px}h2{font-size:19px;margin:40px 0 12px}
@@ -460,6 +460,12 @@ def _fix_anchor(issue: dict[str, Any]) -> str:
     return re.sub(r"[^A-Za-z0-9-]", "-", _thread(issue["url"]))
 
 
+def _one_per_thread(issues: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
+    """One entry for each upstream thread and its fix. An entry names one check, so a thread that
+    explains several checks has several entries."""
+    return list({(k["url"], k.get("fix_url"), *k.get("fixed_in", ())): k for k in issues}.values())
+
+
 def _run_day(created: Any) -> str:
     """`November 26, 2026` for a run's timestamp, or the value as it is when it is not one."""
     try:
@@ -493,7 +499,7 @@ def _fix(issue: dict[str, Any]) -> str:
 
 def render_fixes(known: list[dict[str, Any]]) -> str:
     """Every upstream fix of a known issue, newest first, with who reported it and who fixed it."""
-    done = [k for k in known if k["status"] == "fixed-upstream"]
+    done = _one_per_thread(k for k in known if k["status"] == "fixed-upstream")
     done.sort(key=lambda k: (k["fixed_on"], k["url"]), reverse=True)
     sections = "".join(_fix(k) for k in done) or "<p>No upstream fix yet.</p>"
     count = f"{len(done)} fix{'' if len(done) == 1 else 'es'}"
@@ -722,13 +728,13 @@ def _shown_by(doc: dict, found: list[dict[str, Any]]) -> str:
 
 
 def _class_fixes(bug: bugclasses.BugClass, known: list[dict[str, Any]]) -> str:
-    fixes = [
+    fixes = _one_per_thread(
         k
         for k in known
         if k["status"] == "fixed-upstream"
         and (c := bugclasses.classify({"id": k["check"]}))
         and c.id == bug.id
-    ]
+    )
     items = "".join(
         f'<li><a href="../fixes.html#{escape(_fix_anchor(k))}">{escape(_releases(k))}</a>, '
         f"fixed by {_person(k['fixed_by'])}</li>"
@@ -890,7 +896,7 @@ def _library_classes(name: str, docs: list[dict | None], known: list[dict[str, A
 
 def _library_upstream(name: str, known: list[dict[str, Any]]) -> str:
     """The fixes of this library's bugs, with credit, and the bugs reported and still open."""
-    mine = [k for k in known if k["subject"] == name]
+    mine = _one_per_thread(k for k in known if k["subject"] == name)
     fixes = "".join(
         f'<li><a href="../fixes.html#{escape(_fix_anchor(k))}">{escape(_releases(k))}</a>'
         f"{_credit(k)}</li>"

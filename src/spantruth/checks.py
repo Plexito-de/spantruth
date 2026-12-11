@@ -137,13 +137,19 @@ def _json_list(value: Any) -> list | None:
     return parsed if isinstance(parsed, list) else None
 
 
+def _one_of(expected: Sequence[str], value: Any) -> bool:
+    return any(same_finish((reason,), value) for reason in expected)
+
+
 def _value(fact: str, expected: Any, found: list[tuple[SpanRecord, str, Any]], t: Truth) -> Check:
     if expected is None:
         for _span, name, v in found:
             if fact not in TOKENS or not v:
                 continue
             if t.no_usage:
-                return Check(fact, "wrong", None, v, name, "estimated: the stream carried no usage")
+                return Check(
+                    fact, "wrong", None, v, name, "estimated: the response carried no usage"
+                )
             if fact in t.uncounted:
                 return Check(
                     fact, "wrong", None, v, name, "invented: the usage has no field for it"
@@ -161,6 +167,9 @@ def _value(fact: str, expected: Any, found: list[tuple[SpanRecord, str, Any]], t
     if not found:
         return Check(fact, "missing", expected)
     for _span, name, v in found:
+        if name == "llm.finish_reason" and len(expected) > 1 and _one_of(expected, v):
+            detail = "OpenInference records one finish reason, and this call has several"
+            return Check(fact, "n/a", expected, v, name, detail)
         ok = (
             same_finish(expected, v)
             if fact == "finish_reasons"
@@ -317,8 +326,8 @@ def grade(
     metrics, or is None when the subject declares none.
     """
     checks = _grade(sc, t, base, obs, spans)
-    if t.error is None and any(c.id == "span.parented" for c in checks):
-        # A failed call, or no span to grade: the metrics are not graded either.
+    if any(c.id == "span.parented" for c in checks) and _answered(t, base, obs):
+        # No answer, or no span to grade: the metrics are not graded either.
         points = _latest(list(metrics))
         checks += [_metric(fact, t, points, metrics_docs is not None) for fact in TOKEN_METRICS]
     if not sc.content or any(c.id in ("harness", "subject.instrument") for c in checks):
@@ -334,6 +343,37 @@ def grade(
     return checks
 
 
+def _answered(t: Truth, base: dict | None, obs: dict | None) -> bool:
+    """True when the app got the answer that the truth describes.
+
+    A call that failed or that the app cancelled has none. Neither has a call that raised in the app
+    only because of the instrumentation: `app.unchanged` is `broken` then, and a span that says the
+    call failed is right.
+    """
+    if base is None or obs is None:
+        return False
+    return t.error is None and not t.cancelled and obs.get("exception") == base.get("exception")
+
+
+def _llm_spans(spans: list[SpanRecord], parent: str, t: Truth) -> list[SpanRecord]:
+    """The spans of the LLM call: those with an LLM attribute, without the app's own span `parent`.
+
+    A library may set its attributes only when the answer arrives. On a call that got none, such a
+    span has no attribute, and the library's name for it is what shows the call: it holds the model.
+    """
+    own = [s for s in spans if s.span_id != parent]
+    marked = [s for s in own if LLM_MARKERS & s.attributes.keys()]
+    if marked or (t.error is None and not t.cancelled):
+        return marked
+    return [
+        s
+        for s in own
+        # Gemini and Bedrock have the model in the path, so an HTTP client's span may name it too.
+        if t.request_model in s.name
+        and not any(k.startswith(("http.", "url.")) for k in s.attributes)
+    ]
+
+
 def _grade(
     sc: Scenario, t: Truth, base: dict | None, obs: dict | None, spans: list[SpanRecord]
 ) -> list[Check]:
@@ -346,7 +386,7 @@ def _grade(
     if obs.get("hang"):
         return checks
     parent = obs["parent"]
-    llm = [s for s in spans if s.span_id != parent["span_id"] and LLM_MARKERS & s.attributes.keys()]
+    llm = _llm_spans(spans, parent["span_id"], t)
     open_spans = [
         r["name"]
         for sid, r in obs.get("probe", {}).items()
@@ -397,6 +437,8 @@ def _grade(
             )
         else:
             checks.append(Check("error.type", "missing"))
+        return checks
+    if not _answered(t, base, obs):
         return checks
     if errored := [s for s in llm if s.status == "ERROR"]:
         checks.append(

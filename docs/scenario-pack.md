@@ -32,6 +32,7 @@ The output has no date in it, so one spantruth version always writes the same by
    "api": "chat",
    "entrypoint": "create",
    "retries": 0,
+   "n": 1,
    "title": "Connection drops mid-stream",
    "catches": "an error swallowed into a cut-off answer",
    "tags": [],
@@ -60,8 +61,20 @@ Each scenario has three parts.
 | `read_events` | The app stops reading the stream after this many events and closes it. `null`: it reads to the end. |
 | `with_block` | The app leaves a `with` block instead of calling `close()`. |
 | `asynchronous` | The app uses the async client. |
-| `entrypoint` | `create`, or `with_streaming_response` for OpenAI's helper. |
+| `entrypoint` | The way into the SDK: `create`, or one of the six below. |
 | `retries` | The SDK's retry count. |
+| `n` | The number of choices that the app asks for. It sends `n` only when this is more than 1. |
+
+The entrypoints other than `create`:
+
+| `entrypoint` | What the app does |
+| --- | --- |
+| `with_streaming_response` | It calls OpenAI's streaming helper and parses the stream from it. |
+| `with_raw_response` | It calls `with_raw_response.create`, reads a header, and calls `parse()`. |
+| `stream_context` | It enters Anthropic's `messages.stream()`, reads `text_stream`, then calls `get_final_message()`. |
+| `next` | It takes the first event of the stream with `next()`, and the rest in a loop. |
+| `messages_generator` | It passes `messages` as a generator. |
+| `cancelled` | Its timeout cancels the call when the request is at the provider, which does not answer. The scenario's response is never sent. The app gets `TimeoutError`. |
 
 **The responses** are what the fake provider sends, one per request, in order. A scenario with
 `retries` has more than one: first an error, then the success. Each response has a `status`,
@@ -84,7 +97,8 @@ mock server sends exactly these bytes for every scenario.
 graded. Token totals follow the OpenTelemetry GenAI rules: input tokens include cached tokens,
 and output tokens include reasoning tokens. `unread_counts` are counts that only the unread part of
 a stream carries. `no_usage` true means the wire carries no usage, so any token count is an
-estimate.
+estimate. `cancelled` true means that no answer came, so only the span's existence, its end and its
+trace are graded.
 
 The other keys: `title` and `catches` describe the scenario. `tags` holds `recorded` for a
 scenario replayed from a recorded stream. `depends_on` names the full stream whose verdict decides
@@ -107,7 +121,7 @@ without spantruth.
 ## A driver that reads only call plans
 
 `spantruth export --calls-only` writes the call plans alone: one object keyed by scenario ID, each
-value with the twelve keys of the call-plan table above. A driver that looks a plan up by
+value with the thirteen keys of the call-plan table above. A driver that looks a plan up by
 `data[scenarioId]` reads this file. It does not read the full pack as it is, because the pack keeps
 its scenarios under `scenarios`. Give such a driver the `--calls-only` file, or one entry of the
 pack: an entry has every key of a call plan, plus more that the driver can ignore. Compare a file
@@ -115,7 +129,7 @@ with the export as JSON, not as bytes: the indent and the order of the keys can 
 
 ## What else the mock server does
 
-A driver that uses spantruth's mock server gets two things that the pack does not list:
+A driver that uses spantruth's mock server gets three things that the pack does not list:
 
 - Every response also has the header `x-request-id: req_spantruth`. A JSON body has
   `content-type: application/json` and `content-length`. A stream has
@@ -125,6 +139,8 @@ A driver that uses spantruth's mock server gets two things that the pack does no
 - A scenario with more than one response gives them in order, one per request, and starts again
   after the last. When the request has the header `x-stainless-retry-count: N`, which the OpenAI and
   Anthropic SDKs send, the server gives response N instead (the last one, when N is larger).
+- On `anthropic/messages-generator`, a request with an empty `messages` list gets HTTP 400, as from the
+  Anthropic API. An instrumentation that consumes the app's generator sends such a request.
 
 ## Versions
 

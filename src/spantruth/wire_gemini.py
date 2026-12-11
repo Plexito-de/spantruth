@@ -4,11 +4,14 @@ Shapes follow the REST reference, https://ai.google.dev/api/generate-content, in
 that the API sends. tests/test_wire.py parses every body and every chunk with the `google-genai`
 SDK's own types, so a fixture the SDK would reject fails the suite.
 
-Two counts differ from the OpenTelemetry totals, and the truth below converts them:
+Three counts differ from the OpenTelemetry totals, and the truth below converts them:
 
 - `promptTokenCount` already holds `cachedContentTokenCount`: "When `cached_content` is set, this
   is still the total effective prompt size" (https://ai.google.dev/api/generate-content#UsageMetadata,
   read 2026-11-26). So `gen_ai.usage.input_tokens` is `promptTokenCount`.
+- `toolUsePromptTokenCount`, "Number of tokens present in tool-use prompt(s)", is apart from it:
+  `totalTokenCount` is "prompt, thoughts, tool use and response candidates" (same page, read
+  2026-12-11). Input tokens include all types, so the two are added.
 - `candidatesTokenCount` leaves out `thoughtsTokenCount`: `totalTokenCount` is their sum with the
   prompt. The conventions put reasoning tokens inside `gen_ai.usage.output_tokens`, so the output
   total is `candidatesTokenCount + thoughtsTokenCount`.
@@ -29,17 +32,23 @@ from .model import Event, Response, Truth
 SERVICE_TIER = "standard"
 
 
-def _usage(prompt: int, candidates: int | None, cached: int = 0, thoughts: int = 0) -> dict:
+def _usage(
+    prompt: int, candidates: int | None, cached: int = 0, thoughts: int = 0, tool_use: int = 0
+) -> dict:
     """One `usageMetadata`. `candidates` None is a stream chunk with no answer text yet."""
     u: dict = {"promptTokenCount": prompt}
     if candidates is not None:
         u["candidatesTokenCount"] = candidates
     if cached:
         u["cachedContentTokenCount"] = cached
-    u["totalTokenCount"] = prompt + (candidates or 0) + thoughts
+    if tool_use:
+        u["toolUsePromptTokenCount"] = tool_use
+    u["totalTokenCount"] = prompt + tool_use + (candidates or 0) + thoughts
     u["promptTokensDetails"] = [{"modality": "TEXT", "tokenCount": prompt}]
     if cached:
         u["cacheTokensDetails"] = [{"modality": "TEXT", "tokenCount": cached}]
+    if tool_use:
+        u["toolUsePromptTokensDetails"] = [{"modality": "TEXT", "tokenCount": tool_use}]
     if thoughts:
         u["thoughtsTokenCount"] = thoughts
     u["serviceTier"] = SERVICE_TIER
@@ -63,11 +72,12 @@ def response(
     candidates: int,
     cached: int = 0,
     thoughts: int = 0,
+    tool_use: int = 0,
 ) -> Response:
     return Response(
         body={
             "candidates": [_candidate(text, finish)],
-            "usageMetadata": _usage(prompt, candidates, cached, thoughts),
+            "usageMetadata": _usage(prompt, candidates, cached, thoughts, tool_use),
             "modelVersion": model,
             "responseId": id,
         }
@@ -118,7 +128,7 @@ def _tokens(usage: dict) -> dict:
     thoughts = usage.get("thoughtsTokenCount") or 0
     candidates = usage.get("candidatesTokenCount")
     return {
-        "input_tokens": usage["promptTokenCount"],
+        "input_tokens": usage["promptTokenCount"] + (usage.get("toolUsePromptTokenCount") or 0),
         "output_tokens": None if candidates is None else candidates + thoughts,
         "cache_read_tokens": usage.get("cachedContentTokenCount") or None,
         "reasoning_tokens": thoughts or None,

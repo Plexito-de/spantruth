@@ -62,8 +62,8 @@ releases shows when a fix lands.
 | OpenLLMetry | A sync Anthropic stream that fails mid-way (a dropped connection, an `overloaded_error` event) never ends its span. The async stream ends it with status `ERROR`, but without `error.type`. | [#4643](https://github.com/traceloop/openllmetry/issues/4643), by @chrikrah |
 | OpenLLMetry | An OpenAI stream that fails mid-way ends its span with status `OK`, sync and async. | [#4535](https://github.com/traceloop/openllmetry/pull/4535), by @feiiiiii5 |
 | OpenLLMetry | An Anthropic stream the app closes early never ends its span. | [#4536](https://github.com/traceloop/openllmetry/issues/4536), by @armanunix |
-| OpenInference | 44 of 45 scenarios pass. An async OpenAI stream read through `with_streaming_response` ends its span without the response model, the finish reason and the token counts. The early-exit spans that never ended are fixed in `openinference-instrumentation-openai` 0.1.66 and `openinference-instrumentation-anthropic` 3.1.0. | [#1134](https://github.com/Arize-ai/openinference/issues/1134), by @SiyuanQi; [#3790](https://github.com/Arize-ai/openinference/issues/3790), by @feiiiiii5; [#3930](https://github.com/Arize-ai/openinference/issues/3930), by @armanunix |
-| OpenTelemetry GenAI instrumentation | Every scenario passes. | |
+| OpenInference | 44 of 45 scenarios pass. An async OpenAI stream read through `with_streaming_response` ends its span without the response model, the finish reason and the token counts, which `openinference-instrumentation-openai` 0.1.79 fixes. The early-exit spans that never ended are fixed in `openinference-instrumentation-openai` 0.1.66 and `openinference-instrumentation-anthropic` 3.1.0. | [#1134](https://github.com/Arize-ai/openinference/issues/1134), by @SiyuanQi; [#3790](https://github.com/Arize-ai/openinference/issues/3790), by @feiiiiii5; [#3930](https://github.com/Arize-ai/openinference/issues/3930), by @armanunix |
+| OpenTelemetry GenAI instrumentation | Every scenario of that run passes. | |
 | Anthropic SDK, built-in tracing | The SDK's own spans get the tokens, the cache counts and the errors right, but record the stop reason as `anthropic.message.stop_reason`, so `gen_ai.response.finish_reasons` is missing. | [#2055](https://github.com/anthropics/anthropic-sdk-python/issues/2055), by @chrikrah |
 | A library on top of anthropic 1.14.0 or later | The SDK creates its own span for every call when a global tracer provider is registered, so a library on top reports each call on two spans, and a backend that sums token counts counts them twice. `otel-official-sdk-on` shows it: 14 of 19 cells. OpenLLMetry 0.62.4 does the same. OpenInference handles it since `openinference-instrumentation-anthropic` 3.1.1. spantruth turns the SDK's spans off for the other library subjects (`ANTHROPIC_OPEN_TELEMETRY=false`). | [opentelemetry-python-genai#971](https://github.com/open-telemetry/opentelemetry-python-genai/issues/971), by @lmolkova; [langfuse#18978](https://github.com/langfuse/langfuse/issues/18978), by @rvndbalaji; fixed in [openinference#4121](https://github.com/Arize-ai/openinference/pull/4121), by @PabloPardoGarcia |
 
@@ -120,9 +120,9 @@ and after that it needs no network.
 ## Coverage
 
 OpenAI Chat Completions, Anthropic Messages, Google Gemini, Azure OpenAI and Amazon Bedrock
-Converse, sync and async, and a first OpenAI Responses API scenario: 86 scenarios in all, such as streams the app leaves early,
-dropped connections, 429s, prompt-cache hits, agent loops, concurrent calls, content capture and
-token metrics. [How it works](https://github.com/Plexito-de/spantruth/blob/main/docs/how-it-works.md#coverage) lists them.
+Converse, sync and async, and two OpenAI Responses API scenarios: 102 scenarios in all, such as streams the app leaves early,
+dropped connections, cancelled calls, 429s, prompt-cache hits, agent loops, concurrent calls, content
+capture and token metrics. [How it works](https://github.com/Plexito-de/spantruth/blob/main/docs/how-it-works.md#coverage) lists them.
 
 The subjects are the [OpenTelemetry GenAI instrumentation](https://github.com/open-telemetry/opentelemetry-python-genai),
 [OpenLLMetry](https://github.com/traceloop/openllmetry),
@@ -139,8 +139,7 @@ the [OpenAI Agents SDK](https://github.com/openai/openai-agents-python),
 [LangChain](https://github.com/langchain-ai/langchain) (with OpenInference and with OpenLLMetry) and,
 on Node.js, the [Vercel AI SDK](https://github.com/vercel/ai), plus the two controls.
 
-Next, from the [plan](PLAN.md): the rest of the OpenAI Responses API, the SDK helpers such as
-`messages.stream()`, and more JavaScript libraries. [Help is welcome](CONTRIBUTING.md#ways-to-help).
+Next, from the [plan](PLAN.md): the rest of the OpenAI Responses API and more JavaScript libraries. [Help is welcome](CONTRIBUTING.md#ways-to-help).
 
 ## Related work
 

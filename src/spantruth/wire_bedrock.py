@@ -60,23 +60,39 @@ def frame(payload: dict, event_type: str) -> bytes:
     return message + struct.pack("!I", binascii.crc32(message))
 
 
-def _usage(input_tokens: int, output_tokens: int) -> dict:
+def _usage(
+    input_tokens: int, output_tokens: int, cache_read: int = 0, cache_write: int = 0
+) -> dict:
+    """The `usage` of a call. `inputTokens` leaves out the tokens of the prompt cache.
+
+    AWS: "total input tokens = inputTokens + cacheReadInputTokens + cacheWriteInputTokens"
+    (https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html, read 2026-12-11).
+    """
+    cache = {"cacheReadInputTokens": cache_read, "cacheWriteInputTokens": cache_write}
     return {
         "inputTokens": input_tokens,
         "outputTokens": output_tokens,
-        "totalTokens": input_tokens + output_tokens,
+        "totalTokens": input_tokens + cache_read + cache_write + output_tokens,
+        **(cache if cache_read or cache_write else {}),
     }
 
 
 def response(
-    *, text: str, stop: str, input_tokens: int, output_tokens: int, latency_ms: int = 412
+    *,
+    text: str,
+    stop: str,
+    input_tokens: int,
+    output_tokens: int,
+    cache_read: int = 0,
+    cache_write: int = 0,
+    latency_ms: int = 412,
 ) -> Response:
     return Response(
         headers=HEADERS,
         body={
             "output": {"message": {"role": "assistant", "content": [{"text": text}]}},
             "stopReason": stop,
-            "usage": _usage(input_tokens, output_tokens),
+            "usage": _usage(input_tokens, output_tokens, cache_read, cache_write),
             "metrics": {"latencyMs": latency_ms},
         },
     )
@@ -88,6 +104,8 @@ def events(
     stop: str,
     input_tokens: int,
     output_tokens: int,
+    cache_read: int = 0,
+    cache_write: int = 0,
     latency_ms: int = 389,
     drop_after: int | None = None,
 ) -> Response:
@@ -101,7 +119,10 @@ def events(
         Event({"contentBlockIndex": 0}, "contentBlockStop"),
         Event({"stopReason": stop}, "messageStop"),
         Event(
-            {"usage": _usage(input_tokens, output_tokens), "metrics": {"latencyMs": latency_ms}},
+            {
+                "usage": _usage(input_tokens, output_tokens, cache_read, cache_write),
+                "metrics": {"latencyMs": latency_ms},
+            },
             "metadata",
         ),
     ]
@@ -119,7 +140,14 @@ def error(status: int, code: str, message: str) -> Response:
 
 
 def _tokens(usage: dict) -> dict:
-    return {"input_tokens": usage["inputTokens"], "output_tokens": usage["outputTokens"]}
+    read = usage.get("cacheReadInputTokens") or 0
+    write = usage.get("cacheWriteInputTokens") or 0
+    return {
+        "input_tokens": usage["inputTokens"] + read + write,
+        "output_tokens": usage["outputTokens"],
+        "cache_read_tokens": read or None,
+        "cache_write_tokens": write or None,
+    }
 
 
 def truth(request_model: str, response: Response, read_events: int | None = None) -> Truth:
@@ -147,6 +175,6 @@ def truth(request_model: str, response: Response, read_events: int | None = None
     return Truth(
         request_model=request_model,
         finish_reasons=stops or None,
-        unread_counts=() if usage else tuple(final.values()),
+        unread_counts=() if usage else tuple(v for v in final.values() if v),
         **known,
     )

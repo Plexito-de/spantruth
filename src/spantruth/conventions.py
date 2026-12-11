@@ -56,7 +56,11 @@ FACTS: dict[str, Fact] = {
     "input_tokens": Fact(
         "gen_ai.usage.input_tokens",
         ("gen_ai.usage.prompt_tokens", "llm.usage.prompt_tokens", "llm.token_count.prompt"),
-        json=(("langfuse.observation.usage_details", "prompt_tokens"),),
+        # Langfuse keeps the provider's own names: Chat Completions first, then Responses.
+        json=(
+            ("langfuse.observation.usage_details", "prompt_tokens"),
+            ("langfuse.observation.usage_details", "input_tokens"),
+        ),
     ),
     "output_tokens": Fact(
         "gen_ai.usage.output_tokens",
@@ -65,7 +69,10 @@ FACTS: dict[str, Fact] = {
             "llm.usage.completion_tokens",
             "llm.token_count.completion",
         ),
-        json=(("langfuse.observation.usage_details", "completion_tokens"),),
+        json=(
+            ("langfuse.observation.usage_details", "completion_tokens"),
+            ("langfuse.observation.usage_details", "output_tokens"),
+        ),
     ),
     "cache_read_tokens": Fact(
         "gen_ai.usage.cache_read.input_tokens",
@@ -74,7 +81,10 @@ FACTS: dict[str, Fact] = {
             "gen_ai.usage.input_tokens.cached",  # Sentry
             "llm.token_count.prompt_details.cache_read",
         ),
-        json=(("langfuse.observation.usage_details", "prompt_tokens_details.cached_tokens"),),
+        json=(
+            ("langfuse.observation.usage_details", "prompt_tokens_details.cached_tokens"),
+            ("langfuse.observation.usage_details", "input_tokens_details.cached_tokens"),
+        ),
     ),
     "cache_write_tokens": Fact(
         "gen_ai.usage.cache_write.input_tokens",
@@ -97,6 +107,7 @@ FACTS: dict[str, Fact] = {
         ),
         json=(
             ("langfuse.observation.usage_details", "completion_tokens_details.reasoning_tokens"),
+            ("langfuse.observation.usage_details", "output_tokens_details.reasoning_tokens"),
         ),
     ),
 }

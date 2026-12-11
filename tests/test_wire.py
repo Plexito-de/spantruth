@@ -122,7 +122,9 @@ def test_fixtures_parse_with_sdk_types(sc):
             continue
         if sc.api == "responses":
             for e in r.events or ():
-                event = RESPONSES_EVENT.validate_python(json.loads(e.data))
+                # A recording keeps its events as text. A built fixture holds documents.
+                data = json.loads(e.data) if isinstance(e.data, str) else e.data
+                event = RESPONSES_EVENT.validate_python(data)
                 parsed.append(event)
                 assert event.type == e.event
         elif sc.provider == "gemini":
@@ -140,6 +142,10 @@ def test_fixtures_parse_with_sdk_types(sc):
                     # Azure's prompt filter chunk: `object` is empty, which the chunk type
                     # rejects. The SDK does not validate, so the app receives it as sent.
                     assert e.data["choices"] == [] and e.data["prompt_filter_results"]
+                    continue
+                if isinstance(e.data, dict) and "error" in e.data:
+                    # Not a chunk: the SDK raises on it before parsing.
+                    parsed.append(openai.types.ErrorObject.model_validate(e.data["error"]))
                     continue
                 if isinstance(e.data, dict):
                     parsed.append(openai.types.chat.ChatCompletionChunk.model_validate(e.data))
@@ -757,3 +763,108 @@ def test_concurrent_calls_ask_for_different_models():
             # The fallback for a span with no usable request model: its served model or its id.
             served = [(c.response_model, c.response_id) for c in scenarios.truth(sc).calls]
             assert len({m for m, _ in served}) == len({i for _, i in served}) == len(models)
+
+
+def test_gemini_input_tokens_add_the_tool_use_prompt_to_the_prompt():
+    # totalTokenCount is prompt + tool-use prompt + thoughts + candidates, so they are apart.
+    sc = scenarios.get("gemini/tool-use-prompt")
+    t = scenarios.truth(sc)
+    usage = sc.response.document["usageMetadata"]
+    assert (usage["promptTokenCount"], usage["toolUsePromptTokenCount"]) == (1217, 613)
+    assert (t.input_tokens, t.output_tokens) == (1217 + 613, 283)
+    assert usage["totalTokenCount"] == 1217 + 613 + 283
+
+
+@pytest.mark.parametrize(
+    ("sid", "wire", "tokens"),
+    [
+        ("bedrock/cache-hit", (1237, 4111, 1031), (6379, 269, 4111, 1031)),
+        ("bedrock/stream-cache-hit", (1553, 5171, 823), (7547, 433, 5171, 823)),
+    ],
+)
+def test_bedrock_input_tokens_add_cache_reads_and_writes(sid, wire, tokens):
+    r = scenarios.get(sid).response
+    usage = (r.body if r.body is not None else r.stream[-1].json)["usage"]
+    names = ("inputTokens", "cacheReadInputTokens", "cacheWriteInputTokens")
+    assert tuple(usage[n] for n in names) == wire
+    t = scenarios.truth(scenarios.get(sid))
+    got = (t.input_tokens, t.output_tokens, t.cache_read_tokens, t.cache_write_tokens)
+    assert got == tokens
+    assert usage["totalTokens"] == tokens[0] + tokens[1]
+
+
+def test_a_bedrock_call_without_a_cache_sends_no_cache_count():
+    usage = scenarios.get("bedrock/basic").response.document["usage"]
+    assert set(usage) == {"inputTokens", "outputTokens", "totalTokens"}
+
+
+def test_an_incomplete_response_counts_its_tokens_and_is_no_error():
+    sc = scenarios.get("openai/responses-incomplete")
+    last = sc.response.stream[-1].json
+    assert last["type"] == "response.incomplete"
+    assert last["response"]["incomplete_details"] == {"reason": "max_output_tokens"}
+    t = scenarios.truth(sc)
+    assert (t.input_tokens, t.output_tokens, t.error) == (1433, 307, None)
+    assert (t.response_model, t.response_id) == (scenarios.OPENAI_SERVED, "resp_wt_incomplete")
+    assert t.finish_reasons is None  # the Responses API has a status instead
+
+
+def test_a_responses_stream_numbers_its_events():
+    events = scenarios.get("openai/responses-incomplete").response.stream
+    assert [e.json["sequence_number"] for e in events] == list(range(len(events)))
+
+
+def test_a_responses_stream_that_the_app_leaves_is_not_graded_yet():
+    sc = scenarios.get("openai/responses-incomplete")
+    with pytest.raises(NotImplementedError):
+        oa.responses_truth(sc.request_model, sc.response, read_events=2)
+
+
+def test_an_input_count_that_grows_is_taken_from_message_delta():
+    sc = scenarios.get("anthropic/stream-usage-grows")
+    start, delta = (
+        next(e.json for e in sc.response.stream if e.event == kind)
+        for kind in ("message_start", "message_delta")
+    )
+    assert start["message"]["usage"]["input_tokens"] == 2687
+    assert delta["usage"]["input_tokens"] == 10691
+    t = scenarios.truth(sc)
+    assert (t.input_tokens, t.output_tokens, t.finish_reasons) == (10691, 521, ("end_turn",))
+
+
+def test_the_growing_stream_holds_the_server_tool_that_grows_it():
+    events = scenarios.get("anthropic/stream-usage-grows").response.stream
+    blocks = [e.json["content_block"]["type"] for e in events if e.event == "content_block_start"]
+    assert blocks == ["server_tool_use", "web_fetch_tool_result", "text"]
+    indexes = [e.json["index"] for e in events if "index" in e.json]
+    assert indexes == sorted(indexes) and set(indexes) == {0, 1, 2}
+
+
+def test_two_choices_have_two_finish_reasons_and_one_usage():
+    sc = scenarios.get("openai/stream-n2")
+    assert sc.n == 2
+    t = scenarios.truth(sc)
+    assert t.finish_reasons == ("stop", "length")
+    assert (t.input_tokens, t.output_tokens) == (1381, 467)
+    chunks = [e.json for e in sc.response.stream if isinstance(e.data, dict)]
+    assert all(len(c["choices"]) == 1 for c in chunks[:-1])  # the last one holds the usage
+    texts = {0: "", 1: ""}
+    for (choice,) in (c["choices"] for c in chunks[:-1]):
+        texts[choice["index"]] += choice["delta"].get("content") or ""
+    assert texts == {0: "".join(scenarios.PARTS), 1: "Paris is the"}
+
+
+def test_an_error_chunk_is_an_error_with_no_values():
+    sc = scenarios.get("openai/stream-error-chunk")
+    assert sc.response.status == 200 and sc.expects_error
+    t = scenarios.truth(sc)
+    assert t.error == "error chunk: server_error"
+    assert t.response_id is None and t.finish_reasons is None and t.input_tokens is None
+
+
+def test_a_null_usage_is_no_usage_and_no_error():
+    sc = scenarios.get("openai/compat-null-usage")
+    assert sc.response.document["usage"] is None
+    t = scenarios.truth(sc)
+    assert t.no_usage and t.error is None and t.input_tokens is None
+    assert t.finish_reasons == ("stop",) and t.response_id == "chatcmpl-wt-cnousage"

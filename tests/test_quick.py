@@ -76,8 +76,8 @@ def test_the_action_passes_quick_through():
 # scenario that closes a gap, changes this table on purpose.
 GAPS = {
     "azure": {"ST01", "ST03", "ST04", "ST06", "ST07", "ST08", "ST09", "ST10"},
-    "gemini": {"ST08", "ST09", "ST10"},
-    "bedrock": {"ST03", "ST06", "ST08", "ST09", "ST10"},
+    "gemini": {"ST08", "ST09"},
+    "bedrock": {"ST06", "ST08", "ST09", "ST10"},
 }
 
 

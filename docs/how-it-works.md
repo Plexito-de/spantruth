@@ -18,7 +18,8 @@ spantruth run
   the report names the arithmetic that most likely produced it, such as "cache reads and writes
   left out".
 - **Fixtures follow the wire.** The test suite parses every response and every stream event with
-  the provider SDK's own types.
+  the provider SDK's own types. The app's call names only what the SDK needs, so an answer can
+  hold more than the call asked for, such as a cache hit without a cache point in the request.
 - **Convention-neutral.** A value is read under the current OpenTelemetry GenAI names, older names,
   or OpenInference names. A library is never marked wrong for its choice of names.
 - **The app is checked too.** Each scenario also runs without instrumentation. If the library
@@ -57,9 +58,9 @@ them on, as your application does.
 ## Coverage
 
 - **Providers:** OpenAI Chat Completions, Anthropic Messages, Google Gemini through `google-genai`,
-  and Azure OpenAI, sync and async. The OpenAI Responses API has its first scenario, a stream
-  replayed from a recording.
-- **Scenarios (81):** plain call, stream, stream without usage, prompt-cache hit (plain, streamed,
+  Azure OpenAI, sync and async, and Amazon Bedrock Converse through boto3. The OpenAI Responses API
+  has two scenarios: a stream replayed from a recording, and one that the token limit cuts off.
+- **Scenarios (102):** plain call, stream, stream without usage, prompt-cache hit (plain, streamed,
   with cumulative counts in `message_delta`, with a 1-hour cache write next to a 5-minute one, and
   an OpenAI cache write on GPT-5.6), parallel tool calls, reasoning tokens, HTTP 429,
   a stream the app leaves early (by `close()` and by a `with` block), a dropped connection, and
@@ -69,6 +70,9 @@ them on, as your application does.
   thinking tokens and a context cache hit. Further families: the usage shapes of OpenAI-compatible
   servers (`openai/compat-*`), an agent loop of three calls, two concurrent streams, content
   capture with each library's own switch off and on, and the token usage metrics of each call.
+  The app also calls in less common ways: through `with_raw_response`, through `messages.stream()`,
+  with `next()` on the stream, with a generator as its messages, and with a timeout that cancels the
+  call.
   `uvx spantruth list` prints every scenario ID.
 - **Subjects:** the libraries that the [README](../README.md#coverage) lists, plus the two controls.
   Sentry and ddtrace do not export OpenTelemetry spans, so a small local adapter copies their span data

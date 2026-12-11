@@ -292,6 +292,150 @@ def test_normalized_finish_reason_is_accepted():
     assert by_id(grade(sc, t, BASE, obs(), [span(attrs)]))["finish_reasons"].verdict == "pass"
 
 
+def test_estimated_tokens_on_a_body_without_usage_are_wrong():
+    sc = scenarios.get("openai/compat-null-usage")
+    t, attrs = honest(sc.id)
+    attrs["gen_ai.usage.output_tokens"] = 15
+    c = by_id(grade(sc, t, BASE, obs(), [span(attrs)]))["output_tokens"]
+    assert c.verdict == "wrong" and "estimated: the response carried no usage" in c.detail
+
+
+def test_a_good_call_without_usage_marked_as_failed_is_wrong():
+    sc = scenarios.get("openai/compat-null-usage")
+    t, attrs = honest(sc.id)
+    found = by_id(grade(sc, t, BASE, obs(), [span(attrs, status="ERROR")]))
+    assert found["status.unset"].verdict == "wrong"
+
+
+@pytest.mark.parametrize("exception", ["builtins.TypeError", "anthropic.BadRequestError"])
+def test_a_call_the_library_broke_is_graded_on_the_break_alone(exception):
+    """The span of such a call is right to say that it failed, and it has no answer to report."""
+    sc = scenarios.get("anthropic/messages-generator")
+    t = scenarios.truth(sc)
+    failed = span({"gen_ai.request.model": t.request_model}, status="ERROR")
+    seen = obs(exception=exception, text="")
+    checks = grade(sc, t, BASE, seen, [failed], metrics=[], metrics_docs="https://x")
+    assert {c.id: c.verdict for c in checks} == {"app.unchanged": "broken", "span.parented": "pass"}
+
+
+CANCELLED = "openai/async-cancelled"
+
+
+def cancelled(spans, probe=None, exception="builtins.TimeoutError"):
+    sc = scenarios.get(CANCELLED)
+    base = BASE | {"exception": "builtins.TimeoutError"}
+    points = [point("gen_ai.client.inference.operation.input_tokens", 9)]
+    seen = obs(probe, exception=exception)
+    return grade(
+        sc, scenarios.truth(sc), base, seen, spans, metrics=points, metrics_docs="https://x"
+    )
+
+
+@pytest.mark.parametrize("status", ["UNSET", "ERROR", "OK"])
+def test_a_cancelled_call_grades_neither_status_nor_values_nor_metrics(status):
+    found = cancelled([span({"gen_ai.request.model": "gpt-5-mini"}, status=status)])
+    assert {c.id: c.verdict for c in found} == {"app.unchanged": "pass", "span.parented": "pass"}
+
+
+def test_a_cancelled_call_whose_span_never_ends_is_lost():
+    probe = {"c" * 16: {"name": "chat", "start_ns": 1, "end_ns": None}}
+    found = by_id(cancelled([], probe))
+    assert found["span.ended"].verdict == "lost" and "span.recorded" not in found
+
+
+def test_a_cancelled_call_with_no_span_is_missing():
+    assert by_id(cancelled([]))["span.recorded"].verdict == "missing"
+
+
+def test_a_cancelled_call_counts_a_span_that_only_its_name_gives_away():
+    # OpenLIT sets a span's attributes when the answer arrives, so a cancelled call's span has none.
+    found = cancelled([span({}, name="chat gpt-5-mini")])
+    assert {c.id: c.verdict for c in found} == {"app.unchanged": "pass", "span.parented": "pass"}
+
+
+def test_a_failed_call_counts_a_span_that_only_its_name_gives_away():
+    sc = scenarios.get("openai/rate-limited")
+    spans = [span({}, name="chat gpt-5-mini", status="ERROR")]
+    found = {c.id: c.verdict for c in grade(sc, scenarios.truth(sc), BASE, obs(), spans)}
+    assert found == {
+        "app.unchanged": "pass",
+        "span.parented": "pass",
+        "error.status": "pass",
+        "error.type": "missing",
+    }
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        span({"http.request.method": "POST"}, name="POST /v1/models/gpt-5-mini"),
+        span({"url.full": "http://x/gpt-5-mini"}, name="POST gpt-5-mini"),
+        span({}, name="POST"),
+        span({}, name="chat gpt-5-mini", span_id=PARENT),
+    ],
+)
+def test_an_http_span_or_the_apps_own_span_is_not_the_llm_span_of_a_cancelled_call(other):
+    assert by_id(cancelled([other]))["span.recorded"].verdict == "missing"
+
+
+def test_a_span_with_llm_attributes_is_the_only_one_graded():
+    # The second span is in another trace. Only the first one is the call's span.
+    marked = span({"gen_ai.request.model": "gpt-5-mini"})
+    found = by_id(cancelled([marked, span({}, name="chat gpt-5-mini", trace="f" * 32)]))
+    assert found["span.parented"].verdict == "pass"
+
+
+def test_an_answered_call_needs_a_span_with_llm_attributes():
+    sc = scenarios.get("openai/basic")
+    found = grade(sc, scenarios.truth(sc), BASE, obs(), [span({}, name="chat gpt-5-mini")])
+    assert by_id(found)["span.recorded"].verdict == "missing"
+
+
+def test_a_cancelled_call_that_returns_to_the_app_is_broken():
+    found = by_id(cancelled([span({"gen_ai.request.model": "gpt-5-mini"})], exception=None))
+    assert found["app.unchanged"].verdict == "broken"
+
+
+@pytest.mark.parametrize(
+    ("value", "verdict"), [("stop", "n/a"), ("length", "n/a"), ("content_filter", "wrong")]
+)
+def test_one_finish_reason_of_two_is_not_graded_on_openinference(value, verdict):
+    # Its convention holds one finish reason for a span, as a string.
+    sc = scenarios.get("openai/stream-n2")
+    attrs = {"llm.model_name": "gpt-5-mini", "llm.finish_reason": value}
+    c = by_id(grade(sc, scenarios.truth(sc), BASE, obs(), [span(attrs)]))["finish_reasons"]
+    assert c.verdict == verdict
+
+
+def test_one_finish_reason_of_two_is_wrong_under_the_genai_name():
+    sc = scenarios.get("openai/stream-n2")
+    t, attrs = honest(sc.id)
+    attrs["gen_ai.response.finish_reasons"] = ["stop"]
+    c = by_id(grade(sc, t, BASE, obs(), [span(attrs)]))["finish_reasons"]
+    assert c.verdict == "wrong"
+
+
+def test_langfuse_names_of_a_responses_usage_are_read():
+    usage = {
+        "input_tokens": 1433,
+        "output_tokens": 307,
+        "input_tokens_details": {"cached_tokens": 1024},
+        "output_tokens_details": {"reasoning_tokens": 128},
+    }
+    attrs = {"langfuse.observation.usage_details": json.dumps(usage)}
+    found = {
+        fact: hit[1]
+        for fact in ("input_tokens", "output_tokens", "cache_read_tokens", "reasoning_tokens")
+        if (hit := lookup(attrs, fact))
+    }
+    assert found == {
+        "input_tokens": 1433,
+        "output_tokens": 307,
+        "cache_read_tokens": 1024,
+        "reasoning_tokens": 128,
+    }
+
+
 def test_instrument_failure_is_inconclusive_not_a_verdict_on_the_library():
     sc = scenarios.get("openai/basic")
     checks = grade(sc, scenarios.truth(sc), BASE, {"instrument_error": "ImportError"}, [])

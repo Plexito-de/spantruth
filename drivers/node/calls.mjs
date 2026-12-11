@@ -42,6 +42,9 @@ function openaiKwargs(plan) {
   if (plan.stream && plan.stream_usage) {
     kw.stream_options = { include_usage: true };
   }
+  if (plan.n > 1) {
+    kw.n = plan.n;
+  }
   return kw;
 }
 
@@ -86,7 +89,7 @@ function responsesEvent(e, seen) {
     seen.response_id = e.response.id;
   } else if (e.type === "response.output_text.delta") {
     seen.text += e.delta;
-  } else if (e.type === "response.completed" && e.response.usage) {
+  } else if (["response.completed", "response.incomplete"].includes(e.type) && e.response.usage) {
     seen.usage = JSON.parse(JSON.stringify(e.response.usage));
   }
 }
@@ -125,7 +128,13 @@ async function readStream(stream, plan, seen, onEvent) {
   }
 }
 
+// The ways into the SDK that this driver can take. The others are calls of the Python SDKs.
+const ENTRYPOINTS = ["create", "with_streaming_response"];
+
 export async function run(plan, baseUrl, seen) {
+  if (!ENTRYPOINTS.includes(plan.entrypoint ?? "create")) {
+    throw new Error(`unsupported entrypoint: ${plan.entrypoint}`);
+  }
   if (plan.provider === "openai") {
     const client = new OpenAI({
       baseURL: baseUrl,

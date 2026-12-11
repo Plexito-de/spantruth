@@ -71,6 +71,8 @@ def _openai_kwargs(sc: Scenario) -> dict:
         kw["stream"] = True
     if sc.stream and sc.stream_usage:
         kw["stream_options"] = {"include_usage": True}
+    if sc.n > 1:
+        kw["n"] = sc.n
     return kw
 
 
@@ -86,7 +88,8 @@ def _anthropic_kwargs(sc: Scenario) -> dict:
 def _openai_result(r: Any, seen: Seen) -> None:
     msg = r.choices[0].message
     seen.text = (msg.content or "") + "".join(t.function.name for t in msg.tool_calls or ())
-    seen.response_id, seen.usage = r.id, r.usage.model_dump()
+    # An OpenAI-compatible server can send `"usage": null`.
+    seen.response_id, seen.usage = r.id, r.usage.model_dump() if r.usage else None
 
 
 def _openai_chunk(c: Any, seen: Seen) -> None:
@@ -110,7 +113,7 @@ def _responses_event(e: Any, seen: Seen) -> None:
         seen.response_id = e.response.id
     elif e.type == "response.output_text.delta":
         seen.text += e.delta
-    elif e.type == "response.completed" and e.response.usage:
+    elif e.type in ("response.completed", "response.incomplete") and e.response.usage:
         seen.usage = e.response.usage.model_dump()
 
 
@@ -132,7 +135,36 @@ def _openai_create(client: Any, sc: Scenario):
     if sc.api == "responses":
         kw: dict = {"model": sc.request_model, "input": PROMPT, "stream": sc.stream}
         return client.responses.create(**kw), None, _responses_event
+    if sc.entrypoint == "with_raw_response":
+        raw = client.chat.completions.with_raw_response.create(**_openai_kwargs(sc))
+        return _parsed(raw), _openai_result, _openai_chunk
     return client.chat.completions.create(**_openai_kwargs(sc)), _openai_result, _openai_chunk
+
+
+def _anthropic_client(sc: Scenario, base_url: str, asynchronous: bool) -> Any:
+    import anthropic
+
+    return (anthropic.AsyncAnthropic if asynchronous else anthropic.Anthropic)(
+        base_url=base_url, api_key="wt-test", max_retries=sc.retries, timeout=10
+    )
+
+
+def _parsed(raw: Any) -> Any:
+    """The answer of a raw call. An app asks for it raw to read a header, such as a rate limit."""
+    raw.headers.get("x-request-id")
+    return raw.parse()
+
+
+def _anthropic_context(client: Any, sc: Scenario, seen: Seen) -> None:
+    """The SDK's stream helper: the text as it comes, then the whole message."""
+    kw = _anthropic_kwargs(sc)
+    del kw["stream"]  # the helper always streams
+    with client.messages.stream(**kw) as stream:
+        for text in stream.text_stream:
+            seen.events += 1
+            seen.text += text
+        message = stream.get_final_message()
+    seen.response_id, seen.usage = message.id, message.usage.model_dump()
 
 
 def _anthropic_result(r: Any, seen: Seen) -> None:
@@ -253,8 +285,74 @@ def _run_bedrock(sc: Scenario, base_url: str, seen: Seen) -> None:
     stream.close()
 
 
+class _SilentProvider:
+    """A provider that takes one request and never answers, inside the app's own event loop.
+
+    `on_request` runs when the first request is there.
+    """
+
+    def __init__(self, on_request: Callable[[], object]) -> None:
+        self._on_request = on_request
+        self.request = b""
+
+    async def __aenter__(self) -> _SilentProvider:
+        self._server = await asyncio.start_server(self._serve, "127.0.0.1", 0)
+        self.url = f"http://127.0.0.1:{self._server.sockets[0].getsockname()[1]}"
+        return self
+
+    async def _serve(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
+        try:
+            head = await reader.readuntil(b"\r\n\r\n")
+            if not self.request:
+                self.request = head
+                self._on_request()
+            while await reader.read(65536):  # until the app hangs up
+                pass
+        except (asyncio.IncompleteReadError, ConnectionError):
+            pass  # the app hung up
+        finally:
+            writer.close()
+
+    async def __aexit__(self, *exc: object) -> None:
+        # Not `wait_closed()`: it waits for every connection, and an app can leave one open.
+        self._server.close()
+
+
+async def _cancellable(sc: Scenario, url: str) -> Any:
+    """The call that a timeout cancels: plain, through the provider's async client."""
+    if sc.provider == "gemini":
+        client = _gemini_client(sc, url)
+        return await client.aio.models.generate_content(
+            model=sc.request_model, contents=GEMINI_PROMPT
+        )
+    if sc.provider == "openai":
+        client = _openai_client(sc, f"{url}/v1", asynchronous=True)
+        return await client.chat.completions.create(**_openai_kwargs(sc))
+    client = _anthropic_client(sc, url, asynchronous=True)
+    return await client.messages.create(**_anthropic_kwargs(sc))
+
+
+async def _run_cancelled(sc: Scenario, seen: Seen) -> None:
+    """The app's timeout ends while the provider still works on the call.
+
+    The timeout has no length: it ends when the request is at the provider. So the call is always
+    under way then, however long the instrumentation takes to start.
+    """
+    loop = asyncio.get_running_loop()
+    async with (
+        asyncio.timeout(None) as limit,
+        _SilentProvider(lambda: limit.reschedule(loop.time())) as provider,
+    ):
+        result = await _cancellable(sc, provider.url)
+    # Only an instrumentation that swallowed the cancellation gets here.
+    seen.text = f"the cancelled call returned {type(result).__name__}"
+
+
 def run(sc: Scenario, base_url: str, seen: Seen) -> None:
     """Run one scenario the way an application would. Exceptions propagate to the caller."""
+    if sc.entrypoint == "cancelled":
+        asyncio.run(_run_cancelled(sc, seen))
+        return
     if sc.calls:
         if sc.concurrent:
             asyncio.run(_gather(sc, base_url, seen))
@@ -284,13 +382,20 @@ def run(sc: Scenario, base_url: str, seen: Seen) -> None:
             return
         result, on_result, on_event = _openai_create(client, sc)
     else:
-        import anthropic
-
-        client = anthropic.Anthropic(
-            base_url=base_url, api_key="wt-test", max_retries=sc.retries, timeout=10
-        )
-        result = client.messages.create(**_anthropic_kwargs(sc))
+        client = _anthropic_client(sc, base_url, asynchronous=False)
+        if sc.entrypoint == "stream_context":
+            _anthropic_context(client, sc, seen)
+            return
+        kw = _anthropic_kwargs(sc)
+        if sc.entrypoint == "messages_generator":
+            kw["messages"] = (message for message in PROMPT)
+        if sc.entrypoint == "with_raw_response":
+            result = _parsed(client.messages.with_raw_response.create(**kw))
+        else:
+            result = client.messages.create(**kw)
         on_result, on_event = _anthropic_result, _anthropic_event
+        if sc.entrypoint == "next":
+            on_event(next(result), seen)
     if not sc.stream:
         on_result(result, seen)
         return
@@ -322,11 +427,7 @@ async def _run_async(sc: Scenario, base_url: str, seen: Seen) -> None:
         pending, on_result, on_event = _openai_create(client, sc)
         result = await pending
     else:
-        import anthropic
-
-        client = anthropic.AsyncAnthropic(
-            base_url=base_url, api_key="wt-test", max_retries=sc.retries, timeout=10
-        )
+        client = _anthropic_client(sc, base_url, asynchronous=True)
         result = await client.messages.create(**_anthropic_kwargs(sc))
         on_result, on_event = _anthropic_result, _anthropic_event
     if not sc.stream:
