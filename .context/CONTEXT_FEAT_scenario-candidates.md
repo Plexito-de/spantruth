@@ -128,12 +128,6 @@ The span shows request parameters the app never sent.
 - **Agent spans.** `tokens.single-report` has no filter for them. Newer conventions allow the same
   tokens on an agent span and an inference span, so the `vercel-ai` double-span cells need a review.
 
-## Housekeeping found on the way
-
-- [openinference#1134](https://github.com/Arize-ai/openinference/issues/1134) is closed. **Ran:**
-  `openai/async-stream-helper` passes on 0.1.79. Four `known_issues.toml` entries can become
-  `fixed-upstream`.
-
 ## Related Context
 
 - [The landscape around testing LLM telemetry values](CONTEXT_llm_telemetry_testing_landscape.md)
