@@ -505,6 +505,13 @@ def test_the_pinned_report_links_each_library_page_and_loads_no_badge():
     assert "src=" not in page
 
 
+def test_a_long_word_in_a_list_wraps_so_a_phone_does_not_scroll_sideways():
+    # A library's note holds names and addresses without a space. One of them made the report 852
+    # pixels wide on a phone of 412.
+    rules_for_li = re.findall(r"(?:^|})li{([^}]*)}", site.CSS, re.MULTILINE)
+    assert any("overflow-wrap:anywhere" in rule for rule in rules_for_li)
+
+
 def test_the_sitemap_lists_each_library_page_and_the_span_checker():
     xml = site.sitemap(["lib", "other"])
     for path in ("spans.html", "libraries/lib.html", "libraries/other.html"):

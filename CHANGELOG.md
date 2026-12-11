@@ -49,6 +49,7 @@ All notable changes to this project are documented here. The format follows
   `error.type`.
 - The fixes page and each library's page list an upstream thread one time, also when several
   checks link to it.
+- On a phone, the report no longer scrolls sideways: a long word in a library's note now wraps.
 
 ## [0.8.1] - 2026-12-08
 

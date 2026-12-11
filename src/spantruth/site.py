@@ -77,7 +77,8 @@ section h2{margin:0 0 6px}.id{color:var(--muted);font-weight:400;font-size:14px;
 .num{white-space:nowrap;text-align:right}
 pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 14px;
 overflow-x:auto}pre code{font-size:14px}pre.wrap-code{white-space:pre-wrap;
-overflow-wrap:anywhere}.libs li{margin:10px 0;overflow-wrap:anywhere}
+overflow-wrap:anywhere}
+li{overflow-wrap:anywhere}.libs li{margin:10px 0}
 @media (max-width:640px){.stack table,.stack tbody,.stack tr,.stack th,.stack td{display:block}
 .stack thead{display:none}.stack tr{border-bottom:1px solid var(--line);padding:8px 0}
 .stack th,.stack td{border:0;padding:2px 12px}.stack td[data-label]::before{

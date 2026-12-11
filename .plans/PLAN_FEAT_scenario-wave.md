@@ -158,8 +158,8 @@ Written before the first run, from the planted faults in `reference.py`:
 3. The reference instrumentation, until `control-honest` passes.
 4. All subjects on the new scenarios. Read each red cell. Add the public reports to `known_issues.toml`.
 5. Docs: `CHANGELOG.md`, `README.md`, `docs/how-it-works.md`, `docs/scenario-pack.md`, `PLAN.md`.
-6. Before the push: report to Sentry that `anthropic/messages-generator` raises in the app, and link the
-   report in `known_issues.toml`.
+6. Open: Sentry raises in the app on `anthropic/messages-generator`, and a search on 2026-12-11 found no
+   public report of it. Link one in `known_issues.toml` when there is one.
 
 ## Results
 
