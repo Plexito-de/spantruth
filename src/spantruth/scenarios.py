@@ -291,6 +291,47 @@ def _openai() -> list[Scenario]:
             stream=True,
             entrypoint="with_streaming_response",
         ),
+        sc(
+            "stream-n2",
+            "Two choices in one stream",
+            "one of two finish reasons lost",
+            oa.choice_chunks(
+                id="chatcmpl-wt-n2",
+                model=OPENAI_SERVED,
+                choices=((PARTS, "stop"), (("Paris", " is the"), "length")),
+                prompt=1381,
+                completion_tokens=467,
+            ),
+            stream=True,
+            n=2,
+        ),
+        sc(
+            "stream-error-chunk",
+            "The provider fails mid-stream, after HTTP 200",
+            "an error in the stream recorded as a success, or a span that never ends",
+            oa.chunks(
+                id="chatcmpl-wt-errchunk",
+                prompt=1451,
+                completion_tokens=337,
+                error_after=3,
+                **stream,
+            ),
+            stream=True,
+        ),
+        sc(
+            "responses-incomplete",
+            "Responses API stream cut off by the token limit",
+            "usage read from response.completed only",
+            oa.incomplete_response(
+                id="resp_wt_incomplete",
+                model=OPENAI_SERVED,
+                parts=PARTS,
+                input_tokens=1433,
+                output_tokens=307,
+            ),
+            stream=True,
+            api="responses",
+        ),
     ]
 
 
@@ -338,6 +379,18 @@ def _compat() -> list[Scenario]:
             "a crash or an invented cache count when prompt_tokens_details is null",
             oa.completion(
                 id="chatcmpl-wt-cnull", prompt=1213, completion_tokens=277, details="null", **body
+            ),
+        ),
+        sc(
+            "null-usage",
+            "OpenAI-compatible server, usage sent as null",
+            "a crash, an error status or an invented count when the answer has no usage",
+            oa.completion(
+                id="chatcmpl-wt-cnousage",
+                prompt=1259,
+                completion_tokens=281,
+                null_usage=True,
+                **body,
             ),
         ),
         sc(
@@ -646,6 +699,120 @@ def _anthropic() -> list[Scenario]:
             ),
             stream=True,
         ),
+        sc(
+            "stream-usage-grows",
+            "Input tokens that grow during the stream",
+            "the first input count kept after a web fetch adds a page to the prompt",
+            an.events(
+                id="msg_wt_grows",
+                input_tokens=2687,
+                grown_input=10691,
+                output_tokens=521,
+                **stream,
+            ),
+            stream=True,
+        ),
+    ]
+
+
+def _entrypoints() -> list[Scenario]:
+    """Ways into the SDK other than a plain `create`, on ordinary answers.
+
+    An instrumentation wraps the SDK's functions, so each way in can pass around the wrapper, or
+    meet a wrapper that does not behave like the object it replaces.
+    """
+    said = "The capital of France is Paris."
+
+    def openai(name: str, title: str, catches: str, response: Response, **kw: Any) -> Scenario:
+        return Scenario(
+            f"openai/{name}", "openai", title, OPENAI_MODEL, response, catches=catches, **kw
+        )
+
+    def anthropic(name: str, title: str, catches: str, response: Response, **kw: Any) -> Scenario:
+        return Scenario(
+            f"anthropic/{name}",
+            "anthropic",
+            title,
+            ANTHROPIC_MODEL,
+            response,
+            catches=catches,
+            **kw,
+        )
+
+    def gemini(name: str, title: str, catches: str, response: Response, **kw: Any) -> Scenario:
+        return Scenario(
+            f"gemini/{name}", "gemini", title, GEMINI_MODEL, response, catches=catches, **kw
+        )
+
+    body: _Body = {"model": OPENAI_SERVED, "text": said, "finish": "stop"}
+    stream: _Stream = {"model": OPENAI_SERVED, "parts": PARTS, "finish": "stop"}
+    abody: _AnBody = {"model": ANTHROPIC_SERVED, "text": said, "stop": "end_turn"}
+    astream: _AnStream = {"model": ANTHROPIC_SERVED, "parts": PARTS, "stop": "end_turn"}
+    gbody: _Body = {"model": GEMINI_SERVED, "text": said, "finish": "STOP"}
+    cancelled: dict[str, Any] = {
+        "title": "The app's timeout cancels the call (async)",
+        "catches": "a span that never ends, or a cancellation that the app does not get",
+        "entrypoint": "cancelled",
+        "asynchronous": True,
+    }
+    return [
+        openai(
+            "raw-stream",
+            "Stream read through with_raw_response",
+            "nothing recorded when the app also reads the response headers",
+            oa.chunks(id="chatcmpl-wt-raw", prompt=2161, completion_tokens=331, **stream),
+            stream=True,
+            entrypoint="with_raw_response",
+        ),
+        anthropic(
+            "raw",
+            "One call through with_raw_response",
+            "nothing recorded when the app also reads the response headers",
+            an.message(id="msg_wt_raw", input_tokens=1283, output_tokens=239, **abody),
+            entrypoint="with_raw_response",
+        ),
+        anthropic(
+            "stream-context",
+            "Text read from messages.stream()",
+            "nothing recorded through the SDK's stream helper",
+            an.events(id="msg_wt_context", input_tokens=2203, output_tokens=443, **astream),
+            stream=True,
+            entrypoint="stream_context",
+        ),
+        anthropic(
+            "stream-next",
+            "Stream whose first event the app takes with next()",
+            "a wrapper around the stream that is not an iterator",
+            an.events(id="msg_wt_next", input_tokens=2221, output_tokens=449, **astream),
+            stream=True,
+            entrypoint="next",
+        ),
+        anthropic(
+            "messages-generator",
+            "Messages passed as a generator",
+            "a generator that the library consumes before the SDK can read it",
+            an.message(id="msg_wt_generator", input_tokens=1229, output_tokens=251, **abody),
+            entrypoint="messages_generator",
+        ),
+        openai(
+            "async-cancelled",
+            response=oa.completion(
+                id="chatcmpl-wt-cancelled", prompt=1151, completion_tokens=257, **body
+            ),
+            **cancelled,
+        ),
+        anthropic(
+            "async-cancelled",
+            response=an.message(
+                id="msg_wt_cancelled", input_tokens=1151, output_tokens=257, **abody
+            ),
+            **cancelled,
+        ),
+        gemini(
+            "async-cancelled",
+            response=ge.response(id="wt-gemini-cancelled", prompt=1151, candidates=257, **gbody),
+            **cancelled,
+        ),
     ]
 
 
@@ -859,6 +1026,12 @@ def _gemini() -> list[Scenario]:
             ge.chunks(id="wt-gemini-drop", prompt=1439, candidates=307, drop_after=2, **stream),
             stream=True,
         ),
+        sc(
+            "tool-use-prompt",
+            "Tokens that Google's own tools add to the prompt",
+            "toolUsePromptTokenCount left out of input tokens",
+            ge.response(id="wt-gemini-tooluse", prompt=1217, candidates=283, tool_use=613, **body),
+        ),
     ]
 
 
@@ -963,6 +1136,33 @@ def _bedrock() -> list[Scenario]:
             ),
             stream=True,
         ),
+        sc(
+            "cache-hit",
+            "Prompt cache read and write",
+            "cache tokens left out of input",
+            br.response(
+                text="The capital of France is Paris.",
+                stop="end_turn",
+                input_tokens=1237,
+                output_tokens=269,
+                cache_read=4111,
+                cache_write=1031,
+            ),
+        ),
+        sc(
+            "stream-cache-hit",
+            "Prompt cache read and write, streamed",
+            "cache tokens left out of input in a stream",
+            br.events(
+                parts=PARTS,
+                stop="end_turn",
+                input_tokens=1553,
+                output_tokens=433,
+                cache_read=5171,
+                cache_write=823,
+            ),
+            stream=True,
+        ),
     ]
 
 
@@ -1034,6 +1234,7 @@ SCENARIOS: dict[str, Scenario] = {
     + _compat()
     + _recorded()
     + _plans()
+    + _entrypoints()
 }
 
 
@@ -1070,6 +1271,8 @@ def by_key(key: str) -> Scenario:
 
 
 def truth(scenario: Scenario) -> Truth:
+    if scenario.entrypoint == "cancelled":
+        return Truth(request_model=scenario.request_model, cancelled=True)
     if scenario.calls:
         one = [
             replace(

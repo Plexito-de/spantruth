@@ -22,6 +22,8 @@ SUBJECTS = paths.data("subjects")
 NODE_DRIVER = paths.data("drivers") / "node"
 # The providers that drivers/node/calls.mjs can call. Another provider has no Node client yet.
 NODE_PROVIDERS = ("openai", "anthropic")
+# The ways into the SDK that it can take. The others are calls of the Python SDKs.
+NODE_ENTRYPOINTS = ("create", "with_streaming_response")
 DRIVERS = ("python", "node")
 # Part of the environment cache key. Raise it when the content of an environment changes, so no
 # environment built the old way is reused. 2: the driver comes from PYTHONPATH, not an install.
@@ -73,10 +75,16 @@ class Subject:
         return dict(self.content[mode]) | {"SPANTRUTH_CONTENT": mode}
 
     def supports(self, scenario_id: str) -> bool:
-        """True when this subject runs the scenario: its provider, and its list if it has one."""
-        if scenarios.get(scenario_id).provider not in self.providers:
+        """True when this subject runs the scenario: its provider, and its list if it has one.
+
+        A subject without a list runs the scenarios that its driver can call.
+        """
+        sc = scenarios.get(scenario_id)
+        if sc.provider not in self.providers:
             return False
-        return not self.app or scenario_id in self.scenarios
+        if self.app:
+            return scenario_id in self.scenarios
+        return self.driver != "node" or sc.entrypoint in NODE_ENTRYPOINTS
 
 
 def base() -> dict:

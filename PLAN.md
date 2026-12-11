@@ -34,6 +34,12 @@ Candidates for new scenarios and bug classes are in
   The semantic-conventions pin stays at `6fd0d76` until the libraries adopt `interrupted`. Open: the
   npm package is staged in `npm/` and not published, and the adopters list waits for
   openinference#4494.
+- **2026-12-11.** [Twelve more bug shapes](.plans/PLAN_FEAT_scenario-wave.md), as 16 scenarios: 102 in
+  all. From E3 they close the SDK helpers and the usage that grows in `message_delta`, and they add
+  cancelled calls, an error inside a stream, two choices, a null usage, Gemini's tool-use prompt and
+  the Bedrock prompt cache. Open: four bug classes that need a ruling
+  ([candidates](.context/CONTEXT_FEAT_scenario-candidates.md#proposed-new-classes)), and a failed
+  Responses status.
 
 ## The goal
 

@@ -9,7 +9,7 @@ from typing import Any
 
 import pytest
 
-from spantruth import driver, scenarios
+from spantruth import driver, scenarios, subjects
 from spantruth.mockserver import MockServer
 from spantruth.receiver import Receiver
 
@@ -30,6 +30,14 @@ EXPECTED_EXCEPTION_DIFFS: dict[str, tuple[str, str]] = {
         "openai.TypeError",
     ),
 }
+
+
+# The scenarios that the Node driver can call, as a Node subject would run them.
+NODE_IDS = [
+    sid
+    for sid, sc in scenarios.SCENARIOS.items()
+    if sc.provider in subjects.NODE_PROVIDERS and sc.entrypoint in subjects.NODE_ENTRYPOINTS
+]
 
 
 def _strip_nulls(obj: Any) -> Any:
@@ -71,8 +79,8 @@ def test_scenarios_json_matches_registered_scenarios():
 def test_node_driver_baseline_parity():
     single_call_ids = [
         sid
-        for sid, sc in scenarios.SCENARIOS.items()
-        if sc.provider in ("openai", "anthropic") and (len(sc.responses) == 1 or sc.retries > 0)
+        for sid in NODE_IDS
+        if len(scenarios.get(sid).responses) == 1 or scenarios.get(sid).retries > 0
     ]
     with MockServer() as node_mock, tempfile.NamedTemporaryFile(suffix=".json") as tmp:
         proc = subprocess.run(

@@ -8,10 +8,47 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- 16 scenarios, from 86 to 102, each from a bug that somebody reported in public or that a probe of
+  the released libraries found.
+  - Ways into the SDK: `openai/raw-stream` and `anthropic/raw` call through `with_raw_response`,
+    `anthropic/stream-context` reads `messages.stream()`, `anthropic/stream-next` takes the first event
+    with `next()`, and `anthropic/messages-generator` passes the messages as a generator.
+  - A timeout: `openai/async-cancelled`, `anthropic/async-cancelled` and `gemini/async-cancelled` cancel
+    the call while the provider works on it. They grade the app's exception, and whether the span ends.
+  - What the provider sends: `openai/stream-error-chunk` fails after HTTP 200, `openai/stream-n2` has
+    two choices, `openai/responses-incomplete` hits the token limit, `openai/compat-null-usage` sends no
+    usage, `anthropic/stream-usage-grows` ends with a larger input count than it starts with,
+    `gemini/tool-use-prompt` adds the tokens of Google's own tools, and `bedrock/cache-hit` and
+    `bedrock/stream-cache-hit` read and write the prompt cache.
+- The call plan has a new key, `n`: the number of choices that the app asks for. The `entrypoint` key has
+  five new values, and the truth has a new key, `cancelled`. See
+  [the scenario pack](docs/scenario-pack.md).
+- The checks read the token counts that Langfuse records for the OpenAI Responses API.
+- The report links 15 more public reports to the findings that they explain, some of them on older
+  scenarios.
 - The nightly run posts each new entry of the
   [changes feed](https://plexito-de.github.io/spantruth/feed.xml) to the project's Bluesky account,
   [@spantruth.bsky.social](https://bsky.app/profile/spantruth.bsky.social). It posts at most 3 entries
   a run, oldest first, and never an entry it posted before.
+
+### Changed
+
+- When an instrumentation makes a good call raise in the app, the cell is graded on that alone
+  (`app.unchanged`). Its span is right to say that the call failed, so no status, value or metric check
+  runs.
+- The `input_tokens` rule names Gemini's tool-use prompt tokens and Bedrock's cache tokens.
+- An OpenInference span with one finish reason, for a call with several choices, is not graded on it:
+  its convention holds one.
+- The pytest plugin refuses the cancelled calls, as it does the content scenarios. Use `spantruth run`.
+
+### Fixed
+
+- `span.recorded` said that no span arrived when a library sets its attributes only after the
+  answer. On a call that got no answer, the checks now also count a span that is named after the
+  model. The three `*/rate-limited` cells of OpenLIT now show what its span lacks, which is
+  `error.type`.
+- The fixes page and each library's page list an upstream thread one time, also when several
+  checks link to it.
 
 ## [0.8.1] - 2026-12-08
 

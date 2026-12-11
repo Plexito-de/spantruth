@@ -17,7 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from types import TracebackType
 from typing import cast
 
-from . import scenarios, wire_bedrock
+from . import scenarios, wire_anthropic, wire_bedrock
 from .model import Event, Response, Scenario
 
 
@@ -114,6 +114,13 @@ class _Handler(BaseHTTPRequestHandler):
             self._json(404, {"message": problem}, headers)
             return
         self.owner.record(sc.id, self.path, request)
+        if sc.entrypoint == "messages_generator" and json.loads(request).get("messages") == []:
+            # As the API answers. A library that consumes the app's generator sends an empty list.
+            refusal = wire_anthropic.error(
+                400, "invalid_request_error", "messages: at least one message is required"
+            )
+            self._json(refusal.status, refusal.document)
+            return
         retry_header = self.headers.get("x-stainless-retry-count")
         retry_count = (
             int(retry_header) if retry_header is not None and retry_header.isdigit() else None

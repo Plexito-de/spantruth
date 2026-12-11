@@ -63,13 +63,23 @@ PRICED: dict[str, frozenset[str]] = {
             # The per-modality parts of the counts above. Text bills at the counts' rates; audio
             # has its own input rate on some models, so it stays unpriced.
             "promptTokensDetails.TEXT",
+            # Outside promptTokenCount, at the input rate.
+            "toolUsePromptTokenCount",
+            "toolUsePromptTokensDetails.TEXT",
             "cacheTokensDetails.TEXT",
             "candidatesTokensDetails.TEXT",
         }
     ),
-    # Bedrock Converse. The cache counts stay unpriced until a scenario sends them and its truth
-    # decides how they relate to `inputTokens`.
-    "bedrock": frozenset({"inputTokens", "outputTokens", "totalTokens"}),
+    "bedrock": frozenset(
+        {
+            "inputTokens",
+            "outputTokens",
+            "totalTokens",
+            # Outside inputTokens, each at its own rate.
+            "cacheReadInputTokens",
+            "cacheWriteInputTokens",
+        }
+    ),
 }
 # Azure OpenAI bills the Chat Completions usage fields, at the deployment's rates.
 PRICED["azure"] = PRICED["openai"]

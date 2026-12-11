@@ -1,6 +1,8 @@
 # Scenario and bug class candidates
 
-Researched on 2026-12-11. Nothing in this file is implemented yet. Each claim says how it is known:
+Researched on 2026-12-11. Candidates 1, 3 to 9 and 11 to 14 are scenarios since the same day: the
+[plan](../.plans/PLAN_FEAT_scenario-wave.md) holds the decisions and what each library does. Candidates 2 and 10
+are held, 15 is dropped, and the four classes below are proposals. Each claim says how it is known:
 
 - **Ran**: run on 2026-12-11 with a patched copy of spantruth 0.8.1, on the latest releases. 126 probe
   scenarios, 10 libraries, 1,093 cells.
@@ -20,7 +22,7 @@ Strongest first. The scenario IDs are proposals.
 
 | # | Scenario | Class | What goes wrong | Public report |
 | --- | --- | --- | --- | --- |
-| 1 | `*/async-cancelled`: the app's timeout cancels the call | ST10, ST01 | **Ran alone.** With MLflow on, the timed-out Anthropic call returns `None` to the app and no `TimeoutError` is raised. **Ran:** Gemini does the same. The span never ends in OpenLLMetry, MLflow, Sentry (OpenAI, Anthropic), Langfuse (OpenAI) and ddtrace (Anthropic). OpenLIT records none (Anthropic, Gemini). | [mlflow#27773](https://github.com/mlflow/mlflow/pull/27773) open PR, [openllmetry#4576](https://github.com/traceloop/openllmetry/issues/4576) open |
+| 1 | `*/async-cancelled`: the app's timeout cancels the call | ST10, ST01 | **Ran alone.** With MLflow on, the timed-out Anthropic call returns `None` to the app and no `TimeoutError` is raised. **Ran:** Gemini does the same. The span never ends in OpenLLMetry, MLflow, Sentry (OpenAI, Anthropic), Langfuse (OpenAI) and ddtrace (Anthropic). OpenLIT ends its span, which carries no attributes. | [mlflow#27773](https://github.com/mlflow/mlflow/pull/27773) open PR, [openllmetry#4576](https://github.com/traceloop/openllmetry/issues/4576) open |
 | 2 | `openai/responses-failed`, plain and streamed | ST07 | **Ran.** The provider answers HTTP 200 with `status: failed`. Plain: 6 of 9 libraries report no error (OpenLLMetry, Logfire, Langfuse, Sentry, ddtrace, MLflow). Streamed: the same six and OpenLIT. The SDK does not raise, so decide first that a failed status is an error. OpenTelemetry and OpenInference treat it as one. | [openinference#4237](https://github.com/Arize-ai/openinference/issues/4237) closed, fixed there |
 | 3 | `openai/stream-error-chunk` | ST07, ST01 | **Ran.** An error arrives mid-stream and the SDK raises. OpenLLMetry says OK, Langfuse reports no error, and the span never ends in OpenLIT and Sentry. | Related: [otel-genai#1189](https://github.com/open-telemetry/opentelemetry-python-genai/issues/1189) open |
 | 4 | `gemini/tool-use-prompt` | ST05 | **Ran.** `toolUsePromptTokenCount` is missing from the input count in OpenTelemetry, OpenLLMetry, OpenLIT, Logfire and MLflow. | [mlflow#27344](https://github.com/mlflow/mlflow/issues/27344) closed, [fix merged](https://github.com/mlflow/mlflow/pull/27484), not in 3.18.1. [dd-trace-py#20783](https://github.com/DataDog/dd-trace-py/issues/20783) closed |

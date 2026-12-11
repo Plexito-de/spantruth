@@ -46,3 +46,5 @@
 "openai/stream-early-exit-with" = { "span.ended" = "lost" }
 "openai/stream-no-usage" = { "metric.output_tokens" = "wrong", "output_tokens" = "wrong" }
 "openai/stream-reasoning" = { "metric.output_tokens" = "wrong" }
+"openai/compat-null-usage" = { "metric.output_tokens" = "wrong", "output_tokens" = "wrong" }
+"openai/stream-error-chunk" = { "error.status" = "wrong", "error.type" = "missing" }

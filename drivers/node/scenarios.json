@@ -11,7 +11,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/stream": {
     "id": "openai/stream",
@@ -25,7 +26,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/stream-early-exit": {
     "id": "openai/stream-early-exit",
@@ -39,7 +41,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/cache-hit": {
     "id": "openai/cache-hit",
@@ -53,7 +56,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/stream-cache-hit": {
     "id": "openai/stream-cache-hit",
@@ -67,7 +71,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/cache-write": {
     "id": "openai/cache-write",
@@ -81,7 +86,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/stream-cache-write": {
     "id": "openai/stream-cache-write",
@@ -95,7 +101,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/stream-no-usage": {
     "id": "openai/stream-no-usage",
@@ -109,7 +116,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/tool-call": {
     "id": "openai/tool-call",
@@ -123,7 +131,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/stream-tool-call": {
     "id": "openai/stream-tool-call",
@@ -137,7 +146,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/rate-limited": {
     "id": "openai/rate-limited",
@@ -151,7 +161,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/retry-429": {
     "id": "openai/retry-429",
@@ -165,7 +176,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 2
+    "retries": 2,
+    "n": 1
   },
   "openai/stream-dropped": {
     "id": "openai/stream-dropped",
@@ -179,7 +191,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/reasoning": {
     "id": "openai/reasoning",
@@ -193,7 +206,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/stream-reasoning": {
     "id": "openai/stream-reasoning",
@@ -207,7 +221,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/stream-helper": {
     "id": "openai/stream-helper",
@@ -221,7 +236,53 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "with_streaming_response",
-    "retries": 0
+    "retries": 0,
+    "n": 1
+  },
+  "openai/stream-n2": {
+    "id": "openai/stream-n2",
+    "provider": "openai",
+    "request_model": "gpt-5-mini",
+    "stream": true,
+    "stream_usage": true,
+    "tools": false,
+    "read_events": null,
+    "with_block": false,
+    "asynchronous": false,
+    "api": "chat",
+    "entrypoint": "create",
+    "retries": 0,
+    "n": 2
+  },
+  "openai/stream-error-chunk": {
+    "id": "openai/stream-error-chunk",
+    "provider": "openai",
+    "request_model": "gpt-5-mini",
+    "stream": true,
+    "stream_usage": true,
+    "tools": false,
+    "read_events": null,
+    "with_block": false,
+    "asynchronous": false,
+    "api": "chat",
+    "entrypoint": "create",
+    "retries": 0,
+    "n": 1
+  },
+  "openai/responses-incomplete": {
+    "id": "openai/responses-incomplete",
+    "provider": "openai",
+    "request_model": "gpt-5-mini",
+    "stream": true,
+    "stream_usage": true,
+    "tools": false,
+    "read_events": null,
+    "with_block": false,
+    "asynchronous": false,
+    "api": "responses",
+    "entrypoint": "create",
+    "retries": 0,
+    "n": 1
   },
   "anthropic/basic": {
     "id": "anthropic/basic",
@@ -235,7 +296,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/stream": {
     "id": "anthropic/stream",
@@ -249,7 +311,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/stream-early-exit": {
     "id": "anthropic/stream-early-exit",
@@ -263,7 +326,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/cache-hit": {
     "id": "anthropic/cache-hit",
@@ -277,7 +341,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/stream-cache-hit": {
     "id": "anthropic/stream-cache-hit",
@@ -291,7 +356,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/stream-cache-cumulative": {
     "id": "anthropic/stream-cache-cumulative",
@@ -305,7 +371,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/cache-1h": {
     "id": "anthropic/cache-1h",
@@ -319,7 +386,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/stream-cache-1h": {
     "id": "anthropic/stream-cache-1h",
@@ -333,7 +401,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/stream-error-event": {
     "id": "anthropic/stream-error-event",
@@ -347,7 +416,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/tool-call": {
     "id": "anthropic/tool-call",
@@ -361,7 +431,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/stream-tool-call": {
     "id": "anthropic/stream-tool-call",
@@ -375,7 +446,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/rate-limited": {
     "id": "anthropic/rate-limited",
@@ -389,7 +461,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/retry-429": {
     "id": "anthropic/retry-429",
@@ -403,7 +476,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 2
+    "retries": 2,
+    "n": 1
   },
   "anthropic/stream-dropped": {
     "id": "anthropic/stream-dropped",
@@ -417,7 +491,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/thinking": {
     "id": "anthropic/thinking",
@@ -431,7 +506,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/stream-thinking": {
     "id": "anthropic/stream-thinking",
@@ -445,7 +521,23 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
+  },
+  "anthropic/stream-usage-grows": {
+    "id": "anthropic/stream-usage-grows",
+    "provider": "anthropic",
+    "request_model": "claude-sonnet-5-5",
+    "stream": true,
+    "stream_usage": true,
+    "tools": false,
+    "read_events": null,
+    "with_block": false,
+    "asynchronous": false,
+    "api": "chat",
+    "entrypoint": "create",
+    "retries": 0,
+    "n": 1
   },
   "openai/stream-early-exit-with": {
     "id": "openai/stream-early-exit-with",
@@ -459,7 +551,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/stream-early-exit-with": {
     "id": "anthropic/stream-early-exit-with",
@@ -473,7 +566,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/async-basic": {
     "id": "openai/async-basic",
@@ -487,7 +581,8 @@
     "asynchronous": true,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/async-stream": {
     "id": "openai/async-stream",
@@ -501,7 +596,8 @@
     "asynchronous": true,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/async-stream-early-exit": {
     "id": "openai/async-stream-early-exit",
@@ -515,7 +611,8 @@
     "asynchronous": true,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/async-stream-dropped": {
     "id": "openai/async-stream-dropped",
@@ -529,7 +626,8 @@
     "asynchronous": true,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/async-stream-helper": {
     "id": "openai/async-stream-helper",
@@ -543,7 +641,8 @@
     "asynchronous": true,
     "api": "chat",
     "entrypoint": "with_streaming_response",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/async-basic": {
     "id": "anthropic/async-basic",
@@ -557,7 +656,8 @@
     "asynchronous": true,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/async-stream": {
     "id": "anthropic/async-stream",
@@ -571,7 +671,8 @@
     "asynchronous": true,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/async-stream-early-exit": {
     "id": "anthropic/async-stream-early-exit",
@@ -585,7 +686,8 @@
     "asynchronous": true,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/async-stream-error-event": {
     "id": "anthropic/async-stream-error-event",
@@ -599,7 +701,8 @@
     "asynchronous": true,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/async-stream-dropped": {
     "id": "anthropic/async-stream-dropped",
@@ -613,7 +716,8 @@
     "asynchronous": true,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/content-off": {
     "id": "openai/content-off",
@@ -627,7 +731,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/content-on": {
     "id": "openai/content-on",
@@ -641,7 +746,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/stream-content-off": {
     "id": "openai/stream-content-off",
@@ -655,7 +761,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/stream-content-on": {
     "id": "openai/stream-content-on",
@@ -669,7 +776,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/content-off": {
     "id": "anthropic/content-off",
@@ -683,7 +791,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/content-on": {
     "id": "anthropic/content-on",
@@ -697,7 +806,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/stream-content-off": {
     "id": "anthropic/stream-content-off",
@@ -711,7 +821,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/stream-content-on": {
     "id": "anthropic/stream-content-on",
@@ -725,7 +836,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "gemini/basic": {
     "id": "gemini/basic",
@@ -739,7 +851,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "gemini/stream": {
     "id": "gemini/stream",
@@ -753,7 +866,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "gemini/stream-early-exit": {
     "id": "gemini/stream-early-exit",
@@ -767,7 +881,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "gemini/thinking": {
     "id": "gemini/thinking",
@@ -781,7 +896,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "gemini/stream-thinking": {
     "id": "gemini/stream-thinking",
@@ -795,7 +911,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "gemini/cache-hit": {
     "id": "gemini/cache-hit",
@@ -809,7 +926,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "gemini/stream-cache-hit": {
     "id": "gemini/stream-cache-hit",
@@ -823,7 +941,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "gemini/rate-limited": {
     "id": "gemini/rate-limited",
@@ -837,7 +956,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "gemini/stream-dropped": {
     "id": "gemini/stream-dropped",
@@ -851,7 +971,23 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
+  },
+  "gemini/tool-use-prompt": {
+    "id": "gemini/tool-use-prompt",
+    "provider": "gemini",
+    "request_model": "gemini-3.5-flash-lite",
+    "stream": false,
+    "stream_usage": true,
+    "tools": false,
+    "read_events": null,
+    "with_block": false,
+    "asynchronous": false,
+    "api": "chat",
+    "entrypoint": "create",
+    "retries": 0,
+    "n": 1
   },
   "azure/basic": {
     "id": "azure/basic",
@@ -865,7 +1001,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "azure/stream": {
     "id": "azure/stream",
@@ -879,7 +1016,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "gemini/async-basic": {
     "id": "gemini/async-basic",
@@ -893,7 +1031,8 @@
     "asynchronous": true,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "gemini/async-stream": {
     "id": "gemini/async-stream",
@@ -907,7 +1046,8 @@
     "asynchronous": true,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "gemini/async-stream-early-exit": {
     "id": "gemini/async-stream-early-exit",
@@ -921,7 +1061,8 @@
     "asynchronous": true,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "gemini/async-stream-dropped": {
     "id": "gemini/async-stream-dropped",
@@ -935,7 +1076,8 @@
     "asynchronous": true,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "azure/async-basic": {
     "id": "azure/async-basic",
@@ -949,7 +1091,8 @@
     "asynchronous": true,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "azure/async-stream": {
     "id": "azure/async-stream",
@@ -963,7 +1106,8 @@
     "asynchronous": true,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "bedrock/basic": {
     "id": "bedrock/basic",
@@ -977,7 +1121,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "bedrock/stream": {
     "id": "bedrock/stream",
@@ -991,7 +1136,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "bedrock/stream-early-exit": {
     "id": "bedrock/stream-early-exit",
@@ -1005,7 +1151,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "bedrock/rate-limited": {
     "id": "bedrock/rate-limited",
@@ -1019,7 +1166,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "bedrock/stream-dropped": {
     "id": "bedrock/stream-dropped",
@@ -1033,7 +1181,38 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
+  },
+  "bedrock/cache-hit": {
+    "id": "bedrock/cache-hit",
+    "provider": "bedrock",
+    "request_model": "amazon.nova-2-lite-v1:0",
+    "stream": false,
+    "stream_usage": true,
+    "tools": false,
+    "read_events": null,
+    "with_block": false,
+    "asynchronous": false,
+    "api": "chat",
+    "entrypoint": "create",
+    "retries": 0,
+    "n": 1
+  },
+  "bedrock/stream-cache-hit": {
+    "id": "bedrock/stream-cache-hit",
+    "provider": "bedrock",
+    "request_model": "amazon.nova-2-lite-v1:0",
+    "stream": true,
+    "stream_usage": true,
+    "tools": false,
+    "read_events": null,
+    "with_block": false,
+    "asynchronous": false,
+    "api": "chat",
+    "entrypoint": "create",
+    "retries": 0,
+    "n": 1
   },
   "openai/compat-no-details": {
     "id": "openai/compat-no-details",
@@ -1047,7 +1226,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/compat-null-details": {
     "id": "openai/compat-null-details",
@@ -1061,7 +1241,23 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
+  },
+  "openai/compat-null-usage": {
+    "id": "openai/compat-null-usage",
+    "provider": "openai",
+    "request_model": "qwen3.5-27b",
+    "stream": false,
+    "stream_usage": true,
+    "tools": false,
+    "read_events": null,
+    "with_block": false,
+    "asynchronous": false,
+    "api": "chat",
+    "entrypoint": "create",
+    "retries": 0,
+    "n": 1
   },
   "openai/compat-stream-no-details": {
     "id": "openai/compat-stream-no-details",
@@ -1075,7 +1271,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/compat-stream-usage-on-finish": {
     "id": "openai/compat-stream-usage-on-finish",
@@ -1089,7 +1286,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/responses-stream-missing-finish-abort": {
     "id": "openai/responses-stream-missing-finish-abort",
@@ -1103,7 +1301,8 @@
     "asynchronous": false,
     "api": "responses",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/compat-partial-details": {
     "id": "openai/compat-partial-details",
@@ -1117,7 +1316,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/compat-extra-cache-fields": {
     "id": "openai/compat-extra-cache-fields",
@@ -1131,7 +1331,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/compat-extra-timing-fields": {
     "id": "openai/compat-extra-timing-fields",
@@ -1145,7 +1346,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/agent-loop": {
     "id": "openai/agent-loop",
@@ -1159,7 +1361,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/agent-loop": {
     "id": "anthropic/agent-loop",
@@ -1173,7 +1376,8 @@
     "asynchronous": false,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "openai/async-concurrent-streams": {
     "id": "openai/async-concurrent-streams",
@@ -1187,7 +1391,8 @@
     "asynchronous": true,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
   },
   "anthropic/async-concurrent-streams": {
     "id": "anthropic/async-concurrent-streams",
@@ -1201,6 +1406,127 @@
     "asynchronous": true,
     "api": "chat",
     "entrypoint": "create",
-    "retries": 0
+    "retries": 0,
+    "n": 1
+  },
+  "openai/raw-stream": {
+    "id": "openai/raw-stream",
+    "provider": "openai",
+    "request_model": "gpt-5-mini",
+    "stream": true,
+    "stream_usage": true,
+    "tools": false,
+    "read_events": null,
+    "with_block": false,
+    "asynchronous": false,
+    "api": "chat",
+    "entrypoint": "with_raw_response",
+    "retries": 0,
+    "n": 1
+  },
+  "anthropic/raw": {
+    "id": "anthropic/raw",
+    "provider": "anthropic",
+    "request_model": "claude-sonnet-5-5",
+    "stream": false,
+    "stream_usage": true,
+    "tools": false,
+    "read_events": null,
+    "with_block": false,
+    "asynchronous": false,
+    "api": "chat",
+    "entrypoint": "with_raw_response",
+    "retries": 0,
+    "n": 1
+  },
+  "anthropic/stream-context": {
+    "id": "anthropic/stream-context",
+    "provider": "anthropic",
+    "request_model": "claude-sonnet-5-5",
+    "stream": true,
+    "stream_usage": true,
+    "tools": false,
+    "read_events": null,
+    "with_block": false,
+    "asynchronous": false,
+    "api": "chat",
+    "entrypoint": "stream_context",
+    "retries": 0,
+    "n": 1
+  },
+  "anthropic/stream-next": {
+    "id": "anthropic/stream-next",
+    "provider": "anthropic",
+    "request_model": "claude-sonnet-5-5",
+    "stream": true,
+    "stream_usage": true,
+    "tools": false,
+    "read_events": null,
+    "with_block": false,
+    "asynchronous": false,
+    "api": "chat",
+    "entrypoint": "next",
+    "retries": 0,
+    "n": 1
+  },
+  "anthropic/messages-generator": {
+    "id": "anthropic/messages-generator",
+    "provider": "anthropic",
+    "request_model": "claude-sonnet-5-5",
+    "stream": false,
+    "stream_usage": true,
+    "tools": false,
+    "read_events": null,
+    "with_block": false,
+    "asynchronous": false,
+    "api": "chat",
+    "entrypoint": "messages_generator",
+    "retries": 0,
+    "n": 1
+  },
+  "openai/async-cancelled": {
+    "id": "openai/async-cancelled",
+    "provider": "openai",
+    "request_model": "gpt-5-mini",
+    "stream": false,
+    "stream_usage": true,
+    "tools": false,
+    "read_events": null,
+    "with_block": false,
+    "asynchronous": true,
+    "api": "chat",
+    "entrypoint": "cancelled",
+    "retries": 0,
+    "n": 1
+  },
+  "anthropic/async-cancelled": {
+    "id": "anthropic/async-cancelled",
+    "provider": "anthropic",
+    "request_model": "claude-sonnet-5-5",
+    "stream": false,
+    "stream_usage": true,
+    "tools": false,
+    "read_events": null,
+    "with_block": false,
+    "asynchronous": true,
+    "api": "chat",
+    "entrypoint": "cancelled",
+    "retries": 0,
+    "n": 1
+  },
+  "gemini/async-cancelled": {
+    "id": "gemini/async-cancelled",
+    "provider": "gemini",
+    "request_model": "gemini-3.5-flash-lite",
+    "stream": false,
+    "stream_usage": true,
+    "tools": false,
+    "read_events": null,
+    "with_block": false,
+    "asynchronous": true,
+    "api": "chat",
+    "entrypoint": "cancelled",
+    "retries": 0,
+    "n": 1
   }
 }

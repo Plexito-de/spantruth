@@ -121,6 +121,9 @@ class Spantruth:
             # Each call of such a scenario is graded inside its own time window, which the driver
             # records and the plugin does not yet.
             raise ValueError(f"{scenario_id} makes several calls: use spantruth run")
+        if sc.entrypoint == "cancelled":
+            # The call meets a silent provider and is cancelled. The plugin's fake provider answers.
+            raise ValueError(f"{scenario_id} cancels its call: use spantruth run")
         self.mock.reset()  # a retry scenario starts again from its first response
         current = Call(sc, self.base_url(scenario_id))
         first = len(self.receiver.spans)

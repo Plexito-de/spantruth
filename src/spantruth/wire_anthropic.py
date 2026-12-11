@@ -111,6 +111,7 @@ def events(
     tool_uses: tuple[tuple[str, str, dict], ...] = (),
     drop_after: int | None = None,
     cumulative_delta: bool = False,
+    grown_input: int | None = None,
     error_after: int | None = None,
 ) -> Response:
     """A stream as the API sends it.
@@ -118,9 +119,12 @@ def events(
     `message_delta` carries only the final output count, unless `cumulative_delta` is set: the
     API may also repeat the cumulative input and cache counts there, and a library that adds
     them to `message_start` counts them twice. The TTL breakdown of a cache write is in
-    `message_start` only: the usage of `message_delta` has no `cache_creation`. `error_after`
-    replaces the rest of the stream with an `error` event after that many events, as the API does
-    when it is overloaded mid-stream.
+    `message_start` only: the usage of `message_delta` has no `cache_creation`. With
+    `grown_input`, the model reads a page with the API's own web fetch tool before it answers. The
+    page is then part of the prompt, so `message_delta` carries this larger input count, because
+    its counts are cumulative (https://platform.claude.com/docs/en/build-with-claude/streaming).
+    `error_after` replaces the rest of the stream with an `error` event after that many events, as
+    the API does when it is overloaded mid-stream.
     """
 
     def ev(kind: str, **data: object) -> Event:
@@ -162,6 +166,31 @@ def events(
         )
         stream.append(ev("content_block_stop", index=idx))
         idx += 1
+
+    if grown_input is not None:
+        url = "https://example.com/paris"
+        source = {"type": "text", "media_type": "text/plain", "data": "Paris is the capital."}
+        result = {
+            "type": "web_fetch_result",
+            "url": url,
+            "content": {"type": "document", "source": source, "title": None, "citations": None},
+            "retrieved_at": "2026-10-09T08:53:20Z",
+        }
+        use = {"type": "server_tool_use", "id": "srvtoolu_wt_1", "name": "web_fetch", "input": {}}
+        found = {
+            "type": "web_fetch_tool_result",
+            "tool_use_id": "srvtoolu_wt_1",
+            "content": result,
+        }
+        typed = {"type": "input_json_delta", "partial_json": json.dumps({"url": url})}
+        stream += [
+            ev("content_block_start", index=idx, content_block=use),
+            ev("content_block_delta", index=idx, delta=typed),
+            ev("content_block_stop", index=idx),
+            ev("content_block_start", index=idx + 1, content_block=found),
+            ev("content_block_stop", index=idx + 1),
+        ]
+        idx += 2
 
     if parts or (not thinking_parts and not tool_uses):
         stream.append(
@@ -205,6 +234,11 @@ def events(
             else {"output_tokens": output_tokens}
         )
     )
+    if grown_input is not None:
+        delta_usage = {
+            **_usage(grown_input, output_tokens, cache_read, cache_write),
+            "server_tool_use": {"web_fetch_requests": 1, "web_search_requests": 0},
+        }
     stream += [
         ev(
             "message_delta",
@@ -232,7 +266,8 @@ def truth(request_model: str, response: Response, read_events: int | None = None
 
     Anthropic's `input_tokens` excludes cached tokens. The GenAI conventions require the
     instrumentation to add cache reads and cache writes, so the truth carries the sum.
-    `message_start` carries the input counts, so they are known as soon as the app has it.
+    `message_start` carries the input counts, so they are known as soon as the app has it. A count
+    that `message_delta` repeats replaces it, because the counts there are cumulative.
     """
     if response.status >= 400:
         return Truth(request_model=request_model, error=f"HTTP {response.status}")
@@ -257,6 +292,8 @@ def truth(request_model: str, response: Response, read_events: int | None = None
     final = next((d for d in reversed(every) if d["type"] == "message_delta"), None)
     output = delta["usage"]["output_tokens"] if delta else None
     usage = dict(start["usage"]) if start else {}
+    if delta:
+        usage |= {k: v for k, v in delta["usage"].items() if k in _INPUT and v is not None}
     if delta and "output_tokens_details" in delta.get("usage", {}):
         usage["output_tokens_details"] = delta["usage"]["output_tokens_details"]
     unread: list[int] = []
@@ -272,6 +309,10 @@ def truth(request_model: str, response: Response, read_events: int | None = None
         unread_counts=tuple(unread),
         **(_tokens(usage, output) if start else {}),
     )
+
+
+# The counts of the prompt, which `message_delta` can repeat.
+_INPUT = ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
 
 
 def _tokens(usage: dict, output_tokens: int | None) -> dict:

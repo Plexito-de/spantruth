@@ -83,6 +83,10 @@
         "unread_counts": {"type": "array", "items": {"type": "integer"}},
         "no_usage": {"type": "boolean"},
         "uncounted": {"type": "array", "items": {"type": "string"}},
+        "cancelled": {
+          "description": "The app cancelled the call before an answer came. Its status, values and metrics are not graded.",
+          "type": "boolean"
+        },
         "calls": {"type": "array", "items": {"$ref": "#/$defs/truth"}}
       }
     },

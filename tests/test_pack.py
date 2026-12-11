@@ -37,6 +37,7 @@ PLAN_KEYS = (
     "api",
     "entrypoint",
     "retries",
+    "n",
 )
 
 

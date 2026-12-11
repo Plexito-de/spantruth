@@ -28,9 +28,13 @@ Scenarios are delivered as plain JSON call plans (`Scenario.call_plan()`), with 
   "asynchronous": false,
   "api": "chat",
   "entrypoint": "create",
-  "retries": 0
+  "retries": 0,
+  "n": 1
 }
 ```
+
+[The scenario pack](scenario-pack.md) explains each key. The Node driver takes the entrypoints `create` and
+`with_streaming_response`, and refuses a plan with another one.
 
 ## Observation Output
 

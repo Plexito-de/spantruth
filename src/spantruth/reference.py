@@ -125,7 +125,9 @@ class _Call:
         self, inp: int, out: int | None, read: int = 0, write: int = 0, reasoning: int = 0
     ) -> None:
         self.usage_seen = True
-        if self.provider == "anthropic" and "anthropic-raw-input" not in self.faults:
+        # Anthropic and Bedrock report the cache tokens apart from their input count.
+        raw = self.provider == "anthropic" and "anthropic-raw-input" in self.faults
+        if self.provider in ("anthropic", "aws.bedrock") and not raw:
             inp += read + write
         self.set("gen_ai.usage.input_tokens", inp)
         self.set("gen_ai.usage.output_tokens", out)
@@ -208,6 +210,8 @@ def _openai_response(call: _Call, r: Any) -> None:
 
 
 def _openai_usage(call: _Call, u: Any) -> None:
+    if u is None:
+        return  # an OpenAI-compatible server can send `"usage": null`
     cached = getattr(u.prompt_tokens_details, "cached_tokens", 0) or 0
     written = getattr(u.prompt_tokens_details, "cache_write_tokens", 0) or 0
     reasoning = getattr(u.completion_tokens_details, "reasoning_tokens", 0) or 0
@@ -229,10 +233,11 @@ def _openai_chunk(call: _Call, c: Any) -> None:
 
 
 def _responses_event(call: _Call, e: Any) -> None:
-    if e.type in ("response.created", "response.completed"):
+    ended = e.type in ("response.completed", "response.incomplete")
+    if ended or e.type == "response.created":
         call.set("gen_ai.response.model", e.response.model)
         call.set("gen_ai.response.id", e.response.id)
-    if e.type == "response.completed" and e.response.usage:
+    if ended and e.response.usage:
         u = e.response.usage
         call.usage(
             u.input_tokens,
@@ -272,8 +277,17 @@ def _anthropic_event(call: _Call, e: Any) -> None:
             u.input_tokens, None, u.cache_read_input_tokens or 0, u.cache_creation_input_tokens or 0
         )
     elif e.type == "message_delta":
-        # Output is cumulative here. Input and cache counts, when repeated, are not added again.
-        call.set("gen_ai.usage.output_tokens", e.usage.output_tokens)
+        # The counts here are cumulative, so each one replaces the count of message_start. It may
+        # leave out the input and cache counts. A web fetch makes the input count grow.
+        u = e.usage
+        if u.input_tokens is not None:
+            call.usage(
+                u.input_tokens,
+                None,
+                u.cache_read_input_tokens or 0,
+                u.cache_creation_input_tokens or 0,
+            )
+        call.set("gen_ai.usage.output_tokens", u.output_tokens)
         thinking = (
             getattr(getattr(e.usage, "output_tokens_details", None), "thinking_tokens", 0) or 0
         )
@@ -286,7 +300,10 @@ def _anthropic_event(call: _Call, e: Any) -> None:
 
 
 def _gemini_usage(call: _Call, u: Any) -> None:
-    """`promptTokenCount` holds the cached tokens, `candidatesTokenCount` leaves out thoughts."""
+    """`promptTokenCount` holds the cached tokens, and leaves out those of a tool-use prompt.
+
+    `candidatesTokenCount` leaves out thoughts.
+    """
     if u is None or u.prompt_token_count is None:
         return
     # Every stream chunk carries the counts so far, so each one replaces the last.
@@ -297,7 +314,8 @@ def _gemini_usage(call: _Call, u: Any) -> None:
     else:
         out += thoughts
     cached = u.cached_content_token_count or 0
-    call.usage(u.prompt_token_count, out, read=cached, reasoning=thoughts)
+    inp = u.prompt_token_count + (u.tool_use_prompt_token_count or 0)
+    call.usage(inp, out, read=cached, reasoning=thoughts)
 
 
 def _gemini_response(call: _Call, r: Any) -> None:
@@ -384,7 +402,7 @@ def _instrument_gemini(tracer: Tracer, faults: set[str], meters: _Meters | None 
             call = begin(kwargs)
             try:
                 result = await create(self, *args, **kwargs)
-            except Exception as exc:
+            except BaseException as exc:  # a cancelled call too
                 call.fail(exc)
                 raise
             _gemini_response(call, result)
@@ -407,7 +425,7 @@ def _instrument_gemini(tracer: Tracer, faults: set[str], meters: _Meters | None 
             call = begin(kwargs)
             try:
                 inner = await create(self, *args, **kwargs)
-            except Exception as exc:
+            except BaseException as exc:
                 call.fail(exc)
                 raise
             return _GeminiStream(inner, call).__aiter__()
@@ -420,6 +438,15 @@ def _instrument_gemini(tracer: Tracer, faults: set[str], meters: _Meters | None 
     gm.AsyncModels.generate_content_stream = astream(gm.AsyncModels.generate_content_stream)
 
 
+def _bedrock_usage(call: _Call, u: dict) -> None:
+    call.usage(
+        u["inputTokens"],
+        u["outputTokens"],
+        u.get("cacheReadInputTokens", 0),
+        u.get("cacheWriteInputTokens", 0),
+    )
+
+
 def _bedrock_event(call: _Call, event: dict) -> None:
     """One ConverseStream event, as botocore yields it: `{event type: payload}`."""
     if "contentBlockDelta" in event:
@@ -427,8 +454,7 @@ def _bedrock_event(call: _Call, event: dict) -> None:
     elif "messageStop" in event:
         call.finish = [event["messageStop"]["stopReason"]]
     elif "metadata" in event:
-        u = event["metadata"]["usage"]
-        call.usage(u["inputTokens"], u["outputTokens"])
+        _bedrock_usage(call, event["metadata"]["usage"])
 
 
 class _BedrockStream:
@@ -486,8 +512,7 @@ def _instrument_bedrock(tracer: Tracer, faults: set[str], meters: _Meters | None
         for block in result["output"]["message"]["content"]:
             call.add_text(block.get("text", ""))
         call.finish = [result["stopReason"]]
-        u = result["usage"]
-        call.usage(u["inputTokens"], u["outputTokens"])
+        _bedrock_usage(call, result["usage"])
         call.end()
         return result
 
@@ -510,6 +535,18 @@ class _Stream:
             self._call.fail(exc)
             raise
         self._call.end()
+
+    def __next__(self):
+        try:
+            event = next(self._inner)
+        except StopIteration:
+            self._call.end()
+            raise
+        except Exception as exc:
+            self._call.fail(exc)
+            raise
+        self._on_event(self._call, event)
+        return event
 
     def __aiter__(self):
         return self._agen()
@@ -569,6 +606,40 @@ class _Stream:
         self._closed()
 
 
+class _MessageStream(_Stream):
+    """What `messages.stream()` gives the app: the events, the text alone, and the message."""
+
+    @property
+    def text_stream(self):
+        return (event.text for event in self if event.type == "text")
+
+    def get_final_message(self) -> Any:
+        for _event in self:
+            pass
+        return self._inner.get_final_message()
+
+
+class _MessageStreamManager:
+    """`messages.stream()` is a context manager that sends the request when the app enters it."""
+
+    def __init__(self, inner: Any, begin) -> None:
+        self._inner, self._begin = inner, begin
+
+    def __enter__(self) -> _MessageStream:
+        call = self._begin()
+        try:
+            stream = self._inner.__enter__()
+        except Exception as exc:
+            call.fail(exc)
+            raise
+        self._stream = _MessageStream(stream, call, _anthropic_event)
+        return self._stream
+
+    def __exit__(self, *exc):
+        self._inner.__exit__(*exc)
+        self._stream._closed()
+
+
 def _provider(resource: Any, provider: str) -> str:
     """`azure.ai.openai` for a call made through an Azure client: registry.yaml#L41-L44.
 
@@ -603,7 +674,7 @@ def _wrap(
             call = begin(self, kwargs)
             try:
                 result = await create(self, *args, **kwargs)
-            except Exception as exc:
+            except BaseException as exc:  # a cancelled call too
                 call.fail(exc)
                 raise
             return _finish(call, result, kwargs, on_result, on_event)
@@ -626,9 +697,24 @@ def _wrap(
 def _finish(call: _Call, result: Any, kwargs: dict, on_result, on_event) -> Any:
     if kwargs.get("stream"):
         return _Stream(result, call, on_event)
-    on_result(call, result)
+    # A raw response: the app calls `parse()` too, and the SDK keeps the parsed answer.
+    on_result(call, result.parse() if hasattr(result, "parse") else result)
     call.end()
     return result
+
+
+def _wrap_message_stream(tracer: Tracer, faults: set[str], create, meters: _Meters | None = None):
+    """Wrap the Anthropic SDK's stream helper, which does not go through `Messages.create`."""
+
+    @functools.wraps(create)
+    def wrapper(self, *args, **kwargs):
+        def begin() -> _Call:
+            model, prompt = kwargs.get("model", ""), kwargs.get("messages")
+            return _Call(tracer, "anthropic", model, faults, prompt, meters=meters)
+
+        return _MessageStreamManager(create(self, *args, **kwargs), begin)
+
+    return wrapper
 
 
 def instrument(
@@ -676,3 +762,4 @@ def instrument(
             is_async,
             meters,
         )
+    am.Messages.stream = _wrap_message_stream(tracer, set(faults), am.Messages.stream, meters)

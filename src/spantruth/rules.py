@@ -75,7 +75,10 @@ RULES: dict[str, tuple[str, str]] = {
         "Input tokens SHOULD include all types of input tokens, including cached tokens. For "
         "Anthropic, whose `input_tokens` excludes them, cache reads and cache writes MUST be "
         "added. Gemini's `promptTokenCount` is the total effective prompt size, cached content "
-        "included (ai.google.dev/api/generate-content#UsageMetadata). "
+        "included, and its `toolUsePromptTokenCount` is apart from it and is added "
+        "(ai.google.dev/api/generate-content#UsageMetadata). Bedrock's `inputTokens` excludes "
+        "cached tokens, and cache reads and cache writes are added "
+        "(docs.aws.amazon.com/bedrock/latest/userguide/prompt-caching.html). "
         "OpenInference states the same rule for `llm.token_count.prompt`.",
         f"{GENAI}/model/gen-ai/spans.yaml#L842-L866",
     ),
