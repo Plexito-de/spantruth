@@ -441,6 +441,31 @@ def test_a_library_page_credits_its_upstream_fixes():
     assert page.count("lib-anthropic 3.1.0") == 1
 
 
+def test_a_fix_that_several_checks_link_to_is_listed_once():
+    two = [fixed(check="input_tokens"), fixed(check="output_tokens")]
+    page = site.render_fixes(two)
+    assert page.count('id="lib-12"') == 1
+    assert "1 fix ·" in page
+    for other in (
+        site.render_class(doc(), bugclasses.BY_ID["ST05"], two),
+        site.render_library("lib", doc(), latest_doc(), two),
+    ):
+        assert other.count("lib-anthropic 3.1.0") == 1
+
+
+def test_two_fixes_of_one_thread_are_both_listed():
+    pull = "https://github.com/acme/lib/pull/16"
+    page = site.render_fixes([fixed(), fixed(fix_url=pull), fixed(fixed_in=["lib-openai>=2.0"])])
+    assert "3 fixes ·" in page
+    assert pull in page and "lib-openai 2.0" in page
+
+
+def test_a_library_page_lists_an_open_thread_once():
+    two = [{**fixed(check=c), "status": "reported"} for c in ("input_tokens", "output_tokens")]
+    page = site.render_library("lib", doc(), latest_doc(), two)
+    assert page.count(">lib#12</a>") == 1
+
+
 def test_a_library_page_escapes_every_value_and_has_the_site_footer():
     d = doc()
     d["subjects"]["lib"]["notes"] = HOSTILE

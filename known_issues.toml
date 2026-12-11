@@ -16,7 +16,7 @@
 
 [[issue]]
 subject = "openllmetry"
-scenarios = ["anthropic/stream", "anthropic/async-stream", "anthropic/stream-cache-hit", "anthropic/stream-cache-cumulative", "anthropic/stream-cache-1h"]
+scenarios = ["anthropic/stream", "anthropic/async-stream", "anthropic/stream-cache-hit", "anthropic/stream-cache-cumulative", "anthropic/stream-cache-1h", "anthropic/stream-context", "anthropic/stream-next", "anthropic/stream-usage-grows"]
 check = "output_tokens"
 status = "reported"
 url = "https://github.com/traceloop/openllmetry/pull/4377"
@@ -36,7 +36,7 @@ note = "Fix proposed in https://github.com/traceloop/openllmetry/pull/4539."
 
 [[issue]]
 subject = "openllmetry"
-scenarios = ["openai/stream-dropped", "openai/async-stream-dropped"]
+scenarios = ["openai/stream-dropped", "openai/async-stream-dropped", "openai/stream-error-chunk"]
 check = "error.status"
 status = "reported"
 url = "https://github.com/traceloop/openllmetry/pull/4535"
@@ -84,13 +84,13 @@ note = "The async stream ends its span with status ERROR, but without error.type
 
 [[issue]]
 subject = "langfuse"
-scenarios = ["openai/stream-dropped", "openai/async-stream-dropped", "openai/responses-stream-missing-finish-abort"]
+scenarios = ["openai/stream-dropped", "openai/async-stream-dropped", "openai/responses-stream-missing-finish-abort", "openai/stream-error-chunk"]
 check = "error.status"
 status = "reported"
 url = "https://github.com/langfuse/langfuse-python/issues/2039"
 reported_by = "chrikrah"
 reported_on = "2026-10-22"
-note = "traced_iterator finalizes in finally without level ERROR, so the span status stays UNSET. Fix proposed in https://github.com/langfuse/langfuse-python/pull/2056, which turns all three cells green."
+note = "traced_iterator finalizes in finally without level ERROR, so the span status stays UNSET. Fix proposed in https://github.com/langfuse/langfuse-python/pull/2056, which turns the first three of these cells green. openai/stream-error-chunk is newer and was not tried with it."
 
 [[issue]]
 subject = "openinference"
@@ -163,3 +163,404 @@ url = "https://github.com/Arize-ai/openinference/issues/1134"
 reported_by = "SiyuanQi"
 reported_on = "2024-11-23"
 note = "The span of an async with_streaming_response stream gets no model, finish reason or token counts. The issue reports the likely cause: on the async path the wrapper calls AsyncAPIResponse.parse() without awaiting it."
+
+[[issue]]
+subject = "mlflow"
+scenarios = ["anthropic/async-cancelled", "gemini/async-cancelled"]
+check = "app.unchanged"
+status = "reported"
+url = "https://github.com/mlflow/mlflow/pull/27773"
+reported_by = "maharanay22"
+reported_on = "2026-11-14"
+note = "A cancelled call returns None to the app and its span stays open, because LiveSpan.record_exception() refuses asyncio.CancelledError. The pull request accepts it."
+
+[[issue]]
+subject = "mlflow"
+scenarios = ["anthropic/async-cancelled", "gemini/async-cancelled"]
+check = "span.ended"
+status = "reported"
+url = "https://github.com/mlflow/mlflow/pull/27773"
+reported_by = "maharanay22"
+reported_on = "2026-11-14"
+note = "A cancelled call returns None to the app and its span stays open, because LiveSpan.record_exception() refuses asyncio.CancelledError. The pull request accepts it."
+
+[[issue]]
+subject = "mlflow"
+scenarios = ["anthropic/stream-context"]
+check = "span.recorded"
+status = "reported"
+url = "https://github.com/mlflow/mlflow/issues/27208"
+reported_by = "astroknot-sheep"
+reported_on = "2026-10-27"
+note = "Autolog wraps Messages.create(), and messages.stream() does not go through it."
+
+[[issue]]
+subject = "mlflow"
+scenarios = [
+  "anthropic/stream",
+  "anthropic/async-stream",
+  "anthropic/async-concurrent-streams",
+  "anthropic/stream-early-exit",
+  "anthropic/stream-early-exit-with",
+  "anthropic/async-stream-early-exit",
+  "anthropic/stream-cache-hit",
+  "anthropic/stream-cache-cumulative",
+  "anthropic/stream-cache-1h",
+  "anthropic/stream-thinking",
+  "anthropic/stream-tool-call",
+  "anthropic/stream-content-off",
+  "anthropic/stream-content-on",
+  "anthropic/stream-next",
+  "anthropic/stream-usage-grows",
+]
+check = "response_model"
+status = "reported"
+url = "https://github.com/mlflow/mlflow/issues/27208"
+reported_by = "astroknot-sheep"
+reported_on = "2026-10-27"
+note = "The span of create(stream=True) ends when create() returns, before any event arrives."
+
+[[issue]]
+subject = "mlflow"
+scenarios = [
+  "anthropic/stream",
+  "anthropic/async-stream",
+  "anthropic/async-concurrent-streams",
+  "anthropic/stream-early-exit",
+  "anthropic/stream-early-exit-with",
+  "anthropic/async-stream-early-exit",
+  "anthropic/stream-cache-hit",
+  "anthropic/stream-cache-cumulative",
+  "anthropic/stream-cache-1h",
+  "anthropic/stream-thinking",
+  "anthropic/stream-tool-call",
+  "anthropic/stream-content-off",
+  "anthropic/stream-content-on",
+  "anthropic/stream-next",
+  "anthropic/stream-usage-grows",
+]
+check = "response_id"
+status = "reported"
+url = "https://github.com/mlflow/mlflow/issues/27208"
+reported_by = "astroknot-sheep"
+reported_on = "2026-10-27"
+note = "The span of create(stream=True) ends when create() returns, before any event arrives."
+
+[[issue]]
+subject = "mlflow"
+scenarios = [
+  "anthropic/stream",
+  "anthropic/async-stream",
+  "anthropic/async-concurrent-streams",
+  "anthropic/stream-early-exit",
+  "anthropic/stream-early-exit-with",
+  "anthropic/async-stream-early-exit",
+  "anthropic/stream-cache-hit",
+  "anthropic/stream-cache-cumulative",
+  "anthropic/stream-cache-1h",
+  "anthropic/stream-thinking",
+  "anthropic/stream-tool-call",
+  "anthropic/stream-content-off",
+  "anthropic/stream-content-on",
+  "anthropic/stream-next",
+  "anthropic/stream-usage-grows",
+]
+check = "input_tokens"
+status = "reported"
+url = "https://github.com/mlflow/mlflow/issues/27208"
+reported_by = "astroknot-sheep"
+reported_on = "2026-10-27"
+note = "The span of create(stream=True) ends when create() returns, before any event arrives."
+
+[[issue]]
+subject = "mlflow"
+scenarios = [
+  "anthropic/stream",
+  "anthropic/async-stream",
+  "anthropic/async-concurrent-streams",
+  "anthropic/stream-cache-hit",
+  "anthropic/stream-cache-cumulative",
+  "anthropic/stream-cache-1h",
+  "anthropic/stream-thinking",
+  "anthropic/stream-tool-call",
+  "anthropic/stream-content-off",
+  "anthropic/stream-content-on",
+  "anthropic/stream-next",
+  "anthropic/stream-usage-grows",
+]
+check = "output_tokens"
+status = "reported"
+url = "https://github.com/mlflow/mlflow/issues/27208"
+reported_by = "astroknot-sheep"
+reported_on = "2026-10-27"
+note = "The span of create(stream=True) ends when create() returns, before any event arrives."
+
+[[issue]]
+subject = "mlflow"
+scenarios = ["gemini/tool-use-prompt"]
+check = "input_tokens"
+status = "reported"
+url = "https://github.com/mlflow/mlflow/issues/27344"
+reported_by = "pcbeingused33"
+reported_on = "2026-10-30"
+note = "Fixed on the main branch by https://github.com/mlflow/mlflow/pull/27484, merged 2026-11-05. MLflow 3.18.1 does not have it."
+
+[[issue]]
+subject = "openllmetry"
+scenarios = ["openai/async-cancelled", "anthropic/async-cancelled", "gemini/async-cancelled"]
+check = "span.ended"
+status = "reported"
+url = "https://github.com/traceloop/openllmetry/issues/4576"
+reported_by = "armanunix"
+reported_on = "2026-10-07"
+note = "The wrappers end the span in except Exception, and asyncio.CancelledError is not an Exception."
+
+[[issue]]
+subject = "openllmetry"
+scenarios = ["openai/responses-incomplete"]
+check = "metric.input_tokens"
+status = "reported"
+url = "https://github.com/traceloop/openllmetry/issues/4585"
+reported_by = "armanunix"
+reported_on = "2026-10-08"
+note = "The Responses API wrapper records no metrics."
+
+[[issue]]
+subject = "openllmetry"
+scenarios = ["openai/responses-incomplete"]
+check = "metric.output_tokens"
+status = "reported"
+url = "https://github.com/traceloop/openllmetry/issues/4585"
+reported_by = "armanunix"
+reported_on = "2026-10-08"
+note = "The Responses API wrapper records no metrics."
+
+[[issue]]
+subject = "openllmetry"
+scenarios = ["bedrock/cache-hit", "bedrock/stream-cache-hit"]
+check = "input_tokens"
+status = "reported"
+url = "https://github.com/traceloop/openllmetry/issues/4449"
+reported_by = "roy-tong"
+reported_on = "2026-09-01"
+note = "The Bedrock package reports inputTokens, which leaves out cached tokens. The Anthropic package adds them."
+
+[[issue]]
+subject = "openlit"
+scenarios = ["anthropic/stream-usage-grows"]
+check = "input_tokens"
+status = "reported"
+url = "https://github.com/openlit/openlit/issues/1825"
+reported_by = "pcbeingused33"
+reported_on = "2026-10-21"
+note = "Fixed on the main branch by https://github.com/openlit/openlit/pull/1840, merged 2026-12-08. OpenLIT 1.45.0 does not have it."
+
+[[issue]]
+subject = "openlit"
+scenarios = ["openai/responses-incomplete"]
+check = "response_model"
+status = "reported"
+url = "https://github.com/openlit/openlit/issues/1750"
+reported_by = "pcbeingused33"
+reported_on = "2026-10-16"
+note = "Fixed on the main branch by https://github.com/openlit/openlit/pull/1751, merged 2026-11-30. OpenLIT 1.45.0 does not have it."
+
+[[issue]]
+subject = "openlit"
+scenarios = ["openai/responses-incomplete"]
+check = "response_id"
+status = "reported"
+url = "https://github.com/openlit/openlit/issues/1750"
+reported_by = "pcbeingused33"
+reported_on = "2026-10-16"
+note = "Fixed on the main branch by https://github.com/openlit/openlit/pull/1751, merged 2026-11-30. OpenLIT 1.45.0 does not have it."
+
+[[issue]]
+subject = "openlit"
+scenarios = ["openai/responses-incomplete"]
+check = "input_tokens"
+status = "reported"
+url = "https://github.com/openlit/openlit/issues/1750"
+reported_by = "pcbeingused33"
+reported_on = "2026-10-16"
+note = "Fixed on the main branch by https://github.com/openlit/openlit/pull/1751, merged 2026-11-30. OpenLIT 1.45.0 does not have it."
+
+[[issue]]
+subject = "openlit"
+scenarios = ["openai/responses-incomplete"]
+check = "output_tokens"
+status = "reported"
+url = "https://github.com/openlit/openlit/issues/1750"
+reported_by = "pcbeingused33"
+reported_on = "2026-10-16"
+note = "Fixed on the main branch by https://github.com/openlit/openlit/pull/1751, merged 2026-11-30. OpenLIT 1.45.0 does not have it."
+
+[[issue]]
+subject = "openlit"
+scenarios = ["openai/compat-null-usage"]
+check = "status.unset"
+status = "reported"
+url = "https://github.com/openlit/openlit/issues/1697"
+reported_by = "CaringNihilistic"
+reported_on = "2026-10-07"
+note = "Fixed on the main branch by https://github.com/openlit/openlit/pull/1698, merged 2026-11-10. OpenLIT 1.45.0 does not have it."
+
+[[issue]]
+subject = "openlit"
+scenarios = ["openai/compat-null-usage"]
+check = "response_model"
+status = "reported"
+url = "https://github.com/openlit/openlit/issues/1697"
+reported_by = "CaringNihilistic"
+reported_on = "2026-10-07"
+note = "Fixed on the main branch by https://github.com/openlit/openlit/pull/1698, merged 2026-11-10. OpenLIT 1.45.0 does not have it."
+
+[[issue]]
+subject = "openlit"
+scenarios = ["openai/compat-null-usage"]
+check = "response_id"
+status = "reported"
+url = "https://github.com/openlit/openlit/issues/1697"
+reported_by = "CaringNihilistic"
+reported_on = "2026-10-07"
+note = "Fixed on the main branch by https://github.com/openlit/openlit/pull/1698, merged 2026-11-10. OpenLIT 1.45.0 does not have it."
+
+[[issue]]
+subject = "openlit"
+scenarios = ["openai/compat-null-usage"]
+check = "finish_reasons"
+status = "reported"
+url = "https://github.com/openlit/openlit/issues/1697"
+reported_by = "CaringNihilistic"
+reported_on = "2026-10-07"
+note = "Fixed on the main branch by https://github.com/openlit/openlit/pull/1698, merged 2026-11-10. OpenLIT 1.45.0 does not have it."
+
+[[issue]]
+subject = "logfire"
+scenarios = ["anthropic/messages-generator"]
+check = "app.unchanged"
+status = "fixed-upstream"
+url = "https://github.com/pydantic/logfire/issues/2587"
+reported_by = "armanunix"
+fix_url = "https://github.com/pydantic/logfire/pull/2714"
+fixed_by = "fxia0018"
+reported_on = "2026-10-18"
+fixed_on = "2026-11-16"
+fixed_in = ["logfire>=6.0.0"]
+note = "Fixed in logfire 6.0.0, by https://github.com/pydantic/logfire/pull/2714."
+
+[[issue]]
+subject = "openinference"
+scenarios = ["anthropic/stream-next"]
+check = "app.unchanged"
+status = "reported"
+url = "https://github.com/Arize-ai/openinference/issues/4546"
+reported_by = "137137137"
+reported_on = "2026-12-05"
+note = "next() on the stream raises TypeError, because the wrapper has no __next__()."
+
+[[issue]]
+subject = "openinference"
+scenarios = ["openai/responses-incomplete"]
+check = "input_tokens"
+status = "fixed-upstream"
+url = "https://github.com/Arize-ai/openinference/pull/4102"
+reported_by = "pcbeingused33"
+fix_url = "https://github.com/Arize-ai/openinference/pull/4102"
+fixed_by = "pcbeingused33"
+reported_on = "2026-10-20"
+fixed_on = "2026-12-10"
+fixed_in = ["openinference-instrumentation-openai>=0.1.79"]
+note = "Fixed in openinference-instrumentation-openai 0.1.79, by https://github.com/Arize-ai/openinference/pull/4102."
+
+[[issue]]
+subject = "openinference"
+scenarios = ["openai/responses-incomplete"]
+check = "output_tokens"
+status = "fixed-upstream"
+url = "https://github.com/Arize-ai/openinference/pull/4102"
+reported_by = "pcbeingused33"
+fix_url = "https://github.com/Arize-ai/openinference/pull/4102"
+fixed_by = "pcbeingused33"
+reported_on = "2026-10-20"
+fixed_on = "2026-12-10"
+fixed_in = ["openinference-instrumentation-openai>=0.1.79"]
+note = "Fixed in openinference-instrumentation-openai 0.1.79, by https://github.com/Arize-ai/openinference/pull/4102."
+
+[[issue]]
+subject = "otel-official"
+scenarios = ["bedrock/cache-hit", "bedrock/stream-cache-hit"]
+check = "input_tokens"
+status = "reported"
+url = "https://github.com/open-telemetry/opentelemetry-python-genai/pull/1018"
+reported_by = "pcbeingused33"
+reported_on = "2026-10-30"
+note = "Merged on 2026-10-31. opentelemetry-instrumentation-genai-bedrock 1.3b0 does not have it."
+
+[[issue]]
+subject = "sentry"
+scenarios = [
+  "openai/stream-early-exit",
+  "openai/stream-early-exit-with",
+  "openai/async-stream-early-exit",
+  "openai/stream-dropped",
+  "openai/async-stream-dropped",
+  "openai/responses-stream-missing-finish-abort",
+  "openai/stream-error-chunk",
+]
+check = "span.ended"
+status = "reported"
+url = "https://github.com/getsentry/sentry-python/issues/7847"
+reported_by = "chrikrah"
+reported_on = "2026-10-04"
+note = "The span ends only when the app reads the stream to its end."
+
+[[issue]]
+subject = "sentry"
+scenarios = ["openai/stream-helper", "openai/async-stream-helper", "openai/raw-stream", "anthropic/raw"]
+check = "response_model"
+status = "reported"
+url = "https://github.com/getsentry/sentry-python/issues/7948"
+reported_by = "chrikrah"
+reported_on = "2026-10-12"
+note = "The wrapper does not read a with_raw_response or with_streaming_response result."
+
+[[issue]]
+subject = "sentry"
+scenarios = ["anthropic/raw"]
+check = "response_id"
+status = "reported"
+url = "https://github.com/getsentry/sentry-python/issues/7948"
+reported_by = "chrikrah"
+reported_on = "2026-10-12"
+note = "The wrapper does not read a with_raw_response or with_streaming_response result."
+
+[[issue]]
+subject = "sentry"
+scenarios = ["anthropic/raw"]
+check = "finish_reasons"
+status = "reported"
+url = "https://github.com/getsentry/sentry-python/issues/7948"
+reported_by = "chrikrah"
+reported_on = "2026-10-12"
+note = "The wrapper does not read a with_raw_response or with_streaming_response result."
+
+[[issue]]
+subject = "sentry"
+scenarios = ["openai/stream-helper", "openai/async-stream-helper", "openai/raw-stream", "anthropic/raw"]
+check = "input_tokens"
+status = "reported"
+url = "https://github.com/getsentry/sentry-python/issues/7948"
+reported_by = "chrikrah"
+reported_on = "2026-10-12"
+note = "The wrapper does not read a with_raw_response or with_streaming_response result."
+
+[[issue]]
+subject = "sentry"
+scenarios = ["openai/stream-helper", "openai/async-stream-helper", "openai/raw-stream", "anthropic/raw"]
+check = "output_tokens"
+status = "reported"
+url = "https://github.com/getsentry/sentry-python/issues/7948"
+reported_by = "chrikrah"
+reported_on = "2026-10-12"
+note = "The wrapper does not read a with_raw_response or with_streaming_response result."
