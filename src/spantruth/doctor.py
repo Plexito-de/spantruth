@@ -361,19 +361,8 @@ def _line(value: Any) -> str:
     return re.sub(r"[\x00-\x1f\x7f-\x9f]+", " ", str(value)).strip()
 
 
-def _short(value: Any) -> str:
-    if value is None:
-        return "nothing"
-    return ", ".join(map(str, value)) if isinstance(value, (list, tuple)) else str(value)
-
-
 def _example(f: dict[str, Any]) -> str:
-    parts = []
-    if f.get("expected") is not None or f.get("got") is not None:
-        parts.append(f"expected {_short(f.get('expected'))}, reported {_short(f.get('got'))}")
-    if f.get("detail"):
-        parts.append(f["detail"])
-    text = _line(": ".join(parts))
+    text = _line(report.finding_text(f))
     return f"{f['scenario']}: {text[:160]}" if text else f["scenario"]
 
 

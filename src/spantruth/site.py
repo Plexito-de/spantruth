@@ -22,6 +22,7 @@ from .report import (
     _subjects,
     badge_image,
     badge_markdown,
+    finding_text,
     findings,
     library_url,
     site_libraries,
@@ -152,22 +153,9 @@ def _spans(spans: list[dict[str, Any]]) -> str:
     )
 
 
-def _short(value: Any) -> str:
-    if value is None:
-        return "nothing"
-    if isinstance(value, (list, tuple)):
-        return ", ".join(str(v) for v in value)
-    return str(value)
-
-
 def _gist(f: dict[str, Any]) -> str:
     """The finding in one line, for the summary that stays visible while the finding is closed."""
-    parts = []
-    if f.get("expected") is not None or f.get("got") is not None:
-        parts.append(f"expected {_short(f.get('expected'))}, reported {_short(f.get('got'))}")
-    if f.get("detail"):
-        parts.append(f["detail"])
-    text = ": ".join(parts)
+    text = finding_text(f)
     return text if len(text) <= 160 else text[:157] + "..."
 
 
