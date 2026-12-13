@@ -107,6 +107,24 @@ def known_issues(path: Path = KNOWN) -> list[dict[str, Any]]:
     return issues
 
 
+def _value(value: Any) -> str:
+    if value is None:
+        return "nothing"
+    if isinstance(value, (list, tuple)):
+        return ", ".join(map(str, value)) if value else "an empty list"
+    return str(value)
+
+
+def finding_text(f: dict[str, Any]) -> str:
+    """A finding in one line: what the wire said, what the telemetry said, and the detail."""
+    parts = []
+    if f.get("expected") is not None or f.get("got") is not None:
+        parts.append(f"expected {_value(f.get('expected'))}, reported {_value(f.get('got'))}")
+    if f.get("detail"):
+        parts.append(f["detail"])
+    return ": ".join(parts)
+
+
 def finding_id(subject: str, scenario: str, check: str) -> str:
     """The anchor of one finding on the report. The same three values give the same anchor."""
     raw = f"{subject}--{scenario.replace('/', '--')}--{check}"

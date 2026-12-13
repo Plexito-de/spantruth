@@ -563,3 +563,12 @@ def test_the_library_pages_know_which_built_in_subject_runs_on_node():
     python = report.library_pages(named("openllmetry"))["libraries/openllmetry.html"]
     assert "uvx spantruth doctor" in python
     assert "uvx spantruth doctor" in report.library_pages(doc())["libraries/lib.html"]
+
+
+def test_an_empty_value_reads_as_an_empty_list_not_as_nothing_at_all():
+    # request.unchanged reports [] when the provider got no messages, and "" read as a typo.
+    from spantruth import doctor
+
+    finding = {"scenario": "s", "expected": [{"role": "user"}], "got": [], "detail": "d"}
+    assert "reported an empty list: d" in site._gist(finding)
+    assert "reported an empty list: d" in doctor._example(finding)
