@@ -151,7 +151,7 @@ def request_check(provider: str, base: Sent, cell: Sent) -> Check:
         "broken",
         a.get(field),
         b.get(field),
-        detail=f"{field}: the library changed what the provider received",
+        detail=f"the library changed the {field} that the provider received",
     )
 
 

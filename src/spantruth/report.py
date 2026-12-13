@@ -108,10 +108,15 @@ def known_issues(path: Path = KNOWN) -> list[dict[str, Any]]:
 
 
 def _value(value: Any) -> str:
+    """A list of words reads as words, and a list of records keeps its brackets."""
     if value is None:
         return "nothing"
     if isinstance(value, (list, tuple)):
-        return ", ".join(map(str, value)) if value else "an empty list"
+        if not value:
+            return "an empty list"
+        if all(isinstance(v, (str, int, float)) for v in value):
+            return ", ".join(map(str, value))
+        return str(list(value))
     return str(value)
 
 

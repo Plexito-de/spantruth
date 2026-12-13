@@ -31,7 +31,7 @@ def test_an_emptied_message_list_is_broken():
     check = checks.request_check("openai", [(PATH, SENT)], [(PATH, emptied)])
     assert check.verdict == "broken"
     assert check.expected == [{"role": "user", "content": "hi"}] and check.got == []
-    assert check.detail.startswith("messages:")
+    assert check.detail == "the library changed the messages that the provider received"
 
 
 def test_a_field_the_model_does_not_read_is_a_note():
@@ -53,7 +53,8 @@ def test_another_path_is_broken_where_the_path_names_the_model():
     path = "/v1beta/models/gemini-3-flash:generateContent"
     sent = body(contents=[{"role": "user", "parts": [{"text": "hi"}]}])
     check = checks.request_check("gemini", [(path, sent)], [(path.replace("flash", "pro"), sent)])
-    assert check.verdict == "broken" and check.detail.startswith("path:")
+    assert check.verdict == "broken"
+    assert check.detail == "the library changed the path that the provider received"
 
 
 @pytest.mark.parametrize(

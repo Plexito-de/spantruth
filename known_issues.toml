@@ -476,6 +476,30 @@ reported_on = "2026-10-03"
 note = "The open pull request fixes the Anthropic package too. https://github.com/traceloop/openllmetry/pull/4806, merged 2026-12-09, fixed the OpenAI package alone."
 
 [[issue]]
+subject = "logfire"
+scenarios = ["anthropic/messages-generator"]
+check = "request.unchanged"
+status = "fixed-upstream"
+url = "https://github.com/pydantic/logfire/issues/2587"
+reported_by = "armanunix"
+fix_url = "https://github.com/pydantic/logfire/pull/2714"
+fixed_by = "fxia0018"
+reported_on = "2026-10-18"
+fixed_on = "2026-11-16"
+fixed_in = ["logfire>=6.0.0"]
+note = "The provider got an empty message list. Fixed in logfire 6.0.0, by https://github.com/pydantic/logfire/pull/2714."
+
+[[issue]]
+subject = "openllmetry"
+scenarios = ["anthropic/messages-generator"]
+check = "request.unchanged"
+status = "reported"
+url = "https://github.com/traceloop/openllmetry/pull/4544"
+reported_by = "rupak-eng"
+reported_on = "2026-10-03"
+note = "The provider gets an empty message list. The open pull request fixes it."
+
+[[issue]]
 subject = "openinference"
 scenarios = ["anthropic/stream-next"]
 check = "app.unchanged"

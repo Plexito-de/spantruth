@@ -572,3 +572,11 @@ def test_an_empty_value_reads_as_an_empty_list_not_as_nothing_at_all():
     finding = {"scenario": "s", "expected": [{"role": "user"}], "got": [], "detail": "d"}
     assert "reported an empty list: d" in site._gist(finding)
     assert "reported an empty list: d" in doctor._example(finding)
+
+
+def test_a_list_of_records_keeps_its_brackets_and_a_list_of_words_does_not():
+    # One message shown without brackets read as a record compared with a list.
+    records = {"scenario": "s", "expected": [{"role": "user"}], "got": []}
+    words = {"scenario": "s", "expected": ["stop"], "got": ["length", "stop"]}
+    assert site._gist(records) == "expected [{'role': 'user'}], reported an empty list"
+    assert site._gist(words) == "expected stop, reported length, stop"

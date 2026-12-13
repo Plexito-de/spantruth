@@ -68,6 +68,9 @@ All notable changes to this project are documented here. The format follows
   adapter now sets its successor, `data_collection`, so 8 more cells of the latest releases are graded.
 - A finding whose reported value is an empty list now says "reported an empty list". It said
   "reported" and then nothing, on the report and in `spantruth doctor`.
+- A `request.unchanged` finding names the changed field in words, and a list of messages keeps its
+  brackets, so the example no longer reads as a record compared with a list. The Logfire and
+  OpenLLMetry cells link to their upstream threads, and the ST11 page lists the Logfire fix.
 - On a phone, the report and two library pages no longer scroll sideways: a long word in a library's
   note now wraps.
 
