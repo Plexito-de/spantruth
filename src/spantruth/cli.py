@@ -22,6 +22,7 @@ from . import (
     runner,
     scaffold,
     scenarios,
+    setupreview,
     snapshots,
     subjects,
     watch,
@@ -77,6 +78,9 @@ def _run(args: argparse.Namespace) -> int:
         return _usage(exc)
     except KeyError as exc:
         return _usage(exc.args[0])
+    if args.review_setup and (args.expect or args.write_expect):
+        # An expectation file names the library's own failing checks, and a held cell is neither.
+        return _usage("--review-setup is for a public report; it does not mix with --expect")
     if args.comment and len(selected) != 1:
         return _usage("--comment takes exactly one --subject")
     if (args.expect or args.write_expect) and len(selected) != 1:
@@ -106,6 +110,9 @@ def _run(args: argparse.Namespace) -> int:
     doc = runner.run(
         selected, ids, Path(args.cache), latest=args.latest, jobs=args.jobs, overrides=overrides
     )
+    if args.review_setup:
+        for name, sid in setupreview.mark(doc, report.known_issues()):
+            print(f"spantruth: held for review: {name} {sid}", file=sys.stderr)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(doc, indent=1, sort_keys=True) + "\n")
@@ -144,6 +151,10 @@ def _run(args: argparse.Namespace) -> int:
     for gap in gaps:
         print(f"spantruth: incomplete run: {gap}", file=sys.stderr)
     return exit_code(doc, differences)
+
+
+def _setup_review(args: argparse.Namespace) -> int:
+    return setupreview.main(args.results, args.repo, args.assignee, args.dry_run)
 
 
 def _doctor(args: argparse.Namespace) -> int:
@@ -305,7 +316,28 @@ def parser() -> argparse.ArgumentParser:
         help="write a short pull request comment for the one selected subject to this file",
     )
     run.add_argument("--comment-link", metavar="URL", help="the page the comment links to")
+    run.add_argument(
+        "--review-setup",
+        action="store_true",
+        help="hold a cell whose setup raised for a maintainer's review "
+        "(subject.instrument_review), unless known_issues.toml confirms the failure. For a public "
+        "report of other projects",
+    )
     run.set_defaults(func=_run)
+    review = sub.add_parser(
+        "setup-review",
+        help="open, edit and close one GitHub issue per subject whose setup is held for review",
+    )
+    review.add_argument(
+        "--results",
+        action="append",
+        required=True,
+        help="a results document: a path or a URL; repeatable",
+    )
+    review.add_argument("--assignee", default="", help="the GitHub login to assign a new issue to")
+    review.add_argument("--repo", required=True, metavar="OWNER/NAME")
+    review.add_argument("--dry-run", action="store_true", help="print the plan, change nothing")
+    review.set_defaults(func=_setup_review)
     doc = sub.add_parser(
         "doctor",
         help="read your project's lock file and show what your versions get wrong",

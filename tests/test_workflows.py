@@ -47,3 +47,15 @@ def test_the_bluesky_job_runs_after_the_deploy_and_alone_holds_a_secret():
         assert not uses or ("@" in uses and len(uses.split("@")[1].split()[0]) == 40), uses
     runs = [step.get("run", "") for step in bluesky["steps"]]
     assert any("scripts/post_feed_to_bluesky.py" in run for run in runs)
+
+
+def test_the_setup_review_runs_after_the_deploy_with_issue_rights_only():
+    jobs = yaml.safe_load((REPO / ".github" / "workflows" / "report.yml").read_text())["jobs"]
+    review = jobs["setup-review"]
+    assert review["needs"] == "deploy"
+    assert review["permissions"] == {"contents": "read", "issues": "write"}
+    assert "if" not in review or "always" not in review["if"]
+    runs = " ".join(step.get("run", "") for step in jobs["run"]["steps"])
+    assert "run --review-setup --out site/pinned.json" in runs
+    assert "run --latest --review-setup --out site/latest.json" in runs
+    assert any("spantruth setup-review" in step.get("run", "") for step in review["steps"])

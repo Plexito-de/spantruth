@@ -8,6 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- The public report no longer says that a library's setup raises before a maintainer checked it.
+  The run cannot tell the library's documented setup from spantruth's own setup code, which a new
+  release can leave behind, as Sentry SDK 3.0 did. `spantruth run --review-setup` holds such a cell
+  for review with the check `subject.instrument_review`, not graded. The nightly run uses it, and
+  opens one issue per library, edits it, and closes it when no cell is held any more
+  (`spantruth setup-review`). An entry in `known_issues.toml` with the check `subject.instrument`
+  shows the finding again.
 - 16 scenarios, from 86 to 102, each from a bug that somebody reported in public or that a probe of
   the released libraries found.
   - Ways into the SDK: `openai/raw-stream` and `anthropic/raw` call through `with_raw_response`,
