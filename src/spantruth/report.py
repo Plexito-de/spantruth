@@ -28,8 +28,8 @@ LEGEND = {
     "wrong": "a reported value does not match the wire",
     "lost": "the span never ended, so no backend ever receives it",
     "broken": "the application saw something different from an uninstrumented run",
-    "inconclusive": "the cell could not be graded: the harness could not run it, or the "
-    "library's setup raised",
+    "inconclusive": "the cell could not be graded: the harness could not run it, the "
+    "library's setup raised, or a setup raised and waits for a maintainer's review",
 }
 
 NOT_GRADED = ("inconclusive", "n/a")

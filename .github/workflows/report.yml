@@ -30,18 +30,21 @@ jobs:
         with:
           node-version: "24"
       - run: uv sync --locked
+      # --review-setup holds a setup that raises for review: the run cannot tell the library's
+      # documented setup from spantruth's own setup code, so the page does not blame the library.
+      # The setup-review job below keeps one issue per such subject.
       # Exit code 3 means the harness could not run a cell or build an environment, for example
       # when a new upstream release fails to install. Publish the report anyway, so the gap shows
       # on the page, and flag the run.
       - name: Pinned versions
         run: |
           rc=0
-          uv run spantruth run --out site/pinned.json || rc=$?
+          uv run spantruth run --review-setup --out site/pinned.json || rc=$?
           if [ "$rc" -eq 3 ]; then echo "::warning::incomplete pinned run"; elif [ "$rc" -ne 0 ]; then exit "$rc"; fi
       - name: Latest releases
         run: |
           rc=0
-          uv run spantruth run --latest --out site/latest.json || rc=$?
+          uv run spantruth run --latest --review-setup --out site/latest.json || rc=$?
           if [ "$rc" -eq 3 ]; then echo "::warning::incomplete latest run"; elif [ "$rc" -ne 0 ]; then exit "$rc"; fi
       # The history and the feed live on the site. A missing file (404) means the first run. Any
       # other failure stops the job: publishing without the old files would lose the history.
@@ -131,6 +134,31 @@ jobs:
     steps:
       - id: deploy
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # Opens, edits and closes one issue per subject whose setup raised, assigned to the maintainer
+  # in MAINTAINERS.md.
+  # Its own job after the deploy, like bluesky, so it never holds back the site. It reads the
+  # deployed results; the query skips a cached copy from before this deploy.
+  setup-review:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - name: Keep one issue per held setup
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          site="https://plexito-de.github.io/spantruth"
+          uv run --locked spantruth setup-review --repo "$REPO" --assignee chrikrah \
+            --results "$site/pinned.json?run=$GITHUB_RUN_ID" \
+            --results "$site/latest.json?run=$GITHUB_RUN_ID"
 
   # Posts each new entry of the deployed feed to @spantruth.bsky.social. Its own job after the
   # deploy, so a Bluesky failure never holds back the site, and the only job that holds a secret.

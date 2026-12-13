@@ -46,7 +46,7 @@ library.
 | wrong | A reported value does not match the wire. |
 | lost | The span never ended, so no backend ever receives it. |
 | broken | The app saw something different from an uninstrumented run. |
-| inconclusive | The cell could not be graded: the harness could not run it, or the library's setup raised (`subject.instrument`). |
+| inconclusive | The cell could not be graded: the harness could not run it, the library's setup raised (`subject.instrument`), or a setup raised and waits for a maintainer's review (`subject.instrument_review`). The public report holds every raised setup for review, because the run cannot tell the library's setup from spantruth's own setup code. |
 
 ## The provider SDK's own spans
 

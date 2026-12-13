@@ -320,6 +320,7 @@ UNCLASSIFIED = frozenset(
         "response_model",
         "span.parented",
         "subject.instrument",
+        "subject.instrument_review",
     }
 )
 

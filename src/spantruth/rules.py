@@ -32,6 +32,12 @@ RULES: dict[str, tuple[str, str]] = {
         "exception. When it raises, no cell of the subject can be graded.",
         "",
     ),
+    "subject.instrument_review": (
+        "spantruth rule: the setup raised, and the run cannot tell the library's documented setup "
+        "from spantruth's own setup code, which a new release can leave behind. The cell is not "
+        "graded until a maintainer checks whose code raised.",
+        "",
+    ),
     "span.recorded": (
         "spantruth rule: a call the application made produces at least one span.",
         "",
