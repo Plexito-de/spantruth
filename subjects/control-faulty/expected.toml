@@ -9,6 +9,7 @@
 "anthropic/cache-1h" = { "input_tokens" = "wrong", "metric.input_tokens" = "wrong" }
 "anthropic/cache-hit" = { "input_tokens" = "wrong", "metric.input_tokens" = "wrong" }
 "anthropic/content-off" = { "content.off_respected" = "wrong" }
+"anthropic/messages-generator" = { "app.unchanged" = "broken", "request.unchanged" = "broken" }
 "anthropic/rate-limited" = { "error.status" = "wrong", "error.type" = "missing" }
 "anthropic/retry-429" = { "status.unset" = "wrong" }
 "anthropic/stream-cache-1h" = { "input_tokens" = "wrong", "metric.input_tokens" = "wrong" }

@@ -23,6 +23,10 @@ import struct
 
 from .model import Event, Response, Truth
 
+# The request fields that hold what the model reads: the prompt and the tools. The model ID is in
+# the path, which is compared too.
+MODEL_INPUT = frozenset({"messages", "system", "toolConfig"})
+
 # Every Bedrock response carries a request id header. botocore reads it into ResponseMetadata.
 REQUEST_ID = "a1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
 HEADERS = {"x-amzn-RequestId": REQUEST_ID}

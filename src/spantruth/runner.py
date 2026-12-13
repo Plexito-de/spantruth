@@ -7,6 +7,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import asdict
 from datetime import UTC, datetime
@@ -143,13 +144,15 @@ def run_subject(
         for k, v in versions.items()
         if subject.driver == "node" or subjects.package_name(k) in named
     }
+    # A tag in the URL keeps this run's requests apart from those of runs in parallel.
+    tag = uuid.uuid4().hex
     with tempfile.TemporaryDirectory() as tmp:
         base_file = Path(tmp) / "baseline.json"
         py, directory = launcher(subject, env, Path(tmp))
         try:
             proc = _driver(
                 py,
-                baseline_args(subject, ids, mock.url, base_file, directory),
+                baseline_args(subject, ids, f"{mock.url}/t/{tag}", base_file, directory),
                 _env(subject, "http://127.0.0.1:9", shim),
                 Path(tmp),
             )
@@ -158,9 +161,10 @@ def run_subject(
         except subprocess.TimeoutExpired:
             out["error"] = "baseline timed out"
         baselines = _read(base_file) or {}
+        sent = {sid: mock.take(tag, scenarios.get(sid).key) for sid in ids}
         for sid in ids:
             out["cells"][sid] = _cell(
-                subject, sid, py, directory, mock, Path(tmp), shim, baselines.get(sid)
+                subject, sid, py, directory, mock, Path(tmp), shim, baselines.get(sid), sent[sid]
             )
     _downgrade_unsupported_streams(out["cells"])
     return out
@@ -178,9 +182,18 @@ def baseline_args(
 
 
 def _cell(
-    subject, sid, py, directory: Path, mock, tmp: Path, shim: Path, base: dict | None
+    subject,
+    sid,
+    py,
+    directory: Path,
+    mock,
+    tmp: Path,
+    shim: Path,
+    base: dict | None,
+    base_sent: list[tuple[str, bytes]],
 ) -> dict[str, Any]:
     sc = scenarios.get(sid)
+    tag = uuid.uuid4().hex
     obs_file = tmp / f"{sc.key}.json"
     stderr = ""
     # A content scenario sets the library's own switch. Without one, the scenario runs as is.
@@ -193,7 +206,7 @@ def _cell(
                     "instrumented",
                     sid,
                     "--mock",
-                    mock.url,
+                    f"{mock.url}/t/{tag}",
                     "--otlp",
                     rx.url,
                     "--subject",
@@ -212,8 +225,18 @@ def _cell(
     switch = subject.content.get("switch") if content is not None else None
     t = scenarios.truth(sc)
     documented = subject.metrics_docs or None
+    requests = (base_sent, mock.take(tag, sc.key))
     result = checks.grade(
-        sc, t, base, obs, spans, logs, switch, metrics=metrics, metrics_docs=documented
+        sc,
+        t,
+        base,
+        obs,
+        spans,
+        logs,
+        switch,
+        metrics=metrics,
+        metrics_docs=documented,
+        requests=requests,
     )
     return {
         "verdict": checks.cell_verdict(result),

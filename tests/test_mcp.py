@@ -62,10 +62,9 @@ def test_tools_list_names_doctor_and_bug_classes_with_input_schemas():
     assert tools[0]["inputSchema"]["required"] == ["path"]
 
 
-def test_bug_classes_lists_the_ten_classes_with_their_remedy():
+def test_bug_classes_lists_every_class_with_its_remedy():
     got = tool_text(reply(ask("tools/call", {"name": "bug_classes", "arguments": {}})))
     assert [c["id"] for c in got] == [c.id for c in bugclasses.CLASSES]
-    assert len(got) == 10
     first = bugclasses.CLASSES[0]
     assert got[0] == {
         "id": first.id,
@@ -165,7 +164,7 @@ def test_a_scripted_stdio_session_keeps_serving_after_a_bad_line(tmp_path):
     assert by_id[1]["result"]["serverInfo"]["name"] == "spantruth"
     assert [t["name"] for t in by_id[2]["result"]["tools"]] == ["doctor", "bug_classes"]
     assert by_id[None]["error"]["code"] == -32700
-    assert len(tool_text(by_id[3])) == 10
+    assert len(tool_text(by_id[3])) == len(bugclasses.CLASSES)
     assert by_id[4]["error"]["code"] == -32601
     assert by_id[5]["result"] == {}
     assert tool_text(by_id[6])["exit_code"] == 2

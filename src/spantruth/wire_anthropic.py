@@ -10,6 +10,10 @@ import json
 
 from .model import Event, Response, Truth
 
+# The request fields that hold what the model reads: the prompt, the tools and the model name. No
+# library changes these on purpose.
+MODEL_INPUT = frozenset({"model", "messages", "system", "tools"})
+
 
 def _usage(
     input_tokens: int,

@@ -375,7 +375,7 @@ def _example(f: dict[str, Any], page: str) -> str:
 
 
 def render_bugs(doc: dict, findings_page: str = "index.html") -> str:
-    """The ten classes, with what this run saw of each. It counts cells, and names no library."""
+    """The classes, with what this run saw of each. It counts cells, and names no library."""
     every = [f for f in findings(doc) if doc["subjects"][f["subject"]]["kind"] != "control"]
     seen = _seen(every)
     sections = []
@@ -407,12 +407,12 @@ def render_bugs(doc: dict, findings_page: str = "index.html") -> str:
         )
     meta = f"spantruth {escape(doc['spantruth'])} · {escape(doc['created'])}"
     head = _head(
-        "The ten ways LLM telemetry goes wrong",
-        "Ten ways LLM telemetry goes wrong: ghost spans, double spans, phantom tokens and more, "
+        "The ways LLM telemetry goes wrong",
+        "The ways LLM telemetry goes wrong: ghost spans, double spans, phantom tokens and more, "
         "each measured against what the provider sent.",
         "bugs.html",
     )
-    return f"""{head}<h1>The ten ways LLM telemetry goes wrong</h1>
+    return f"""{head}<h1>The ways LLM telemetry goes wrong</h1>
 <p>Your cost dashboard, your token budget and your error rate all read the numbers that an
 instrumentation library writes on a span. When one of those numbers is wrong, nothing fails. The
 dashboard is just wrong, with full confidence. These are the classes of bug that spantruth measures,
@@ -517,7 +517,7 @@ them.</p>
 <p>To get a fix, upgrade to the release it names. To see which bugs your own versions still have,
 run <code>uvx spantruth doctor</code> in your project.</p>
 <p class="muted">{count} · <a href="index.html">the report</a> ·
-<a href="bugs.html">the ten bug classes</a> ·
+<a href="bugs.html">the bug classes</a> ·
 <a href="method.html">how we know a check is right</a> ·
 <a href="https://github.com/Plexito-de/spantruth/blob/main/known_issues.toml">the data</a></p>
 {sections}
@@ -580,7 +580,7 @@ def _choose_item(
     if not measured:
         body = error or "<p>Measured no scenario in this run.</p>"
     else:
-        body = f"<p>Findings in the ten bug classes:{'' if classes else ' none.'}</p>"
+        body = f"<p>Findings in the bug classes:{'' if classes else ' none.'}</p>"
         body += (f"<ul>{classes}</ul>" if classes else "") + error
     anchor = _token(name) or re.sub(r"[^a-z0-9-]", "-", name.lower())
     return (
@@ -671,7 +671,7 @@ provider counts.</p>
 <p>The list is in alphabetical order. spantruth publishes no ranking and no score: you decide what
 matters to you.</p>
 <p class="muted">{meta} · <a href="index.html">the full report</a> ·
-<a href="latest.html">latest releases</a> · <a href="bugs.html">the ten bug classes</a></p>
+<a href="latest.html">latest releases</a> · <a href="bugs.html">the bug classes</a></p>
 <form class="filters" action="#">
 <fieldset><legend>Providers you call</legend>{prov_boxes}</fieldset>
 <fieldset><legend>Bugs you cannot accept</legend>{class_boxes}</fieldset>
@@ -779,7 +779,7 @@ def render_class(doc: dict, bug: bugclasses.BugClass, known: list[dict[str, Any]
     head = _head(page.symptom, class_description(bug), f"bugs/{slug}.html", card)
     name = f"{bug.id} {escape(bug.name)}"
     return f"""{head}<p class="muted"><a href="../bugs.html#{bug.id}">{name}</a>, one of
-<a href="../bugs.html">ten ways LLM telemetry goes wrong</a></p>
+<a href="../bugs.html">the ways LLM telemetry goes wrong</a></p>
 <h1>{escape(page.symptom)}</h1>
 <p>{escape(bug.summary)} {escape(bug.dashboard)}</p>
 <h2>What causes it</h2>
@@ -947,7 +947,7 @@ def render_library(
     notes = f" {escape(s['notes'])}" if s.get("notes") else ""
     home = f" {_link('Its homepage', s.get('homepage'))}." if _url(s.get("homepage")) else ""
     return f"""{head}<p class="muted"><a href="../index.html">the report</a> ·
-<a href="../latest.html">latest releases</a> · <a href="../bugs.html">the ten bug classes</a></p>
+<a href="../latest.html">latest releases</a> · <a href="../bugs.html">the bug classes</a></p>
 <h1>{escape(question)}</h1>
 <p>spantruth runs <strong>{escape(name)}</strong> ({escape(title)}) through each scenario
 against a local fake provider, and checks every value on its spans against what the provider
@@ -985,6 +985,10 @@ FAULTS = {
     "content-first-chunk": (
         "Records only the first chunk of a stream as the completion text.",
         ("content.output_matches",),
+    ),
+    "consume-iterable-prompt": (
+        "Reads a prompt that the app passes as a generator, so the SDK sends no messages.",
+        ("request.unchanged", "app.unchanged"),
     ),
     "content-ignores-off": (
         "Records prompt and completion text with the library's switch set to off.",
@@ -1092,7 +1096,7 @@ def render_method(doc: dict, known: list[dict[str, Any]]) -> str:
 <p>A red cell on the report is a claim about somebody's work. This page says why the claim holds,
 and how to show us that it does not. The controls and the fixture tests below run in CI on
 every pull request.</p>
-<p class="muted"><a href="index.html">the report</a> · <a href="bugs.html">the ten bug classes</a> ·
+<p class="muted"><a href="index.html">the report</a> · <a href="bugs.html">the bug classes</a> ·
 <a href="fixes.html">fixed upstream</a> · <a href="{REPO}">source</a></p>
 <h2>Two controls run in every report</h2>
 <p>Both controls run spantruth's own reference instrumentation,
@@ -1184,7 +1188,7 @@ against the wire.</p>
 <p class="muted">{meta} · <a href="https://github.com/Plexito-de/spantruth">source</a> ·
 <a href="https://github.com/Plexito-de/spantruth">star it on GitHub</a></p>
 <p>Pages: <a href="index.html">pinned versions</a> · <a href="latest.html">latest releases</a> ·
-<a href="bugs.html">the ten bug classes</a> ·
+<a href="bugs.html">the bug classes</a> ·
 <a href="changes.html">what new releases changed</a> ·
 <a href="fixes.html">fixed upstream, with credit</a> ·
 <a href="choose.html">choose a library by what you need</a> (pinned versions). A fix that ships

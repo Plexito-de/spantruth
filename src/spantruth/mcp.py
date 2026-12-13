@@ -54,7 +54,7 @@ TOOLS = [
     {
         "name": "bug_classes",
         "description": (
-            "The ten ways LLM telemetry goes wrong, as spantruth names them: id, name, summary, "
+            "The ways LLM telemetry goes wrong, as spantruth names them: id, name, summary, "
             "and the remedy an application can apply today. Returns JSON."
         ),
         "inputSchema": {"type": "object", "properties": {}},

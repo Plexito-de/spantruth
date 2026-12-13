@@ -220,7 +220,7 @@ they report, measured every night.">
 <h1>What new releases changed</h1>
 <p>Every night spantruth runs the latest release of each library. When a new release changes a
 result, it shows up here. <a href="feed.xml">Subscribe to the feed</a>.</p>
-<p class="muted"><a href="latest.html">Latest releases</a> · <a href="bugs.html">the ten bug
+<p class="muted"><a href="latest.html">Latest releases</a> · <a href="bugs.html">the bug
 classes</a> · <a href="https://github.com/Plexito-de/spantruth">source</a></p>
 {body}
 </main></body></html>

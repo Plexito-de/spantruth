@@ -62,6 +62,7 @@ def test_the_template_runs_and_records_no_span(tmp_path):
     cell = json.loads(out.read_text())["subjects"]["template"]["cells"]["openai/basic"]
     assert [(c["id"], c["verdict"]) for c in cell["checks"]] == [
         ("app.unchanged", "pass"),
+        ("request.unchanged", "pass"),
         ("span.recorded", "missing"),
     ]
 

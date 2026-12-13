@@ -40,6 +40,10 @@ Candidates for new scenarios and bug classes are in
   the Bedrock prompt cache. Open: four bug classes that need a ruling
   ([candidates](.context/CONTEXT_FEAT_scenario-candidates.md#proposed-new-classes)), and a failed
   Responses status.
+- **2026-12-13.** [Setup review and ST11 Tampered request](.plans/PLAN_FEAT_setup-review-and-tampered-request.md).
+  A raised setup is held for a maintainer's review, with an issue in this repository, and no longer
+  blames the library. The new check `request.unchanged` compares what the provider received with and
+  without the library. Open: three bug classes that need a ruling.
 
 ## The goal
 

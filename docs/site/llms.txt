@@ -7,7 +7,7 @@ To check a Python project, run `uvx spantruth doctor --json` in its directory. I
 ## Docs
 
 - [README](https://github.com/Plexito-de/spantruth/blob/main/README.md): what it does and how to run it
-- [The ten bug classes](https://plexito-de.github.io/spantruth/bugs.html): ghost spans, double spans, phantom tokens and more
+- [The bug classes](https://plexito-de.github.io/spantruth/bugs.html): ghost spans, double spans, phantom tokens and more
 - [Test your own wrapper](https://github.com/Plexito-de/spantruth/blob/main/docs/test-your-wrapper.md): for instrumentation that a project wrote itself
 - [Agent skill](https://github.com/Plexito-de/spantruth/blob/main/skills/spantruth/SKILL.md): when and how a coding agent should run it
 
