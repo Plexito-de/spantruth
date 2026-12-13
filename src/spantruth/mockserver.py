@@ -95,6 +95,15 @@ class _Handler(BaseHTTPRequestHandler):
         length = int(self.headers.get("content-length") or 0)
         request = self.rfile.read(length)
         parts = self.path.split("/")
+        # `/t/<tag>` before the scenario names one run, so the requests of parallel runs stay apart.
+        tag = ""
+        if len(parts) > 3 and parts[1] == "t":
+            tag, self.path = parts[2], "/" + "/".join(parts[3:])
+            parts = self.path.split("/")
+        if tag and len(parts) > 2 and parts[1] == "s":
+            # Before any route check: a library that changes the path must show up as a request.
+            # Only a tagged run keeps them, because nothing takes the requests of an untagged one.
+            self.owner.keep(tag, parts[2], self.path, request)
         if len(parts) < 3 or parts[1] != "s":
             self._json(404, {"error": {"message": f"no scenario in path {self.path}"}})
             return
@@ -125,7 +134,9 @@ class _Handler(BaseHTTPRequestHandler):
         retry_count = (
             int(retry_header) if retry_header is not None and retry_header.isdigit() else None
         )
-        response = _planned(sc, request) if sc.calls else self.owner.next_response(sc, retry_count)
+        response = (
+            _planned(sc, request) if sc.calls else self.owner.next_response(sc, retry_count, tag)
+        )
         if response is None:
             self._json(404, {"error": {"message": f"no planned call of {sc.id} fits the request"}})
             return
@@ -179,27 +190,33 @@ class MockServer(ThreadingHTTPServer):
     def __init__(self, port: int = 0) -> None:
         super().__init__(("127.0.0.1", port), _Handler)
         self.requests: list[tuple[str, str, bytes]] = []
-        self._counts: dict[str, int] = collections.defaultdict(int)
+        self._sent: dict[tuple[str, str], list[tuple[str, bytes]]] = collections.defaultdict(list)
+        self._counts: dict[tuple[str, str], int] = collections.defaultdict(int)
         self._lock = threading.Lock()
         self._thread = threading.Thread(target=self.serve_forever, daemon=True)
 
-    def next_response(self, sc: Scenario, retry_count: int | None = None) -> Response:
+    def next_response(
+        self, sc: Scenario, retry_count: int | None = None, tag: str = ""
+    ) -> Response:
+        """The next response in the scenario's sequence. Each tagged run has its own position."""
         with self._lock:
             responses = sc.responses
             if len(responses) <= 1:
                 return sc.response
+            key = (tag, sc.id)
             if retry_count is not None:
                 idx = min(retry_count, len(responses) - 1)
-                self._counts[sc.id] = (idx + 1) % len(responses)
+                self._counts[key] = (idx + 1) % len(responses)
                 return responses[idx]
-            idx = self._counts[sc.id]
-            self._counts[sc.id] = (idx + 1) % len(responses)
+            idx = self._counts[key]
+            self._counts[key] = (idx + 1) % len(responses)
             return responses[idx]
 
     def reset(self) -> None:
         with self._lock:
             self._counts.clear()
             self.requests.clear()
+            self._sent.clear()
 
     def handle_error(self, request, client_address) -> None:
         # A client that closes its connection early is a scenario, not a server fault.
@@ -213,6 +230,15 @@ class MockServer(ThreadingHTTPServer):
 
     def base_url(self, sc: Scenario) -> str:
         return base_url(self.url, sc)
+
+    def keep(self, tag: str, key: str, path: str, body: bytes) -> None:
+        with self._lock:
+            self._sent[(tag, key)].append((path, body))
+
+    def take(self, tag: str, key: str) -> list[tuple[str, bytes]]:
+        """The (path, body) of each request that run `tag` sent for the scenario with this key."""
+        with self._lock:
+            return self._sent.pop((tag, key), [])
 
     def record(self, scenario_id: str, path: str, body: bytes) -> None:
         with self._lock:

@@ -1,4 +1,4 @@
-"""The ten ways LLM telemetry goes wrong, with names a person can say and cite.
+"""The ways LLM telemetry goes wrong, with names a person can say and cite.
 
 A class is a reading of a check, not a new check. Results documents and expectation files name
 checks, and those IDs never change meaning, so a document of any age gets classes when it renders.
@@ -174,6 +174,24 @@ CLASSES = (
         "The telemetry is not the worst part: your app behaves differently with tracing on. It "
         "gets other chunks, another exception, or it hangs.",
     ),
+    BugClass(
+        "ST11",
+        "Tampered request",
+        "The instrumentation changes what the application sends to the model.",
+        "Nothing on the dashboard shows it: the model answers another prompt than your app wrote, "
+        "such as an empty message list, and the trace records the answer as if it were right.",
+        (
+            _i("openllmetry#4537", "traceloop/openllmetry/issues/4537", "armanunix"),
+            _i("openllmetry#4544", "traceloop/openllmetry/pull/4544", "rupak-eng"),
+            _i(
+                "opentelemetry-python-genai#825",
+                "open-telemetry/opentelemetry-python-genai/issues/825",
+                "armanunix",
+            ),
+            _i("logfire#2587, fixed", "pydantic/logfire/issues/2587", "armanunix"),
+        ),
+        "Pass a list, not a generator, as the messages.",
+    ),
 )
 
 BY_ID = {c.id: c for c in CLASSES}
@@ -278,6 +296,14 @@ PAGES = {
         "differently with tracing on, turn the library off for that path and report it "
         "upstream with the command that reproduces it.",
     ),
+    "ST11": Page(
+        "LLM tracing changes the request the model receives",
+        "The library reads the request before the SDK sends it, and the read changes it. A "
+        "generator of messages is the usual case: the library consumes it, and the provider gets "
+        "an empty message list.",
+        "Upgrade to a release that passes the scenarios that show it. Until then, pass a list, "
+        "not a generator or another one-pass iterable, to the SDK.",
+    ),
 }
 
 
@@ -305,9 +331,10 @@ BY_CHECK = {
     "status.unset": "ST08",
     "finish_reasons": "ST09",
     "app.unchanged": "ST10",
+    "request.unchanged": "ST11",
 }
 
-# Checks that are not one of the ten. They still show as findings, under their check ID.
+# Checks that are in no class. They still show as findings, under their check ID.
 UNCLASSIFIED = frozenset(
     {
         "content.off_respected",
@@ -326,7 +353,7 @@ UNCLASSIFIED = frozenset(
 
 
 def classify(finding: Mapping[str, Any]) -> BugClass | None:
-    """The class of one failing check, or None when the check is not one of the ten."""
+    """The class of one failing check, or None when the check is in no class."""
     check = finding["id"]
     if check not in BY_CHECK:
         return None

@@ -8,6 +8,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- A new check, `request.unchanged`, and a new bug class, ST11 Tampered request: the provider gets
+  another request with the library than without it. The check compares what the fake provider
+  received in the run without the library and in the run with it. It fails only for a field that the
+  model reads, such as the messages, the tools or the model name, and names other changed fields,
+  such as `stream_options`, in its detail. It fails today where a library reads a generator of
+  messages before the SDK sends it. An expectation file that lists failing checks can now meet
+  `request.unchanged` in a cell that passed before. `spantruth run` grades it, the pytest plugin
+  does not, because a test has no run without the library.
 - The public report no longer says that a library's setup raises before a maintainer checked it.
   The run cannot tell the library's documented setup from spantruth's own setup code, which a new
   release can leave behind, as Sentry SDK 3.0 did. `spantruth run --review-setup` holds such a cell

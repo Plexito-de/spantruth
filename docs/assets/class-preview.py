@@ -28,6 +28,7 @@ ACCENT = {
     "ST08": "#ff9aa0",
     "ST09": "#f1cf6b",
     "ST10": "#ffb27c",
+    "ST11": "#ffb27c",
 }
 
 

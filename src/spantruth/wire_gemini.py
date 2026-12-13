@@ -27,6 +27,10 @@ from __future__ import annotations
 
 from .model import Event, Response, Truth
 
+# The request fields that hold what the model reads: the prompt and the tools. The model name is in
+# the path, which is compared too.
+MODEL_INPUT = frozenset({"contents", "systemInstruction", "tools"})
+
 # "Service tier of the request", in the REST UsageMetadata. The SDK's usage type does not
 # declare it, and the SDK's parser drops it.
 SERVICE_TIER = "standard"

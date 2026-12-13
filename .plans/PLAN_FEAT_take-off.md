@@ -18,7 +18,7 @@ Each item is one pull request, and each one is useful without the next.
 
 | # | Change | User story and acceptance | Modules |
 | --- | --- | --- | --- |
-| 1 | Bug classes and cost impact | As a reader of the report, I see a named bug and what it does to my cost numbers. Each finding carries a class. A cell shows the real and the reported cost at list price. `bugs.html` lists the ten classes with live counts | `bugclasses.py`, `impact.py`, `data` price table, `site.py`, `report.py` |
+| 1 | Bug classes and cost impact | As a reader of the report, I see a named bug and what it does to my cost numbers. Each finding carries a class. A cell shows the real and the reported cost at list price. `bugs.html` lists the classes with live counts | `bugclasses.py`, `impact.py`, `data` price table, `site.py`, `report.py` |
 | 2 | `spantruth doctor` | As an application engineer, I run one command in my project and learn what my exact versions get wrong. It reads `uv.lock`, `poetry.lock`, `requirements*.txt`, or the current environment. It keeps the SDK's self-tracing as my app has it. Exit codes as `run` | `doctor.py`, `cli.py` |
 | 3 | Pull request comment in the action | As a maintainer who adopts the action, every pull request shows which cells changed, in one comment that updates. Fork pull requests get a warning and no failure | `report.py`, `cli.py`, `action.yml` |
 | 4 | Release watcher | As a reader, I subscribe to a feed that says when a new release changes a cell, and who gets the credit. The nightly run appends one history line per subject, which is the data for the Q1 report | `watch.py`, `cli.py`, `report.yml` |

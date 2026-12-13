@@ -87,13 +87,19 @@ def test_the_faulty_reference_fails_exactly_its_planted_faults(spantruth, attach
     namespace: dict = {}
     exec((faulty / "instrument.py").read_text(), namespace)
     attach(namespace["FAULTS"])
-    got = {sid: f for sid in IN_PROCESS if (f := spantruth.run(sid).failing)}
+    planted = expectations.load(faulty / "expected.toml")
+    # A fault that changes the request breaks the call. A test has no run without the library to
+    # compare with, so it reads the broken call as one that succeeded with missing values. Only
+    # `spantruth run` can grade those cells.
+    needs_baseline = {"app.unchanged", "request.unchanged"}
+    ran = [sid for sid in IN_PROCESS if not set(planted.get(sid, {})) & needs_baseline]
+    got = {sid: f for sid in ran if (f := spantruth.run(sid).failing)}
     # The plugin grades spans: token metrics are graded by `spantruth run`, which gives the
     # subject a meter provider.
     expected = {
         sid: spans
-        for sid, checks in expectations.load(faulty / "expected.toml").items()
-        if sid in IN_PROCESS
+        for sid, checks in planted.items()
+        if sid in ran
         and (spans := {c: v for c, v in checks.items() if not c.startswith("metric.")})
     }
     assert got == expected

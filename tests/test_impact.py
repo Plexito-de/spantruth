@@ -33,8 +33,8 @@ def test_every_check_is_classified_or_named_as_unclassified():
     assert named >= set(RULES) | {"harness"}
 
 
-def test_there_are_ten_classes_with_stable_ids():
-    assert [c.id for c in bugclasses.CLASSES] == [f"ST{n:02}" for n in range(1, 11)]
+def test_the_classes_have_stable_ids_in_order():
+    assert [c.id for c in bugclasses.CLASSES] == [f"ST{n:02}" for n in range(1, 12)]
 
 
 @pytest.mark.parametrize(
@@ -59,6 +59,7 @@ def test_there_are_ten_classes_with_stable_ids():
         (check("status.unset", "wrong", "UNSET", "ERROR"), "ST08"),
         (check("finish_reasons", "missing", ["stop"]), "ST09"),
         (check("app.unchanged", "broken"), "ST10"),
+        (check("request.unchanged", "broken"), "ST11"),
     ],
 )
 def test_class_of_a_finding_reads_direction(finding, expected):

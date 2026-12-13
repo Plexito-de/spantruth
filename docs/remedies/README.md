@@ -1,7 +1,7 @@
 # Fix or flag a bug class in an OpenTelemetry Collector
 
 An OpenTelemetry Collector sits between your application and your backend. It can change a span
-before the backend stores it. This page says, for each of the ten
+before the backend stores it. This page says, for each of the
 [bug classes](https://plexito-de.github.io/spantruth/bugs.html), whether a Collector can correct
 the span, flag it, or not help at all. Where it can, it gives a config that you can copy.
 
@@ -29,6 +29,7 @@ Collector the spans that spantruth recorded, and it checks what the file exporte
 | ST08 False alarm | No. A recovered retry and a real failure look the same on the span. | Upgrade the library. |
 | ST09 Silent stop | Yes, for the Anthropic SDK's own span. | [Copy the SDK's stop reason](#st09-copy-the-anthropic-sdks-stop-reason). |
 | ST10 Observer effect | No. The library changes what the application receives. A Collector sees only the span, after the fact. | Upgrade the library. |
+| ST11 Tampered request | No. The provider got another request, and a Collector sees only the span. | Pass a list, not a generator, to the SDK. Then upgrade the library. |
 
 Two more recipes do not fix a bug class. They copy a count to the name that your backend reads:
 [OpenInference names to GenAI names](#alias-openinference-token-counts-to-genai-names) and

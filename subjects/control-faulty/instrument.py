@@ -7,6 +7,7 @@ FAULTS = {
     "close-leaks-span",
     "content-first-chunk",
     "content-ignores-off",
+    "consume-iterable-prompt",
     "errors-as-success",
     "estimate-tokens",
     "gemini-candidates-output",

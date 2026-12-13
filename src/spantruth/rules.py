@@ -22,6 +22,12 @@ RULES: dict[str, tuple[str, str]] = {
         "return values, the same chunks, the same exceptions, and no hang.",
         "",
     ),
+    "request.unchanged": (
+        "We assume that users would prefer to lose telemetry data rather than have the library "
+        "significantly change the behavior of the instrumented application.",
+        "https://github.com/open-telemetry/opentelemetry-specification/blob/"
+        "97ef7270f436ca703ba890b6231797fd99a56160/specification/error-handling.md#L5",
+    ),
     "span.ended": (
         "GenAI spans SHOULD end when the response is fully received or the operation is "
         "terminated due to an error or cancellation.",

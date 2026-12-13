@@ -35,7 +35,8 @@ every case a person must look before the page says anything.
    deploy, reads the deployed `pinned.json` and `latest.json`. It opens one issue per subject with
    held cells, edits its body when they change, and closes it when no cell is held. It skips a
    subject whose environment did not build, because its cells are unknown. It finds its own issues
-   by a marker and by the author `app/github-actions`, so it needs no label. It assigns a new issue
+   by a marker and by the author `github-actions[bot]`, so it needs no label. (The JSON shows that
+   login as `app/github-actions`, but the `--author` filter matches nothing with it.) It assigns a new issue
    to the maintainer in MAINTAINERS.md, because an assignee gets a mail whatever the watch setting
    is. The job has `issues: write` and `contents: read`, and nothing else.
    Rejected: a Bluesky post or the feed. Both are public statements, and the point is to check first.
@@ -87,8 +88,10 @@ at all.
    `stream_options.include_usage` and MLflow adds an empty `generationConfig`, both on purpose. The
    check passes and its detail names the changed fields.
 4. **Compare as a multiset, and only when both runs sent the same number of requests.** Concurrent
-   calls arrive in any order. A different count is a note too: an extra call is the open class
-   "Hidden call", which needs a ruling first.
+   calls arrive in any order. A different count is `n/a` with the two counts in the detail: a
+   cancelled call can reach the provider or not, and an extra call is the open class "Hidden call",
+   which needs a ruling first. A field set to null or to an empty object counts as left out, because
+   the API reads them the same.
 5. **New check `request.unchanged`, new class ST11 "Tampered request".** Rule: the OpenTelemetry
    [error handling principle](https://github.com/open-telemetry/opentelemetry-specification/blob/97ef7270f436ca703ba890b6231797fd99a56160/specification/error-handling.md#L5),
    "users would prefer to lose telemetry data rather than have the library significantly change the
@@ -97,21 +100,35 @@ at all.
    other words.
 6. **Every new red cell is traced to a line of code before the report shows it** (PLAN.md, E5). The
    full pinned and latest runs are compared with the live report before the pull request.
+7. **A request that the provider refuses fails twice: `request.unchanged` and `app.unchanged`.** The
+   first names the cause, the second the effect on the app, so both stay. Rejected: hiding
+   `app.unchanged` when the request changed. The app does get another exception.
+8. **`control-faulty` plants the bug: `consume-iterable-prompt`** reads a one-pass prompt in
+   `reference.py`, as OpenLLMetry does. Its line in `expected.toml` is new on purpose: both checks of
+   `anthropic/messages-generator` must fail.
+9. **pytest does not grade it.** The plugin has no uninstrumented run, so the check is left out
+   there, as `app.unchanged` is `n/a`.
+10. **No class count in any text.** "The ten bug classes" was in 16 places, and each new class meant a
+    sweep. The texts now say "the bug classes".
 
 ### Modules
 
-- `mockserver.py`: strip and record the `/t/<tag>` prefix. `sent(tag, scenario)` returns bodies.
+- `mockserver.py`: strip the `/t/<tag>` prefix and keep each request under its tag and scenario,
+  before any route check. `take(tag, key)` returns and forgets them. The response sequence of a
+  scenario is counted per tag too, so parallel runs do not shift each other's responses.
+- `wire_*.py`: `MODEL_INPUT`, the request fields each provider's model reads.
 - `runner.py`: one tag for the baseline of a subject, one per cell. Hands both lists to the check.
-- `checks.py`: `_request(base, cell, provider)` returns the check.
-- `rules.py`, `bugclasses.py` (ST11, its page), the class count in the site and the docs.
+- `checks.py`: `request_check(provider, base, cell)` returns the check; `grade(..., requests=)`.
+- `rules.py`, `bugclasses.py` (ST11, its page), `quick.py` (shape), the preview card, the class
+  count in the site and the docs.
 
 ### Acceptance criteria
 
 - Two runs that send the same messages pass, and the detail names other changed fields. Check:
-  `uv run pytest tests/test_checks.py -k request`.
+  `uv run pytest tests/test_tampered.py`.
 - An empty `messages` list where the app sent one is `broken`. Check: same.
 - Two concurrent calls in another order pass. Check: same.
-- Requests of a parallel run never reach another run's list. Check: `tests/test_mockserver.py`.
+- Requests of a parallel run never reach another run's list. Check: same file, the mock test.
 - `control-honest` passes `request.unchanged` everywhere; the controls move only where they tamper.
   Check: `uv run pytest -m slow`.
 - Every new red cell in a full pinned run is explained. Check: full run, compared with the live
@@ -119,7 +136,25 @@ at all.
 
 ## Results
 
-To be filled in after each pull request.
+**A (#136, merged 2026-12-13).** Replay on the published `latest.json` from before #133 held exactly
+the 8 Sentry cells, and `setup-review --dry-run` planned one issue. A review found that
+`gh issue list --author app/github-actions` matches nothing, which would have opened a new issue
+every night. The filter is `github-actions[bot]` now. 8 of 8 mutants of `setupreview.py` were caught.
+
+**B.** Full local runs of all subjects, pinned and latest, compared with the live report of
+2026-12-12:
+- `control-honest` passed `request.unchanged` in every cell, so the request bodies are stable.
+- Red only on `anthropic/messages-generator`: `control-faulty` (planted), OpenLLMetry 0.62.4 at both
+  versions (`opentelemetry/instrumentation/anthropic/span_utils.py:165` iterates
+  `kwargs.get("messages")`), and Logfire 5.4.0 at the pinned version only
+  (`logfire/_internal/integrations/llm_providers/anthropic.py:120-123` converts the generator;
+  6.x copies it to a list first). Both library cells were `broken` already, through `app.unchanged`.
+- No library cell changed its verdict. The one note: ddtrace adds `stream_options`.
+- `n/a`: the cancelled scenarios, where no request reached the provider, and Sentry's generator
+  cell, where the library raises before it sends.
+- A review narrowed the graded fields to the prompt, the tools and the model name: a wrapper that
+  sets `stream` or `n` to its default would otherwise go red. The wide set gave no other red.
+- 12 of 12 mutants of the check and the mock server were caught.
 
 ## Related Context
 

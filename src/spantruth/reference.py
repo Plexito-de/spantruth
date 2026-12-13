@@ -101,6 +101,8 @@ class _Call:
         self.capture = os.environ.get(CONTENT_SWITCH, "").lower() in CONTENT_ON or (
             "content-ignores-off" in faults
         )
+        if "consume-iterable-prompt" in faults and not isinstance(prompt, (list, str, type(None))):
+            list(prompt)  # Reads a one-pass prompt, such as a generator, so the SDK sends it empty.
         if self.capture and isinstance(prompt, list):
             sent = [_message(m) for m in prompt]
             messages = [

@@ -68,7 +68,7 @@ subprojects and exits 2. Add one hook entry per subproject, each with its own `f
   project, never builds an environment and never reads the network. A library version that the
   table does not have is listed in `not_in_table`, the exit code is 3, and `next` tells you to run
   `spantruth doctor` for it.
-- `bug_classes` returns the ten bug classes, each with `id`, `name`, `summary` and `remedy`.
+- `bug_classes` returns the bug classes, each with `id`, `name`, `summary` and `remedy`.
 
 The examples run the server with `uvx`, so you need uv. The first start downloads spantruth. After
 that, the server reads nothing from the network. If spantruth is installed in your environment, use

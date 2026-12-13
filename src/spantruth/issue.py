@@ -408,7 +408,7 @@ def body(doc: dict, finding: dict) -> str:
     bug = finding["bug_class"]
     items: list[str] = []
     blocks: list[str] = []
-    bug_text = report.bug_link(bug) if bug else "none of the ten classes"
+    bug_text = report.bug_link(bug) if bug else "none of the bug classes"
     items.append(f"- Check: {report._code(finding['id'])}, bug class: {bug_text}")
     items.append(f"- Verdict: {finding['verdict']}")
     # A lost span has no value to compare: the detail says what happened instead.

@@ -23,6 +23,9 @@ from dataclasses import replace
 from . import wire_openai as oa
 from .model import Event, Response, Truth
 
+# Azure serves the OpenAI shapes, so its model reads the same fields.
+MODEL_INPUT = oa.MODEL_INPUT
+
 API_VERSION = "2024-10-21"
 # The fields Azure adds that the `openai` SDK types do not declare, as dotted paths with the list
 # indexes left out. tests/test_wire.py accepts these on Azure fixtures and no others.

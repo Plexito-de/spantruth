@@ -59,7 +59,7 @@ Follow [the guide](https://github.com/Plexito-de/spantruth/blob/main/docs/test-y
 
 ## Reading a finding
 
-The ten bug classes are at <https://plexito-de.github.io/spantruth/bugs.html>. Before you call a finding a
+The bug classes are at <https://plexito-de.github.io/spantruth/bugs.html>. Before you call a finding a
 bug in somebody's library, read the code that causes it. A finding is a claim about a version and a
 scenario, and it cites the rule it applies.
 

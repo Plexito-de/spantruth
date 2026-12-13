@@ -10,6 +10,13 @@ from itertools import zip_longest
 
 from .model import Event, Response, Truth
 
+# The request fields that hold what the model reads, in Chat Completions and Responses: the prompt,
+# the tools and the model name. No library changes these on purpose. A change to a sampling or limit
+# field is a note, not a finding, because some libraries set one to its default.
+MODEL_INPUT = frozenset(
+    {"model", "messages", "input", "instructions", "prompt", "tools", "functions"}
+)
+
 CREATED = 1760000000
 FINGERPRINT = "fp_wt0001"
 

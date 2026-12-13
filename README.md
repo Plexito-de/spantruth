@@ -67,7 +67,7 @@ releases shows when a fix lands.
 | Anthropic SDK, built-in tracing | The SDK's own spans get the tokens, the cache counts and the errors right, but record the stop reason as `anthropic.message.stop_reason`, so `gen_ai.response.finish_reasons` is missing. | [#2055](https://github.com/anthropics/anthropic-sdk-python/issues/2055), by @chrikrah |
 | A library on top of anthropic 1.14.0 or later | The SDK creates its own span for every call when a global tracer provider is registered, so a library on top reports each call on two spans, and a backend that sums token counts counts them twice. `otel-official-sdk-on` shows it: 14 of 19 cells. OpenLLMetry 0.62.4 does the same. OpenInference handles it since `openinference-instrumentation-anthropic` 3.1.1. spantruth turns the SDK's spans off for the other library subjects (`ANTHROPIC_OPEN_TELEMETRY=false`). | [opentelemetry-python-genai#971](https://github.com/open-telemetry/opentelemetry-python-genai/issues/971), by @lmolkova; [langfuse#18978](https://github.com/langfuse/langfuse/issues/18978), by @rvndbalaji; fixed in [openinference#4121](https://github.com/Arize-ai/openinference/pull/4121), by @PabloPardoGarcia |
 
-Every finding belongs to one of [ten named bug classes](https://plexito-de.github.io/spantruth/bugs.html),
+Every finding belongs to one of the [named bug classes](https://plexito-de.github.io/spantruth/bugs.html),
 such as a ghost span (the span never ends, so the call disappears), a double span (usage on two spans), or
 phantom tokens. Where a count is wrong, the report also shows what that does to a cost figure at list
 price. The run behind the table is committed as

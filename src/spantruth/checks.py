@@ -10,6 +10,7 @@ from collections.abc import Sequence
 from dataclasses import asdict, dataclass, replace
 from typing import Any
 
+from . import wire_anthropic, wire_azure, wire_bedrock, wire_gemini, wire_openai
 from .calls import PROMPT
 from .conventions import (
     LLM_MARKERS,
@@ -71,6 +72,87 @@ def _app(base: dict, obs: dict) -> Check:
         if obs["seen"].get(key) != base["seen"].get(key):
             diffs.append(f"{key} {base['seen'].get(key)!r} became {obs['seen'].get(key)!r}")
     return Check("app.unchanged", "broken" if diffs else "pass", detail="; ".join(diffs))
+
+
+# The fields each provider's model reads. A request that differs in one of them gets another answer.
+MODEL_INPUT = {
+    "anthropic": wire_anthropic.MODEL_INPUT,
+    "azure": wire_azure.MODEL_INPUT,
+    "bedrock": wire_bedrock.MODEL_INPUT,
+    "gemini": wire_gemini.MODEL_INPUT,
+    "openai": wire_openai.MODEL_INPUT,
+}
+
+Sent = Sequence[tuple[str, bytes]]
+
+
+def _parts(fields: frozenset[str], path: str, body: bytes) -> tuple[dict, dict] | None:
+    """The parts of one request the model reads, with its path, and the other fields.
+
+    A field set to null or to an empty object counts as left out: the API reads them the same.
+    None when the body is not a JSON object, such as a compressed one: the fields are unknown.
+    """
+    try:
+        doc = json.loads(body) if body else {}
+    except ValueError:
+        return None
+    if not isinstance(doc, dict):
+        return None
+    doc = {k: v for k, v in doc.items() if v is not None and v != {}}
+    read = {k: v for k, v in doc.items() if k in fields}
+    return {"path": path, **read}, {k: v for k, v in doc.items() if k not in read}
+
+
+def _key(part: dict) -> str:
+    return json.dumps(part, sort_keys=True, default=str)
+
+
+def request_check(provider: str, base: Sent, cell: Sent) -> Check:
+    """`request.unchanged`: the provider gets the same requests with the library as without it.
+
+    `base` and `cell` are the (path, body) pairs that the uninstrumented and the instrumented run
+    sent for one scenario. Order does not count, so concurrent calls compare. A field the model
+    does not read, such as `stream_options`, is a note and not a finding: some libraries ask for
+    usage on purpose.
+    """
+    if not base and not cell:
+        return Check("request.unchanged", "n/a", detail="no request reached the provider")
+    if not base or len(base) != len(cell):
+        detail = f"{len(base)} requests without the library, {len(cell)} with it"
+        return Check("request.unchanged", "n/a", detail=f"not compared: {detail}")
+    fields = MODEL_INPUT[provider]
+    parsed = [_parts(fields, *r) for r in base], [_parts(fields, *r) for r in cell]
+    if any(p is None for side in parsed for p in side):
+        return Check("request.unchanged", "n/a", detail="not compared: a body is not a JSON object")
+    sent, got = (sorted((p for p in side if p), key=lambda p: _key(p[0])) for side in parsed)
+    notes = sorted(
+        {
+            k
+            for (_, a), (_, b) in zip(sent, got, strict=True)
+            for k in a.keys() | b.keys()
+            if a.get(k) != b.get(k)
+        }
+    )
+    # The requests the model reads differently: what is left after each equal pair is removed.
+    left, right = [p for p, _ in sent], [p for p, _ in got]
+    for part in [*left]:
+        if part in right:
+            left.remove(part)
+            right.remove(part)
+    note = f"other fields changed, not graded: {', '.join(notes)}" if notes else ""
+    if not left:
+        return Check("request.unchanged", "pass", detail=note)
+    a, b = left[0], right[0]
+    field = next(
+        k for k in sorted(a.keys() | b.keys(), key=lambda k: k != "path") if a.get(k) != b.get(k)
+    )
+    return Check(
+        "request.unchanged",
+        "broken",
+        a.get(field),
+        b.get(field),
+        detail=f"{field}: the library changed what the provider received",
+    )
 
 
 def _one_part(t: Truth) -> dict[int, str]:
@@ -318,14 +400,20 @@ def grade(
     content_switch: str | None = None,
     metrics: Sequence[MetricPoint] = (),
     metrics_docs: str | None = None,
+    requests: tuple[Sent, Sent] | None = None,
 ) -> list[Check]:
     """Every check of one cell: the span checks, the token usage metrics, and content capture.
+
+    `requests` holds what the provider received without and with the library. Without it, as in
+    pytest, where no uninstrumented run exists, the request is not graded.
 
     `content_switch` names the library's switch for the scenario's content mode, or None when the
     subject declares no such switch. `metrics_docs` links the library's documentation of its token
     metrics, or is None when the subject declares none.
     """
     checks = _grade(sc, t, base, obs, spans)
+    if requests is not None and checks and checks[0].id == "app.unchanged":
+        checks.insert(1, request_check(sc.provider, *requests))
     if any(c.id == "span.parented" for c in checks) and _answered(t, base, obs):
         # No answer, or no span to grade: the metrics are not graded either.
         points = _latest(list(metrics))

@@ -70,6 +70,10 @@ def _helper(sc: Scenario, t: Truth) -> bool:
     return sc.with_block or sc.entrypoint != "create"
 
 
+def _generator(sc: Scenario, t: Truth) -> bool:
+    return sc.entrypoint == "messages_generator"
+
+
 # The shapes of each class, best first.
 SHAPES: dict[str, tuple[Shape, ...]] = {
     "ST01": (_early_exit,),
@@ -82,6 +86,7 @@ SHAPES: dict[str, tuple[Shape, ...]] = {
     "ST08": (_retried,),
     "ST09": (_tools,),
     "ST10": (_helper,),
+    "ST11": (_generator, _plain),
 }
 
 

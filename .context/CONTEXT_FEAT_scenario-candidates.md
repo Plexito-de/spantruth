@@ -40,7 +40,8 @@ Strongest first. The scenario IDs are proposals.
 
 ## Proposed new classes
 
-Four shapes do not fit ST01 to ST10. Each one needs a new check and a rule first.
+Four shapes did not fit ST01 to ST10. Each one needs a new check and a rule first. Tampered
+request is ST11 since 2026-12-13.
 
 ### Tampered request
 

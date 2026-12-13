@@ -150,5 +150,6 @@ How the plugin works:
   that you have not set. For example, it turns off the Anthropic SDK's own spans
   (`ANTHROPIC_OPEN_TELEMETRY=false`), so your code is graded on its own spans.
   They stay set for the whole session, and go away when it ends.
-- **One check is `n/a`.** `app.unchanged` compares an instrumented run with an uninstrumented run in
-  another process. A test has only the instrumented run. Use `spantruth run` for that check.
+- **Two checks are not graded.** `app.unchanged` and `request.unchanged` compare an instrumented run
+  with an uninstrumented run in another process. A test has only the instrumented run, so
+  `app.unchanged` is `n/a` and `request.unchanged` is left out. Use `spantruth run` for both.

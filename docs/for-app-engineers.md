@@ -87,7 +87,7 @@ guarantee, so run `doctor` on your own versions too.
 
 ## What the bug classes cost
 
-Every finding belongs to one of [ten named bug classes](https://plexito-de.github.io/spantruth/bugs.html),
+Every finding belongs to one of the [named bug classes](https://plexito-de.github.io/spantruth/bugs.html),
 such as a ghost span (the span never ends, so the call disappears), a double span (usage on two spans), or
 phantom tokens. Where a count is wrong, the report also shows what that does to a cost figure at list
 price.
