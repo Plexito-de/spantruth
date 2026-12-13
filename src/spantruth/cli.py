@@ -8,6 +8,8 @@ import sys
 import traceback
 from pathlib import Path
 
+from google.protobuf.json_format import ParseError
+
 from . import (
     __version__,
     doctor,
@@ -25,6 +27,7 @@ from . import (
     setupreview,
     snapshots,
     subjects,
+    usage_audit,
     watch,
 )
 
@@ -46,6 +49,15 @@ def _list(_: argparse.Namespace) -> int:
 def _usage(message: object) -> int:
     print(f"spantruth: {message}", file=sys.stderr)
     return 2
+
+
+def _audit_usage(args: argparse.Namespace) -> int:
+    try:
+        result = usage_audit.audit(args.usage, args.otlp)
+    except (OSError, ValueError, TypeError, AttributeError, KeyError, ParseError) as exc:
+        return _usage(exc)
+    print(json.dumps(result, indent=2))
+    return int(bool(result["findings"]))
 
 
 def exit_code(doc: dict, differences: list[expectations.Difference]) -> int:
@@ -261,6 +273,10 @@ def parser() -> argparse.ArgumentParser:
     )
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("list", help="list scenarios and subjects").set_defaults(func=_list)
+    audit = sub.add_parser("audit-usage", help="compare saved provider token usage with OTLP JSON")
+    audit.add_argument("usage", type=Path, help="final provider usage records, as JSON Lines")
+    audit.add_argument("otlp", type=Path, help="OTLP JSON or Collector file exporter JSON Lines")
+    audit.set_defaults(func=_audit_usage)
     run = sub.add_parser("run", help="run subjects against scenarios")
     run.add_argument(
         "--subject",

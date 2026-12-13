@@ -95,6 +95,9 @@ price. The run behind the table is committed as
 - **You have a span dump, not a lock file.** Paste OTLP JSON or console-exporter output into the
   [span checker](https://plexito-de.github.io/spantruth/spans.html). It also runs in your browser
   and sends nothing.
+- **You have provider usage and its exported spans.** Run
+  [`spantruth audit-usage`](docs/audit-usage.md) on the two files to compare token counts and
+  coverage after your Collector.
 - **You want it on every commit or every dependency bump.** Add the pre-commit hook, or run the
   action on Dependabot and Renovate pull requests:
   [editors and hooks](https://github.com/Plexito-de/spantruth/blob/main/docs/editors.md),

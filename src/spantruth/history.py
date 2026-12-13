@@ -50,6 +50,7 @@ PRESENTATION = {
     "report",
     "site",
     "snapshots",
+    "usage_audit",
     "watch",
 }
 _VERSION = re.compile(r"(\d+(?:\.\d+)*)(?:(a|b|rc)(\d+))?(?:\.post(\d+))?(?:\.dev(\d+))?")

@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- `spantruth audit-usage` compares saved OpenAI and Anthropic token usage with an offline
+  OTLP JSON or Collector JSON Lines export from the same run.
 - A new check, `request.unchanged`, and a new bug class, ST11 Tampered request: the provider gets
   another request with the library than without it. The check compares what the fake provider
   received in the run without the library and in the run with it. It fails only for a field that the
