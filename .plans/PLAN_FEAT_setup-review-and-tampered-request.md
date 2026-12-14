@@ -163,9 +163,8 @@ f3258bf names the field in words, keeps the brackets of a list of records, and a
 `request.unchanged` known issues for the Logfire and OpenLLMetry cells, so the ST11 page lists the
 Logfire 6.0.0 fix. The review passed on a local render from the live results.
 
-Open: f3258bf and this note wait on local `main` for a push, because the session's git grant expired.
-To finish: push both commits to a branch, open the pull request, merge after CI, and check the ST11
-card on the live bug page once the Report run has deployed.
+Shipped in #140 (merge 56f3331, 2026-12-14). Report run 49287812759 deployed it, and the live
+ST11 card and class page show the new text and the Logfire 6.0.0 fix.
 
 ## Related Context
 
