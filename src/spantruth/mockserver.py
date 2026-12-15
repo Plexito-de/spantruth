@@ -70,11 +70,15 @@ def _azure_route(sc: Scenario, path: str) -> str | None:
 def _bedrock_route(sc: Scenario, path: str) -> str | None:
     """Why a Bedrock request went to the wrong operation or model, or None when it is right.
 
-    A stream is `/model/{modelId}/converse-stream`, a single response `/model/{modelId}/converse`.
+    Converse uses `/model/{modelId}/converse` and `/converse-stream`; InvokeModel uses
+    `/model/{modelId}/invoke` and `/invoke-with-response-stream`.
     botocore escapes the model id in the path, so the `:` of a version arrives as `%3A`.
     """
     route = urllib.parse.unquote(path.partition("?")[0])
-    operation = "converse-stream" if sc.stream else "converse"
+    if sc.api == "invoke_model":
+        operation = "invoke-with-response-stream" if sc.stream else "invoke"
+    else:
+        operation = "converse-stream" if sc.stream else "converse"
     if not route.endswith(f"/model/{sc.request_model}/{operation}"):
         return f"{sc.id} expects /model/{sc.request_model}/{operation}, not {route}"
     return None

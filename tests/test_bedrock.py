@@ -3,6 +3,7 @@
 tests/test_wire.py checks every Bedrock fixture against botocore's shapes, with the other providers.
 """
 
+import base64
 import json
 from typing import Any
 
@@ -20,6 +21,7 @@ from spantruth.mockserver import MockServer
 BEDROCK = [s for s in scenarios.SCENARIOS.values() if s.provider == "bedrock"]
 MODEL = botocore.session.get_session().get_service_model("bedrock-runtime")
 CONVERSE_STREAM = MODEL.operation_model("ConverseStream")
+INVOKE_STREAM = MODEL.operation_model("InvokeModelWithResponseStream")
 
 
 class _Raw:
@@ -37,11 +39,11 @@ class _Raw:
         return
 
 
-def _decoded(data: bytes) -> list[dict]:
-    """Parse framed bytes with botocore's own event-stream reader and Converse parser."""
-    shape = CONVERSE_STREAM.output_shape.members["stream"]
+def _decoded(data: bytes, op=CONVERSE_STREAM, member: str = "stream") -> list[dict]:
+    """Parse framed bytes with botocore's own event-stream reader and parser."""
+    shape = op.output_shape.members[member]
     stream = botocore.eventstream.EventStream(
-        _Raw(data), shape, botocore.parsers.EventStreamJSONParser(), "ConverseStream"
+        _Raw(data), shape, botocore.parsers.EventStreamJSONParser(), op.name
     )
     return list(stream)
 
@@ -81,8 +83,12 @@ def test_a_frame_with_a_wrong_prelude_checksum_is_refused():
 def test_every_stream_fixture_decodes_with_botocore(sc):
     events = sc.response.stream
     data = b"".join(br.frame(e.json, e.event or "") for e in events)
-    decoded = _decoded(data)
-    assert decoded == [{e.event: e.json} for e in events]
+    if sc.api == "invoke_model":
+        decoded = _decoded(data, INVOKE_STREAM, "body")
+        assert decoded == [{"chunk": {"bytes": base64.b64decode(e.json["bytes"])}} for e in events]
+    else:
+        decoded = _decoded(data)
+        assert decoded == [{e.event: e.json} for e in events]
 
 
 def test_basic_truth_reads_the_usage_and_the_stop_reason():
@@ -184,3 +190,49 @@ def test_the_client_is_boto3_pointed_at_the_mock():
     assert client.meta.service_model.service_name == "bedrock-runtime"
     assert client.meta.endpoint_url == "http://127.0.0.1:9/s/x"
     assert isinstance(client.meta.config, Config)
+
+
+def test_invoke_model_truth_and_cache():
+    t = scenarios.truth(scenarios.get("bedrock/invoke-model"))
+    assert (t.input_tokens, t.output_tokens) == (1277, 281)
+    assert t.finish_reasons == ("end_turn",)
+    assert t.response_id == "msg_wt_br_invoke"
+
+    cached = scenarios.truth(scenarios.get("bedrock/invoke-model-cache-hit"))
+    actual = (
+        cached.input_tokens,
+        cached.output_tokens,
+        cached.cache_read_tokens,
+        cached.cache_write_tokens,
+    )
+    assert actual == (
+        1291 + 4153 + 1049,
+        293,
+        4153,
+        1049,
+    )
+
+
+def test_invoke_model_calls_round_trip():
+    expected_ids = {
+        "bedrock/invoke-model": "msg_wt_br_invoke",
+        "bedrock/invoke-model-stream": "msg_wt_br_invoke_stream",
+    }
+    for sid, expected_id in expected_ids.items():
+        sc = scenarios.get(sid)
+        seen = calls.Seen()
+        with MockServer() as mock:
+            calls.run(sc, mock.base_url(sc), seen)
+        assert seen.text == "The capital of France is Paris."
+        assert seen.response_id == expected_id
+        assert seen.usage is not None
+
+
+def test_invoke_model_stream_early_exit():
+    sc = scenarios.get("bedrock/invoke-model-stream-early-exit")
+    seen = calls.Seen()
+    with MockServer() as mock:
+        calls.run(sc, mock.base_url(sc), seen)
+    assert seen.events == 2
+    t = scenarios.truth(sc)
+    assert t.output_tokens is None and 367 in t.unread_counts

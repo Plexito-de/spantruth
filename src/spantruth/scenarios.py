@@ -1163,6 +1163,84 @@ def _bedrock() -> list[Scenario]:
             ),
             stream=True,
         ),
+        sc(
+            "invoke-model",
+            "InvokeModel with an Anthropic body",
+            "Anthropic body and tokens through invoke_model",
+            br.invoke_response(
+                id="msg_wt_br_invoke",
+                model=ANTHROPIC_SERVED,
+                text="The capital of France is Paris.",
+                stop="end_turn",
+                input_tokens=1277,
+                output_tokens=281,
+            ),
+            api="invoke_model",
+        ),
+        sc(
+            "invoke-model-stream",
+            "InvokeModelWithResponseStream with an Anthropic body",
+            "Anthropic stream events inside Bedrock chunk frames",
+            br.invoke_events(
+                id="msg_wt_br_invoke_stream",
+                model=ANTHROPIC_SERVED,
+                parts=PARTS,
+                stop="end_turn",
+                input_tokens=2389,
+                output_tokens=439,
+            ),
+            api="invoke_model",
+            stream=True,
+        ),
+        sc(
+            "invoke-model-stream-early-exit",
+            "App closes the InvokeModel stream after two events",
+            "a span that never ends, a drained response",
+            br.invoke_events(
+                id="msg_wt_br_invoke_early",
+                model=ANTHROPIC_SERVED,
+                parts=PARTS,
+                stop="end_turn",
+                input_tokens=1993,
+                output_tokens=367,
+            ),
+            api="invoke_model",
+            stream=True,
+            read_events=2,
+        ),
+        sc(
+            "invoke-model-cache-hit",
+            "InvokeModel prompt cache read and write",
+            "cache tokens left out of input",
+            br.invoke_response(
+                id="msg_wt_br_invoke_cache",
+                model=ANTHROPIC_SERVED,
+                text="The capital of France is Paris.",
+                stop="end_turn",
+                input_tokens=1291,
+                output_tokens=293,
+                cache_read=4153,
+                cache_write=1049,
+            ),
+            api="invoke_model",
+        ),
+        sc(
+            "invoke-model-stream-cache-hit",
+            "InvokeModel prompt cache read and write, streamed",
+            "cache tokens left out of input in a stream",
+            br.invoke_events(
+                id="msg_wt_br_invoke_stream_cache",
+                model=ANTHROPIC_SERVED,
+                parts=PARTS,
+                stop="end_turn",
+                input_tokens=1579,
+                output_tokens=449,
+                cache_read=5209,
+                cache_write=853,
+            ),
+            api="invoke_model",
+            stream=True,
+        ),
     ]
 
 
@@ -1288,7 +1366,7 @@ def truth(scenario: Scenario) -> Truth:
     elif scenario.provider == "azure":
         derive = az.truth
     elif scenario.provider == "bedrock":
-        derive = br.truth
+        derive = br.invoke_truth if scenario.api == "invoke_model" else br.truth
     else:
         derive = oa.truth if scenario.provider == "openai" else an.truth
     return derive(scenario.request_model, scenario.response, scenario.read_events)

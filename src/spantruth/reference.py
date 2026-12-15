@@ -26,6 +26,7 @@ Faults:
 from __future__ import annotations
 
 import functools
+import io
 import json
 import os
 from collections.abc import Set as AbstractSet
@@ -459,11 +460,45 @@ def _bedrock_event(call: _Call, event: dict) -> None:
         _bedrock_usage(call, event["metadata"]["usage"])
 
 
+def _bedrock_invoke_event(call: _Call, event: dict) -> None:
+    """One InvokeModelWithResponseStream chunk: `{"chunk": {"bytes": b'...'}}`."""
+    if "chunk" not in event:
+        return
+    data = json.loads(event["chunk"]["bytes"])
+    etype = data.get("type")
+    if etype == "message_start":
+        m = data.get("message", {})
+        call.set("gen_ai.response.model", m.get("model"))
+        call.set("gen_ai.response.id", m.get("id"))
+        u = m.get("usage") or {}
+        call.usage(
+            u["input_tokens"],
+            None,
+            u.get("cache_read_input_tokens") or 0,
+            u.get("cache_creation_input_tokens") or 0,
+        )
+    elif etype == "message_delta":
+        u = data.get("usage") or {}
+        if u.get("input_tokens") is not None:
+            call.usage(
+                u["input_tokens"],
+                None,
+                u.get("cache_read_input_tokens") or 0,
+                u.get("cache_creation_input_tokens") or 0,
+            )
+        call.set("gen_ai.usage.output_tokens", u.get("output_tokens"))
+        stop = data.get("delta", {}).get("stop_reason")
+        if stop:
+            call.finish = [stop]
+    elif etype == "content_block_delta" and data.get("delta", {}).get("type") == "text_delta":
+        call.add_text(data["delta"].get("text", ""))
+
+
 class _BedrockStream:
     """botocore's EventStream: iterated, then closed with `close()`, which ends the span."""
 
-    def __init__(self, inner: Any, call: _Call) -> None:
-        self._inner, self._call = inner, call
+    def __init__(self, inner: Any, call: _Call, on_event=_bedrock_event) -> None:
+        self._inner, self._call, self._on_event = inner, call, on_event
 
     def __getattr__(self, name: str) -> Any:
         return getattr(self._inner, name)
@@ -471,7 +506,7 @@ class _BedrockStream:
     def __iter__(self):
         try:
             for event in self._inner:
-                _bedrock_event(self._call, event)
+                self._on_event(self._call, event)
                 yield event
         except Exception as exc:
             self._call.fail(exc)
@@ -485,16 +520,17 @@ class _BedrockStream:
 
 
 def _instrument_bedrock(tracer: Tracer, faults: set[str], meters: _Meters | None = None) -> None:
-    """Wrap botocore's API call for the `bedrock-runtime` operations Converse and ConverseStream.
+    """Wrap botocore's API call for the `bedrock-runtime` operations.
 
     boto3 makes its client classes at run time, so the wrapper sits on the base class that every
     client calls through. The conventions name the provider `aws.bedrock`
     (model/gen-ai/registry.yaml#L49-L52 at the pinned commit), and a Converse call is a `chat`.
     """
     import botocore.client
+    from botocore.response import StreamingBody
 
     original = botocore.client.BaseClient._make_api_call
-    operations = {"Converse", "ConverseStream"}
+    operations = {"Converse", "ConverseStream", "InvokeModel", "InvokeModelWithResponseStream"}
 
     @functools.wraps(original)
     def wrapper(self, operation_name: str, api_params: dict) -> Any:
@@ -510,6 +546,29 @@ def _instrument_bedrock(tracer: Tracer, faults: set[str], meters: _Meters | None
             raise
         if operation_name == "ConverseStream":
             result["stream"] = _BedrockStream(result["stream"], call)
+            return result
+        if operation_name == "InvokeModelWithResponseStream":
+            result["body"] = _BedrockStream(result["body"], call, _bedrock_invoke_event)
+            return result
+        if operation_name == "InvokeModel":
+            raw = result["body"].read()
+            result["body"] = StreamingBody(io.BytesIO(raw), len(raw))
+            data = json.loads(raw)
+            call.set("gen_ai.response.model", data.get("model"))
+            call.set("gen_ai.response.id", data.get("id"))
+            if data.get("stop_reason"):
+                call.finish = [data["stop_reason"]]
+            for block in data.get("content", ()):
+                if block.get("type") == "text":
+                    call.add_text(block.get("text", ""))
+            u = data.get("usage") or {}
+            call.usage(
+                u["input_tokens"],
+                u["output_tokens"],
+                u.get("cache_read_input_tokens") or 0,
+                u.get("cache_creation_input_tokens") or 0,
+            )
+            call.end()
             return result
         for block in result["output"]["message"]["content"]:
             call.add_text(block.get("text", ""))

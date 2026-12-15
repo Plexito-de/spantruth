@@ -8,8 +8,11 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Amazon Bedrock `InvokeModel` and `InvokeModelWithResponseStream` scenarios with an Anthropic
+  Messages body (`bedrock/invoke-model`, `bedrock/invoke-model-stream`,
+  `bedrock/invoke-model-stream-early-exit`, `bedrock/invoke-model-cache-hit`,
+  `bedrock/invoke-model-stream-cache-hit`) (#4).
 - OpenInference JS (`openinference-js`) and OpenLLMetry JS (`openllmetry-js`) as Node subjects (#5).
-
 - A new check, `request.unchanged`, and a new bug class, ST11 Tampered request: the provider gets
   another request with the library than without it. The check compares what the fake provider
   received in the run without the library and in the run with it. It fails only for a field that the

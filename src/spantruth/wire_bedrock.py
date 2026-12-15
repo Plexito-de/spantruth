@@ -17,10 +17,12 @@ and the response id are not graded.
 
 from __future__ import annotations
 
+import base64
 import binascii
 import json
 import struct
 
+from . import wire_anthropic as an
 from .model import Event, Response, Truth
 
 # The request fields that hold what the model reads: the prompt and the tools. The model ID is in
@@ -182,3 +184,41 @@ def truth(request_model: str, response: Response, read_events: int | None = None
         unread_counts=() if usage else tuple(v for v in final.values() if v),
         **known,
     )
+
+
+def invoke_response(**kw) -> Response:
+    """An InvokeModel answer carrying an Anthropic Messages body."""
+    res = an.message(**kw)
+    return Response(status=res.status, headers=HEADERS, body=res.body)
+
+
+def invoke_events(*, drop_after: int | None = None, **kw) -> Response:
+    """An InvokeModelWithResponseStream answer: `chunk` frames holding Anthropic SSE events."""
+    res = an.events(**kw)
+    chunks = tuple(
+        Event(
+            {"bytes": base64.b64encode(json.dumps(e.json).encode()).decode()},
+            "chunk",
+        )
+        for e in res.stream
+    )
+    return Response(headers=HEADERS, events=chunks, drop_after=drop_after)
+
+
+def invoke_truth(request_model: str, response: Response, read_events: int | None = None) -> Truth:
+    """Derive the truth from an InvokeModel or InvokeModelWithResponseStream response."""
+    if response.status >= 400:
+        return Truth(request_model=request_model, error=f"HTTP {response.status}")
+    if response.body is not None:
+        return an.truth(request_model, response, read_events)
+    if response.reaches_drop(read_events):
+        return Truth(request_model=request_model, error="connection dropped")
+    unwrapped = tuple(
+        Event(
+            data := json.loads(base64.b64decode(e.json["bytes"])),
+            event=data.get("type"),
+        )
+        for e in response.stream
+    )
+    unwrapped_response = Response(headers=response.headers, events=unwrapped)
+    return an.truth(request_model, unwrapped_response, read_events)

@@ -1,5 +1,6 @@
 """Fixtures are valid wire data, and the truth derived from them is what the spec says."""
 
+import base64
 import json
 import re
 from typing import Any
@@ -114,8 +115,16 @@ def test_fixtures_parse_with_sdk_types(sc):
     parsed = []
     for r in sc.responses:
         if sc.provider == "bedrock":
-            # botocore has no typed models, so the walk over its service model stands in for them.
-            _bedrock_fixture(r)
+            if sc.api == "invoke_model":
+                if r.body is not None:
+                    parsed.append(anthropic.types.Message.model_validate(r.body, strict=True))
+                for e in r.events or ():
+                    assert e.event == "chunk" and set(e.json) == {"bytes"}
+                    data = json.loads(base64.b64decode(e.json["bytes"]))
+                    parsed.append(ANTHROPIC_EVENT.validate_python(data))
+            else:
+                # botocore has no typed models; walk its service model instead.
+                _bedrock_fixture(r)
             continue
         if r.status >= 400:
             assert r.body is not None and "error" in r.body
@@ -445,6 +454,8 @@ def _billed(response):
                 data = json.loads(data)
             except ValueError:  # OpenAI ends a stream with the plain text `[DONE]`
                 continue
+        if isinstance(data, dict) and "bytes" in data:
+            data = json.loads(base64.b64decode(data["bytes"]))
         if isinstance(data, dict):
             # Anthropic's message_start holds a message, a Responses event holds a response.
             yield from (data, data.get("message") or {}, data.get("response") or {})
