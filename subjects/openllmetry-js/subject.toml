@@ -1,0 +1,6 @@
+title = "OpenLLMetry JS"
+homepage = "https://github.com/traceloop/openllmetry-js"
+providers = ["openai"]
+driver = "node"
+track = ["@traceloop/node-server-sdk"]
+notes = "@traceloop/instrumentation-anthropic@0.27.0 throws TypeError on Anthropic.Completions.prototype with @anthropic-ai/sdk@1.14.0, so only openai is enabled."
