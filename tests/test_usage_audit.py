@@ -26,9 +26,18 @@ OPENAI = {
 }
 
 
-def span(provider, response_id, input_tokens, output_tokens, cached=None, *, number=1):
+def span(
+    provider,
+    response_id,
+    input_tokens,
+    output_tokens,
+    cached=None,
+    *,
+    number=1,
+    provider_attribute="gen_ai.provider.name",
+):
     attrs = [
-        ("gen_ai.provider.name", {"stringValue": provider}),
+        (provider_attribute, {"stringValue": provider}),
         ("gen_ai.response.id", {"stringValue": response_id}),
         ("gen_ai.usage.input_tokens", {"intValue": str(input_tokens)}),
         ("gen_ai.usage.output_tokens", {"intValue": str(output_tokens)}),
@@ -82,6 +91,12 @@ def test_wrong_total_and_explicit_zero_missing(tmp_path, capsys):
         ("span_count_missing", 0, None),
     ]
     assert all(f["rule"].startswith("https://") for f in findings)
+
+
+def test_legacy_provider_attribute_matches_ledger(tmp_path, capsys):
+    recorded = span("openai", "chatcmpl_cache", 110, 20, 0, provider_attribute="gen_ai.system")
+    assert main(files(tmp_path, [OPENAI], json.dumps(batch(recorded)))) == 0
+    assert json.loads(capsys.readouterr().out) == {"usage_records": 1, "matches": 1, "findings": []}
 
 
 def test_lost_call_and_distinct_duplicate_with_same_span_count(tmp_path, capsys):

@@ -12,14 +12,13 @@ from typing import Any
 from google.protobuf import json_format
 from opentelemetry.proto.collector.trace.v1.trace_service_pb2 import ExportTraceServiceRequest
 
-from .conventions import FACTS
+from .conventions import FACTS, lookup
 from .receiver import SpanRecord, decode_traces
 from .rules import RULES
 
 PROVIDERS = {"openai", "anthropic"}
 COUNTS = ("input_tokens", "output_tokens", "cache_read_tokens", "cache_write_tokens")
 REQUIRED = {"input_tokens", "output_tokens"}
-PROVIDER = FACTS["provider"].current
 RESPONSE_ID = FACTS["response_id"].current
 
 ResponseKey = tuple[str, str]
@@ -157,7 +156,9 @@ def audit(usage: Path, otlp: Path) -> dict:
     findings = []
     for span in _spans(otlp):
         attrs = span.attributes
-        provider, response_id = attrs.get(PROVIDER), attrs.get(RESPONSE_ID)
+        provider_attribute = lookup(attrs, "provider")
+        provider = provider_attribute[1] if provider_attribute else None
+        response_id = attrs.get(RESPONSE_ID)
         if span.kind != 3 or (provider and provider not in PROVIDERS):
             continue
         counts = _span_counts(attrs)

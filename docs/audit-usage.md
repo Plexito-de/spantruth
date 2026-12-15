@@ -13,9 +13,9 @@ below into a JSON Lines file (one object per line).
 ```
 
 Export the same canary's spans as an OTLP JSON request or the OpenTelemetry
-Collector file exporter's JSON Lines. Keep the `gen_ai.provider.name` and
-`gen_ai.response.id` attributes on the GenAI client span. Use test IDs if
-sharing the output.
+Collector file exporter's JSON Lines. Keep `gen_ai.response.id` and the provider
+attribute on the GenAI client span. The audit accepts `gen_ai.provider.name` or a
+recognized alias such as `gen_ai.system`. Use test IDs if sharing the output.
 
 ```sh
 spantruth audit-usage usage.jsonl traces.jsonl > usage-audit.json
