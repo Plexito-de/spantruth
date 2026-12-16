@@ -156,6 +156,16 @@ every night. The filter is `github-actions[bot]` now. 8 of 8 mutants of `setupre
   sets `stream` or `n` to its default would otherwise go red. The wide set gave no other red.
 - 12 of 12 mutants of the check and the mock server were caught.
 
+**After the merges (2026-12-13).** A fresh visual review of the live ST11 card, against ST10 as the
+reference, found the example row hard to read. An empty list printed as nothing, which #138 fixed. The
+row then still chained two colons and showed one message as a bare record against a list. Commit
+f3258bf names the field in words, keeps the brackets of a list of records, and adds the
+`request.unchanged` known issues for the Logfire and OpenLLMetry cells, so the ST11 page lists the
+Logfire 6.0.0 fix. The review passed on a local render from the live results.
+
+Shipped in #140 (merge 56f3331, 2026-12-14). Report run 49287812759 deployed it, and the live
+ST11 card and class page show the new text and the Logfire 6.0.0 fix.
+
 ## Related Context
 
 - [Scenario candidates and the proposed classes](../.context/CONTEXT_FEAT_scenario-candidates.md)

@@ -140,7 +140,9 @@ The subjects are the [OpenTelemetry GenAI instrumentation](https://github.com/op
 [LiteLLM](https://github.com/BerriAI/litellm), [Pydantic AI](https://github.com/pydantic/pydantic-ai),
 the [OpenAI Agents SDK](https://github.com/openai/openai-agents-python),
 [LangChain](https://github.com/langchain-ai/langchain) (with OpenInference and with OpenLLMetry) and,
-on Node.js, the [Vercel AI SDK](https://github.com/vercel/ai), plus the two controls.
+on Node.js, [OpenInference JS](https://github.com/Arize-ai/openinference),
+[OpenLLMetry JS](https://github.com/traceloop/openllmetry-js) and the
+[Vercel AI SDK](https://github.com/vercel/ai), plus the two controls.
 
 Next, from the [plan](PLAN.md): the rest of the OpenAI Responses API and more JavaScript libraries. [Help is welcome](CONTRIBUTING.md#ways-to-help).
 
