@@ -43,13 +43,26 @@ def test_vercel_ai_loads_as_a_node_framework():
     assert subjects.requirements(lib, latest=False) == []
 
 
-def test_vercel_ai_pins_every_package_exactly():
-    package = json.loads((subjects.SUBJECTS / "vercel-ai" / "package.json").read_text())
-    lock = json.loads((subjects.SUBJECTS / "vercel-ai" / "package-lock.json").read_text())
-    for name, version in package["dependencies"].items():
-        assert version[0].isdigit(), f"{name} {version} is a range"
-        assert lock["packages"][f"node_modules/{name}"]["version"] == version
+@pytest.mark.parametrize("name", ["vercel-ai", "openinference-js", "openllmetry-js"])
+def test_node_subjects_pin_every_package_exactly(name):
+    package = json.loads((subjects.SUBJECTS / name / "package.json").read_text())
+    lock = json.loads((subjects.SUBJECTS / name / "package-lock.json").read_text())
+    for pkg_name, version in package["dependencies"].items():
+        assert version[0].isdigit(), f"{name}: {pkg_name} {version} is a range"
+        assert lock["packages"][f"node_modules/{pkg_name}"]["version"] == version
     assert set(DRIVER_DEPS) <= set(package["dependencies"])
+
+
+def test_js_instrumentation_subjects_load():
+    oi = subjects.load("openinference-js")
+    assert oi.driver == "node"
+    assert not oi.app
+    assert set(oi.providers) == {"openai", "anthropic"}
+
+    ol = subjects.load("openllmetry-js")
+    assert ol.driver == "node"
+    assert not ol.app
+    assert set(ol.providers) == {"openai"}
 
 
 def test_a_python_subject_is_still_python():

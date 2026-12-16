@@ -1,0 +1,8 @@
+title = "OpenInference JS"
+homepage = "https://github.com/Arize-ai/openinference"
+providers = ["openai", "anthropic"]
+driver = "node"
+track = [
+  "@arizeai/openinference-instrumentation-openai",
+  "@arizeai/openinference-instrumentation-anthropic",
+]
