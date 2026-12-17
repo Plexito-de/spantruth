@@ -29,10 +29,13 @@ def test_the_plugin_version_is_the_package_version():
     assert _plugin()["version"] == spantruth.__version__
 
 
-def test_the_skill_runs_the_version_it_ships_with():
+def test_the_skill_states_the_version_it_runs_once():
+    # The Claude plugin directory refuses commands in a plugin's text, so the skill names its
+    # one command on one line, and an appeal defends that line.
     skill = (REPO / "skills" / "spantruth" / "SKILL.md").read_text()
-    pins = set(re.findall(r"uvx spantruth@([0-9][^ ]*) ", skill))
-    assert pins == {spantruth.__version__}
+    runner_lines = [line for line in skill.splitlines() if re.search(r"\buvx\b", line)]
+    assert len(runner_lines) == 1, runner_lines
+    assert re.findall(r"uvx spantruth@([0-9][^ ]*) ", skill) == [spantruth.__version__]
 
 
 def test_the_install_names_are_the_documented_ones():
@@ -100,10 +103,87 @@ def _prose(markdown):
 def test_the_plugin_readme_says_what_the_plugin_runs():
     readme = (SKILL_DIR / "README.md").read_text()
     assert len(_prose(readme).split()) >= 40
-    for fact in ("uvx", "PyPI", "no API key", spantruth.__version__):
+    for fact in ("Python Package Index", "no API key", f"spantruth {spantruth.__version__} "):
         assert fact in readme, fact
 
 
 def test_the_skill_names_the_issue_command():
     skill = (SKILL_DIR / "SKILL.md").read_text()
-    assert f"uvx spantruth@{spantruth.__version__} issue" in skill
+    section = skill[skill.index("## Reporting a finding upstream") :]
+    assert "`issue` with that anchor" in section
+
+
+# The Claude plugin directory refuses a plugin whose text has these, in any file. Its matcher is
+# not public: this list is the words its refusal named, so a pass proves only that they are gone.
+# The one pinned command line of SKILL.md is the exception, which an appeal defends.
+DIRECTORY_FLAGS = {
+    "install step": r"(?i)\binstall",
+    "package manager": r"(?i)\b(npm|npx|pip|pipx|poetry|brew|uv)\b",
+    "variable": r"\$\{?[A-Za-z_]",
+    "settings file": (
+        r"(?i)\.mcp\.json|pyproject\.toml|requirements|\.venv|\.env\b|uv\.toml|settings\.json"
+    ),
+    "agent file": r"CLAUDE\.md|AGENTS\.md",
+    "hook name": r"SessionStart|PreToolUse|PostToolUse|UserPromptSubmit",
+    "Claude Code option": r"--allowedTools|--dangerously",
+    "character code": r"&#?\w+;",
+    "slash command": r"(?m)(^|\s)/plugin\b",
+    "link that is not [text](target)": r"<https?://|\]\([^)]*\s[^)]*\)",
+}
+LINK_FIELDS = {
+    "url",
+    "homepage",
+    "repository",
+    "documentationUrl",
+    "supportUrl",
+    "privacyPolicyUrl",
+}
+
+
+def _plugin_texts():
+    texts = {
+        path.relative_to(SKILL_DIR).as_posix(): path.read_text()
+        for path in sorted(SKILL_DIR.rglob("*"))
+        if path.suffix in {".md", ".json"}
+    }
+    assert {"SKILL.md", "README.md", ".claude-plugin/plugin.json"} <= set(texts)
+    return texts
+
+
+def _strings(value, key=""):
+    """Every string in a JSON value, with the key it is under."""
+    if isinstance(value, dict):
+        for inner_key, inner in value.items():
+            yield from _strings(inner, inner_key)
+    elif isinstance(value, list):
+        for item in value:
+            yield from _strings(item, key)
+    elif isinstance(value, str):
+        yield key, value
+
+
+def test_the_plugin_text_passes_the_directory_word_check():
+    found = []
+    for name, text in _plugin_texts().items():
+        for line in text.splitlines():
+            if name == "SKILL.md":
+                # The one pinned command is exempt, and the rest of its line is not.
+                line = re.sub(r"uvx spantruth@[0-9.]+ ", "", line)
+            for flag, pattern in DIRECTORY_FLAGS.items():
+                if re.search(pattern, line):
+                    found.append(f"{name}: {flag}: {line.strip()}")
+            if re.search(r"\buvx\b", line):
+                found.append(f"{name}: package runner: {line.strip()}")
+            if name.endswith(".md") and re.search(r"(?<![(<])https?://", line):
+                found.append(f"{name}: bare web address: {line.strip()}")
+    assert not found, "\n".join(found)
+
+
+def test_the_plugin_has_web_addresses_only_where_an_update_allows_them():
+    # Once the plugin is live, a web address can stop an update that changes its text, unless
+    # it is in the top-level README or in a link field.
+    texts = _plugin_texts()
+    assert not re.search(r"https?://", texts["SKILL.md"])
+    manifest = json.loads(texts[".claude-plugin/plugin.json"])
+    outside = [(k, v) for k, v in _strings(manifest) if "http" in v and k not in LINK_FIELDS]
+    assert not outside, outside

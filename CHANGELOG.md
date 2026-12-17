@@ -13,6 +13,9 @@ All notable changes to this project are documented here. The format follows
   `bedrock/invoke-model-stream-early-exit`, `bedrock/invoke-model-cache-hit`,
   `bedrock/invoke-model-stream-cache-hit`) (#4).
 - OpenInference JS (`openinference-js`) and OpenLLMetry JS (`openllmetry-js`) as Node subjects (#5).
+- `spantruth audit-usage` compares saved OpenAI and Anthropic token usage with an offline
+  OTLP JSON or Collector JSON Lines export from the same run. Provider matching
+  accepts the current OpenTelemetry attribute and known aliases.
 - A new check, `request.unchanged`, and a new bug class, ST11 Tampered request: the provider gets
   another request with the library than without it. The check compares what the fake provider
   received in the run without the library and in the run with it. It fails only for a field that the
@@ -53,6 +56,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The Claude Code plugin's text is free of the words that the Claude plugin directory refuses: no
+  install steps, file names or variables. The skill names its pinned command on one line, and no
+  web address. The privacy facts are prose in the plugin README, and each path and variable is in
+  the new [privacy page](docs/privacy.md). The text now says that `doctor` runs the checked
+  libraries but not the project's code, that the first run downloads packages, and that the
+  wrapper check gets the project's dependencies from PyPI, not from the project's index settings.
 - When an instrumentation makes a good call raise in the app, the cell is graded on that alone
   (`app.unchanged`). Its span is right to say that the call failed, so no status, value or metric check
   runs.

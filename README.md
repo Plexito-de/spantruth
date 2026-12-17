@@ -95,6 +95,9 @@ price. The run behind the table is committed as
 - **You have a span dump, not a lock file.** Paste OTLP JSON or console-exporter output into the
   [span checker](https://plexito-de.github.io/spantruth/spans.html). It also runs in your browser
   and sends nothing.
+- **You have provider usage and its exported spans.** Run
+  [`spantruth audit-usage`](docs/audit-usage.md) on the two files to compare token counts and
+  coverage after your Collector.
 - **You want it on every commit or every dependency bump.** Add the pre-commit hook, or run the
   action on Dependabot and Renovate pull requests:
   [editors and hooks](https://github.com/Plexito-de/spantruth/blob/main/docs/editors.md),
@@ -141,7 +144,8 @@ on Node.js, [OpenInference JS](https://github.com/Arize-ai/openinference),
 [OpenLLMetry JS](https://github.com/traceloop/openllmetry-js) and the
 [Vercel AI SDK](https://github.com/vercel/ai), plus the two controls.
 
-Next, from the [plan](PLAN.md): the rest of the OpenAI Responses API and more JavaScript libraries. [Help is welcome](CONTRIBUTING.md#ways-to-help).
+Next, from the [plan](PLAN.md): the rest of the OpenAI Responses API and more JavaScript libraries. [Help is welcome](CONTRIBUTING.md#ways-to-help): an issue labeled
+[`good first issue`](https://github.com/Plexito-de/spantruth/labels/good%20first%20issue) is the place to start.
 
 ## Related work
 

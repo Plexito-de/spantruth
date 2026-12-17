@@ -614,3 +614,103 @@ url = "https://github.com/getsentry/sentry-python/issues/7948"
 reported_by = "chrikrah"
 reported_on = "2026-10-12"
 note = "The wrapper does not read a with_raw_response or with_streaming_response result."
+
+[[issue]]
+subject = "mlflow"
+scenarios = ["anthropic/agent-loop", "anthropic/cache-1h", "anthropic/cache-hit", "openai/agent-loop", "openai/async-concurrent-streams", "openai/cache-hit", "openai/cache-write", "openai/compat-extra-cache-fields", "openai/compat-partial-details", "openai/compat-stream-usage-on-finish", "openai/stream-cache-hit", "openai/stream-cache-write"]
+check = "cache_read_tokens"
+status = "reported"
+url = "https://github.com/mlflow/mlflow/issues/28980"
+reported_by = "chrikrah"
+reported_on = "2026-12-16"
+note = "The GenAI semconv translator reads only input_tokens and output_tokens from mlflow.chat.tokenUsage, which holds the cache counts."
+
+[[issue]]
+subject = "mlflow"
+scenarios = ["anthropic/cache-1h", "anthropic/cache-hit"]
+check = "cache_write_tokens"
+status = "reported"
+url = "https://github.com/mlflow/mlflow/issues/28980"
+reported_by = "chrikrah"
+reported_on = "2026-12-16"
+note = "The GenAI semconv translator reads only input_tokens and output_tokens from mlflow.chat.tokenUsage, which holds the cache counts."
+
+[[issue]]
+subject = "mlflow"
+scenarios = ["anthropic/async-concurrent-streams", "anthropic/stream-cache-1h", "anthropic/stream-cache-cumulative", "anthropic/stream-cache-hit"]
+check = "cache_read_tokens"
+status = "reported"
+url = "https://github.com/mlflow/mlflow/issues/27208"
+reported_by = "astroknot-sheep"
+reported_on = "2026-10-27"
+note = "An Anthropic stream records no token usage at all."
+
+[[issue]]
+subject = "mlflow"
+scenarios = ["anthropic/stream-cache-1h", "anthropic/stream-cache-cumulative", "anthropic/stream-cache-hit"]
+check = "cache_write_tokens"
+status = "reported"
+url = "https://github.com/mlflow/mlflow/issues/27208"
+reported_by = "astroknot-sheep"
+reported_on = "2026-10-27"
+note = "An Anthropic stream records no token usage at all."
+
+[[issue]]
+subject = "litellm"
+scenarios = ["anthropic/stream-cache-1h", "anthropic/stream-cache-cumulative", "anthropic/stream-cache-hit", "openai/stream-cache-hit", "openai/stream-cache-write"]
+check = "cache_read_tokens"
+status = "reported"
+url = "https://github.com/BerriAI/litellm/issues/43992"
+reported_by = "robin-fiddler"
+reported_on = "2026-10-01"
+note = "The otel callback writes cache counts only with OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental, and then only for Anthropic usage. The OpenAI case: https://github.com/BerriAI/litellm/issues/43992#issuecomment-7778429685."
+
+[[issue]]
+subject = "litellm"
+scenarios = ["anthropic/stream-cache-1h", "anthropic/stream-cache-cumulative", "anthropic/stream-cache-hit", "openai/stream-cache-write"]
+check = "cache_write_tokens"
+status = "reported"
+url = "https://github.com/BerriAI/litellm/issues/43992"
+reported_by = "robin-fiddler"
+reported_on = "2026-10-01"
+note = "The otel callback writes cache counts only with OTEL_SEMCONV_STABILITY_OPT_IN=gen_ai_latest_experimental, and then only for Anthropic usage. The OpenAI case: https://github.com/BerriAI/litellm/issues/43992#issuecomment-7778429685."
+
+[[issue]]
+subject = "openlit"
+scenarios = ["openai/stream-early-exit", "openai/async-stream-early-exit", "openai/stream-early-exit-with"]
+check = "span.ended"
+status = "reported"
+url = "https://github.com/openlit/openlit/issues/1454"
+reported_by = "AmirF194"
+reported_on = "2026-08-13"
+note = "Fixed on main by https://github.com/openlit/openlit/pull/1455, after 1.45.0, the newest release. Release asked for in https://github.com/openlit/openlit/issues/2307."
+
+[[issue]]
+subject = "openlit"
+scenarios = ["anthropic/stream-early-exit", "anthropic/async-stream-early-exit", "anthropic/stream-early-exit-with"]
+check = "span.ended"
+status = "reported"
+url = "https://github.com/openlit/openlit/pull/1461"
+reported_by = "feiiiiii5"
+reported_on = "2026-08-16"
+note = "Merged on main after 1.45.0, the newest release. Release asked for in https://github.com/openlit/openlit/issues/2307."
+
+[[issue]]
+subject = "openlit"
+scenarios = ["anthropic/stream-dropped", "anthropic/async-stream-dropped", "anthropic/stream-error-event", "anthropic/async-stream-error-event", "openai/stream-dropped", "openai/async-stream-dropped", "openai/stream-error-chunk"]
+check = "span.ended"
+status = "reported"
+url = "https://github.com/openlit/openlit/issues/1702"
+reported_by = "armanunix"
+reported_on = "2026-10-10"
+note = "Fixed on main by https://github.com/openlit/openlit/pull/1709, after 1.45.0, the newest release. Release asked for in https://github.com/openlit/openlit/issues/2307."
+
+[[issue]]
+subject = "openlit"
+scenarios = ["bedrock/stream", "bedrock/stream-cache-hit", "bedrock/stream-dropped", "bedrock/stream-early-exit", "gemini/stream", "gemini/async-stream", "gemini/stream-cache-hit", "gemini/stream-dropped", "gemini/async-stream-dropped", "gemini/stream-early-exit", "gemini/async-stream-early-exit", "gemini/stream-thinking", "openai/stream-helper", "openai/async-stream-helper", "openai/raw-stream", "openai/responses-stream-missing-finish-abort"]
+check = "span.ended"
+status = "reported"
+url = "https://github.com/openlit/openlit/issues/2307"
+reported_by = "chrikrah"
+reported_on = "2026-12-16"
+note = "Each of these spans ends on main at c5e46fe. 1.45.0, the newest release, predates the fixes."
