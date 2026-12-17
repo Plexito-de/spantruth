@@ -11,7 +11,7 @@
   "repository": "https://github.com/Plexito-de/spantruth",
   "documentationUrl": "https://github.com/Plexito-de/spantruth#readme",
   "supportUrl": "https://github.com/Plexito-de/spantruth/issues",
-  "privacyPolicyUrl": "https://github.com/Plexito-de/spantruth/blob/main/skills/spantruth/README.md#privacy",
+  "privacyPolicyUrl": "https://github.com/Plexito-de/spantruth/blob/main/docs/privacy.md",
   "license": "Apache-2.0",
   "keywords": ["opentelemetry", "llm", "observability", "tokens", "cost"],
   "skills": ["."]

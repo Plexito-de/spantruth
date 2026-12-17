@@ -154,10 +154,12 @@ workflow stops.
    link at the end of the file.
 2. Set the version in `src/spantruth/__init__.py`, `CITATION.cff` (also `date-released`),
    `.claude-plugin/marketplace.json`, `skills/spantruth/.claude-plugin/plugin.json`,
-   `npm/package.json`, both versions in `server.json`, the `uvx spantruth@` pins in
-   `skills/spantruth/SKILL.md`, the versions in `skills/spantruth/README.md`, and the action refs,
+   `npm/package.json`, both versions in `server.json`, the one `uvx spantruth@` pin in
+   `skills/spantruth/SKILL.md`, the version in `skills/spantruth/README.md`, and the action refs,
    the image tag and the call-plan example in `docs/`. `tests/test_packaging.py` fails when one of
-   them names another version. Push to `main`.
+   them names another version. Push to `main`. The Claude plugin directory checks the plugin text
+   again after each change. `tests/test_plugin.py` fails on the words that its check refuses, so
+   keep the plugin text free of commands, file names and variables. Put such details in `docs/`.
 3. Ship the version table that this version makes. A run on push keeps the old table, so start the
    Report workflow by hand (`gh workflow run report.yml`). When it has deployed, run
    `scripts/refresh-versions.sh` and commit `versions.json`. `doctor --fast` and `spantruth mcp`

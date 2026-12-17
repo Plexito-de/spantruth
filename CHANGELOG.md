@@ -50,6 +50,12 @@ All notable changes to this project are documented here. The format follows
 
 ### Changed
 
+- The Claude Code plugin's text is free of the words that the Claude plugin directory refuses: no
+  install steps, file names or variables. The skill names its pinned command on one line, and no
+  web address. The privacy facts are prose in the plugin README, and each path and variable is in
+  the new [privacy page](docs/privacy.md). The text now says that `doctor` runs the checked
+  libraries but not the project's code, that the first run downloads packages, and that the
+  wrapper check gets the project's dependencies from PyPI, not from the project's index settings.
 - When an instrumentation makes a good call raise in the app, the cell is graded on that alone
   (`app.unchanged`). Its span is right to say that the call failed, so no status, value or metric check
   runs.
