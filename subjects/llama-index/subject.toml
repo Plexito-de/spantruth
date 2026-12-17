@@ -1,0 +1,55 @@
+title = "LlamaIndex"
+homepage = "https://github.com/run-llama/llama_index"
+providers = ["openai", "anthropic"]
+packages = [
+  "llama-index-core==0.14.26",
+  "llama-index-llms-openai==0.9.1",
+  "llama-index-llms-anthropic==0.13.1",
+  "llama-index-observability-otel==0.8.0",
+]
+track = [
+  "llama-index-core",
+  "llama-index-llms-openai",
+  "llama-index-llms-anthropic",
+  "llama-index-observability-otel",
+]
+detect = ["llama-index", "llama-index-core"]
+notes = "A framework: the app calls LlamaIndex's OpenAI or Anthropic LLM (`chat` / `stream_chat` / `achat` / `astream_chat`) with `api_base` / `base_url` pointed at the fake provider. The documented OpenTelemetry setup uses `LlamaIndexOpenTelemetry` from `llama-index-observability-otel`."
+scenarios = [
+  "openai/basic",
+  "openai/stream",
+  "openai/stream-early-exit",
+  "openai/cache-hit",
+  "openai/stream-cache-hit",
+  "openai/cache-write",
+  "openai/stream-cache-write",
+  "openai/stream-no-usage",
+  "openai/rate-limited",
+  "openai/retry-429",
+  "openai/stream-dropped",
+  "openai/reasoning",
+  "openai/stream-reasoning",
+  "openai/async-basic",
+  "openai/async-stream",
+  "openai/async-stream-early-exit",
+  "openai/async-stream-dropped",
+  "anthropic/basic",
+  "anthropic/stream",
+  "anthropic/stream-early-exit",
+  "anthropic/cache-hit",
+  "anthropic/stream-cache-hit",
+  "anthropic/stream-cache-cumulative",
+  "anthropic/cache-1h",
+  "anthropic/stream-cache-1h",
+  "anthropic/stream-error-event",
+  "anthropic/rate-limited",
+  "anthropic/retry-429",
+  "anthropic/stream-dropped",
+  "anthropic/thinking",
+  "anthropic/stream-thinking",
+  "anthropic/async-basic",
+  "anthropic/async-stream",
+  "anthropic/async-stream-early-exit",
+  "anthropic/async-stream-error-event",
+  "anthropic/async-stream-dropped",
+]
