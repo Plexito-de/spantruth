@@ -44,6 +44,14 @@ Candidates for new scenarios and bug classes are in
   A raised setup is held for a maintainer's review, with an issue in this repository, and no longer
   blames the library. The new check `request.unchanged` compares what the provider received with and
   without the library. Open: three bug classes that need a ruling.
+- **2026-12-16.** OpenInference JS and OpenLLMetry JS run on the Node driver (#142), which closes #5,
+  and `spantruth audit-usage` checks an exported trace against saved provider usage (#139). Three
+  findings went upstream: MLflow's semconv export drops cache tokens (mlflow#28980), LiteLLM writes
+  no cache tokens for OpenAI usage (a comment on litellm#43992), and OpenLIT's stream span fixes wait
+  for a release after 1.45.0 (openlit#2307). `known_issues.toml` links them. Open: Bedrock
+  `InvokeModel` (#143, changes requested), and the npm package: its first version is published by
+  hand from an npm account, and then the Release workflow publishes each release
+  ([Cut a release](CONTRIBUTING.md#cut-a-release), step 6).
 
 ## The goal
 

@@ -5,13 +5,17 @@ that somebody adds, and with every maintainer who tells us where a check is unfa
 
 ## Ways to help
 
-These are the contributions the project needs most. Each one has an issue with the
+New here? Start with an issue labeled
+[`good first issue`](https://github.com/Plexito-de/spantruth/labels/good%20first%20issue). Each one
+adds one library or one provider, and the issue says what to do. Larger items have the
 [`help wanted`](https://github.com/Plexito-de/spantruth/labels/help%20wanted) label.
 
-- **Add a subject.** MLflow, LiteLLM, and the JavaScript libraries
-  (OpenLLMetry JS, OpenInference JS, the Vercel AI SDK) are not covered yet.
-- **Add a provider.** AWS Bedrock, Google Gemini and the OpenAI Responses API come next.
-- **Add a scenario.** Anthropic thinking tokens, and tool calls in a stream.
+- **Add a subject.** Instructor, AgentOps, Haystack, DSPy, CrewAI and LlamaIndex are not covered
+  yet. [Add a subject](#add-a-subject) and [Add a framework](#add-a-framework) show the steps.
+- **Add a provider.** Mistral, Cohere and Groq come next.
+- **Add a scenario.** A bug shape with a public instance in a library's tracker. The
+  [scenario candidates](.context/CONTEXT_FEAT_scenario-candidates.md) list the open ones, and
+  [Add a scenario](#add-a-scenario) shows the steps.
 - **Maintain an instrumentation library?** Review the adapter for your library in
   `subjects/<name>/instrument.py`. If it does not use your documented setup, the results are not
   fair, and we want to know.
@@ -174,6 +178,14 @@ workflow stops.
    [MCP Registry](https://registry.modelcontextprotocol.io/). The registry accepts it only when the
    PyPI description, which is `README.md`, holds the `mcp-name` line. If only that job fails,
    re-run the failed job: the wheel is already on PyPI.
+6. When the repository variable `NPM_TRUSTED_PUBLISHING` is `true`, the Release workflow also
+   publishes `npm/` to npm, with no token. Until then, the job is skipped. To set it up once:
+   1. Publish the first version by hand, from an npm account with 2FA:
+      `cd npm && npm publish --access public`. npm accepts a trusted publisher only for a package
+      that exists.
+   2. On npmjs.com, open the package settings of `spantruth`, and add a trusted publisher:
+      GitHub Actions, repository `Plexito-de/spantruth`, workflow `release.yml`, environment `npm`.
+   3. Set the variable: `gh variable set NPM_TRUSTED_PUBLISHING --body true`.
 
 ## Post the feed to Bluesky
 

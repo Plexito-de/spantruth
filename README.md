@@ -144,7 +144,8 @@ on Node.js, [OpenInference JS](https://github.com/Arize-ai/openinference),
 [OpenLLMetry JS](https://github.com/traceloop/openllmetry-js) and the
 [Vercel AI SDK](https://github.com/vercel/ai), plus the two controls.
 
-Next, from the [plan](PLAN.md): the rest of the OpenAI Responses API and more JavaScript libraries. [Help is welcome](CONTRIBUTING.md#ways-to-help).
+Next, from the [plan](PLAN.md): the rest of the OpenAI Responses API and more JavaScript libraries. [Help is welcome](CONTRIBUTING.md#ways-to-help): an issue labeled
+[`good first issue`](https://github.com/Plexito-de/spantruth/labels/good%20first%20issue) is the place to start.
 
 ## Related work
 
