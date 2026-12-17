@@ -8,6 +8,10 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- Amazon Bedrock `InvokeModel` and `InvokeModelWithResponseStream` scenarios with an Anthropic
+  Messages body (`bedrock/invoke-model`, `bedrock/invoke-model-stream`,
+  `bedrock/invoke-model-stream-early-exit`, `bedrock/invoke-model-cache-hit`,
+  `bedrock/invoke-model-stream-cache-hit`) (#4).
 - OpenInference JS (`openinference-js`) and OpenLLMetry JS (`openllmetry-js`) as Node subjects (#5).
 - `spantruth audit-usage` compares saved OpenAI and Anthropic token usage with an offline
   OTLP JSON or Collector JSON Lines export from the same run. Provider matching

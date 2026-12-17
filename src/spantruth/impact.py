@@ -78,6 +78,11 @@ PRICED: dict[str, frozenset[str]] = {
             # Outside inputTokens, each at its own rate.
             "cacheReadInputTokens",
             "cacheWriteInputTokens",
+            # InvokeModel with an Anthropic body uses Anthropic's usage field names.
+            "input_tokens",
+            "output_tokens",
+            "cache_read_input_tokens",
+            "cache_creation_input_tokens",
         }
     ),
 }

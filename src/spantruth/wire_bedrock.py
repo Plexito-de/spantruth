@@ -17,10 +17,12 @@ and the response id are not graded.
 
 from __future__ import annotations
 
+import base64
 import binascii
 import json
 import struct
 
+from . import wire_anthropic as an
 from .model import Event, Response, Truth
 
 # The request fields that hold what the model reads: the prompt and the tools. The model ID is in
@@ -30,6 +32,7 @@ MODEL_INPUT = frozenset({"messages", "system", "toolConfig"})
 # Every Bedrock response carries a request id header. botocore reads it into ResponseMetadata.
 REQUEST_ID = "a1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
 HEADERS = {"x-amzn-RequestId": REQUEST_ID}
+BEDROCK_ONLY = frozenset({"amazon-bedrock-invocationMetrics"})
 CONTENT_TYPE = "application/vnd.amazon.eventstream"
 # Header value type 7 is a string: a two-byte length, then UTF-8 bytes.
 _STRING = 7
@@ -182,3 +185,71 @@ def truth(request_model: str, response: Response, read_events: int | None = None
         unread_counts=() if usage else tuple(v for v in final.values() if v),
         **known,
     )
+
+
+def invoke_response(*, latency_ms: int = 412, **kw) -> Response:
+    """An InvokeModel answer carrying an Anthropic Messages body and Bedrock token headers."""
+    res = an.message(**kw)
+    headers = dict(HEADERS)
+    headers["X-Amzn-Bedrock-Input-Token-Count"] = str(kw["input_tokens"])
+    headers["X-Amzn-Bedrock-Output-Token-Count"] = str(kw["output_tokens"])
+    headers["X-Amzn-Bedrock-Invocation-Latency"] = str(latency_ms)
+    cache_read = kw.get("cache_read", 0)
+    cache_write = kw.get("cache_write", 0)
+    if cache_read or cache_write:
+        headers["X-Amzn-Bedrock-Cache-Read-Input-Token-Count"] = str(cache_read)
+        headers["X-Amzn-Bedrock-Cache-Write-Input-Token-Count"] = str(cache_write)
+    return Response(status=res.status, headers=headers, body=res.body)
+
+
+def invoke_events(
+    *,
+    latency_ms: int = 389,
+    first_byte_ms: int = 112,
+    drop_after: int | None = None,
+    **kw,
+) -> Response:
+    """An InvokeModelWithResponseStream answer: `chunk` frames holding Anthropic SSE events."""
+    res = an.events(**kw)
+    metrics: dict[str, int] = {
+        "inputTokenCount": kw["input_tokens"],
+        "outputTokenCount": kw["output_tokens"],
+        "invocationLatency": latency_ms,
+        "firstByteLatency": first_byte_ms,
+    }
+    cache_read = kw.get("cache_read", 0)
+    cache_write = kw.get("cache_write", 0)
+    if cache_read or cache_write:
+        metrics["cacheReadInputTokenCount"] = cache_read
+        metrics["cacheWriteInputTokenCount"] = cache_write
+    chunks = []
+    for e in res.stream:
+        payload = dict(e.json)
+        if payload.get("type") == "message_stop":
+            payload["amazon-bedrock-invocationMetrics"] = metrics
+        chunks.append(
+            Event(
+                {"bytes": base64.b64encode(json.dumps(payload).encode()).decode()},
+                "chunk",
+            )
+        )
+    return Response(headers=HEADERS, events=tuple(chunks), drop_after=drop_after)
+
+
+def invoke_truth(request_model: str, response: Response, read_events: int | None = None) -> Truth:
+    """Derive the truth from an InvokeModel or InvokeModelWithResponseStream response."""
+    if response.status >= 400:
+        return Truth(request_model=request_model, error=f"HTTP {response.status}")
+    if response.body is not None:
+        return an.truth(request_model, response, read_events)
+    if response.reaches_drop(read_events):
+        return Truth(request_model=request_model, error="connection dropped")
+    unwrapped = tuple(
+        Event(
+            data := json.loads(base64.b64decode(e.json["bytes"])),
+            event=data.get("type"),
+        )
+        for e in response.stream
+    )
+    unwrapped_response = Response(headers=response.headers, events=unwrapped)
+    return an.truth(request_model, unwrapped_response, read_events)

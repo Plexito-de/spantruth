@@ -1,5 +1,6 @@
 """Fixtures are valid wire data, and the truth derived from them is what the spec says."""
 
+import base64
 import json
 import re
 from typing import Any
@@ -17,6 +18,7 @@ import pytest
 from spantruth import calls, impact, recorded, scenarios
 from spantruth import wire_anthropic as an
 from spantruth import wire_azure as az
+from spantruth import wire_bedrock as br
 from spantruth import wire_openai as oa
 from spantruth.mockserver import MockServer
 from spantruth.model import Event, Response
@@ -114,8 +116,16 @@ def test_fixtures_parse_with_sdk_types(sc):
     parsed = []
     for r in sc.responses:
         if sc.provider == "bedrock":
-            # botocore has no typed models, so the walk over its service model stands in for them.
-            _bedrock_fixture(r)
+            if sc.api == "invoke_model":
+                if r.body is not None:
+                    parsed.append(anthropic.types.Message.model_validate(r.body, strict=True))
+                for e in r.events or ():
+                    assert e.event == "chunk" and set(e.json) == {"bytes"}
+                    data = json.loads(base64.b64decode(e.json["bytes"]))
+                    parsed.append(ANTHROPIC_EVENT.validate_python(data))
+            else:
+                # botocore has no typed models; walk its service model instead.
+                _bedrock_fixture(r)
             continue
         if r.status >= 400:
             assert r.body is not None and "error" in r.body
@@ -163,7 +173,13 @@ def test_fixtures_parse_with_sdk_types(sc):
                 parsed.append(event)
                 assert event.type == e.event
     if sc.id not in RECORDED:
-        allowed = az.AZURE_ONLY if sc.provider == "azure" else frozenset()
+        allowed = (
+            az.AZURE_ONLY
+            if sc.provider == "azure"
+            else br.BEDROCK_ONLY
+            if sc.provider == "bedrock"
+            else frozenset()
+        )
         undeclared = [
             p for p in _undeclared(parsed) if re.sub(r"(^|\.)\d+\.", r"\1", p) not in allowed
         ]
@@ -445,6 +461,8 @@ def _billed(response):
                 data = json.loads(data)
             except ValueError:  # OpenAI ends a stream with the plain text `[DONE]`
                 continue
+        if isinstance(data, dict) and "bytes" in data:
+            data = json.loads(base64.b64decode(data["bytes"]))
         if isinstance(data, dict):
             # Anthropic's message_start holds a message, a Responses event holds a response.
             yield from (data, data.get("message") or {}, data.get("response") or {})

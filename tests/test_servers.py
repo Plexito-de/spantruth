@@ -1,5 +1,6 @@
 """The mock provider and the OTLP receiver, driven by the real SDKs and the real exporter."""
 
+import json
 from typing import Any
 
 import anthropic
@@ -29,8 +30,24 @@ def _consume(sc, mock):
     """Run the scenario through the real SDK. Return (events or response, exception)."""
     if sc.provider == "bedrock":
         client = calls._bedrock_client(mock.base_url(sc))
-        kw = {"modelId": sc.request_model, "messages": calls.BEDROCK_PROMPT}
         try:
+            if sc.api == "invoke_model":
+                body = json.dumps(
+                    {
+                        "anthropic_version": "bedrock-2023-05-31",
+                        "max_tokens": 64,
+                        "messages": [{"role": "user", "content": "hi"}],
+                    }
+                )
+                if sc.stream:
+                    return list(
+                        client.invoke_model_with_response_stream(
+                            modelId=sc.request_model, body=body
+                        )["body"]
+                    ), None
+                r = client.invoke_model(modelId=sc.request_model, body=body)
+                return json.loads(r["body"].read()), None
+            kw = {"modelId": sc.request_model, "messages": calls.BEDROCK_PROMPT}
             if sc.stream:
                 return list(client.converse_stream(**kw)["stream"]), None
             return client.converse(**kw), None

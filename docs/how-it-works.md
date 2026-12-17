@@ -60,7 +60,7 @@ them on, as your application does.
 - **Providers:** OpenAI Chat Completions, Anthropic Messages, Google Gemini through `google-genai`,
   Azure OpenAI, sync and async, and Amazon Bedrock Converse through boto3. The OpenAI Responses API
   has two scenarios: a stream replayed from a recording, and one that the token limit cuts off.
-- **Scenarios (102):** plain call, stream, stream without usage, prompt-cache hit (plain, streamed,
+- **Scenarios (107):** plain call, stream, stream without usage, prompt-cache hit (plain, streamed,
   with cumulative counts in `message_delta`, with a 1-hour cache write next to a 5-minute one, and
   an OpenAI cache write on GPT-5.6), parallel tool calls, reasoning tokens, HTTP 429,
   a stream the app leaves early (by `close()` and by a `with` block), a dropped connection, and

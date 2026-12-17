@@ -39,6 +39,7 @@ GEMINI_SERVED = GEMINI_MODEL
 AZURE_DEPLOYMENT = "wt-chat-deployment"
 # A Bedrock request names the model in its path. The Converse response names no model.
 BEDROCK_MODEL = "amazon.nova-2-lite-v1:0"
+BEDROCK_ANTHROPIC_MODEL = "anthropic.claude-sonnet-5-5-20260915-v1:0"
 PARTS = ("The capital", " of France", " is Paris.")
 
 
@@ -1082,12 +1083,12 @@ def _bedrock() -> list[Scenario]:
     """Converse and ConverseStream through boto3. boto3 has no async client, so no async twins."""
 
     def sc(name: str, title: str, catches: str, response: Response, **kw: Any) -> Scenario:
+        kw.setdefault("request_model", BEDROCK_MODEL)
         return Scenario(
             id=f"bedrock/{name}",
             provider="bedrock",
             title=title,
             catches=catches,
-            request_model=BEDROCK_MODEL,
             response=response,
             **kw,
         )
@@ -1161,6 +1162,89 @@ def _bedrock() -> list[Scenario]:
                 cache_read=5171,
                 cache_write=823,
             ),
+            stream=True,
+        ),
+        sc(
+            "invoke-model",
+            "InvokeModel with an Anthropic body",
+            "Anthropic body and tokens through invoke_model",
+            br.invoke_response(
+                id="msg_wt_br_invoke",
+                model=ANTHROPIC_SERVED,
+                text="The capital of France is Paris.",
+                stop="end_turn",
+                input_tokens=1277,
+                output_tokens=281,
+            ),
+            request_model=BEDROCK_ANTHROPIC_MODEL,
+            api="invoke_model",
+        ),
+        sc(
+            "invoke-model-stream",
+            "InvokeModelWithResponseStream with an Anthropic body",
+            "Anthropic stream events inside Bedrock chunk frames",
+            br.invoke_events(
+                id="msg_wt_br_invoke_stream",
+                model=ANTHROPIC_SERVED,
+                parts=PARTS,
+                stop="end_turn",
+                input_tokens=2389,
+                output_tokens=439,
+            ),
+            request_model=BEDROCK_ANTHROPIC_MODEL,
+            api="invoke_model",
+            stream=True,
+        ),
+        sc(
+            "invoke-model-stream-early-exit",
+            "App closes the InvokeModel stream after two events",
+            "a span that never ends, a drained response",
+            br.invoke_events(
+                id="msg_wt_br_invoke_early",
+                model=ANTHROPIC_SERVED,
+                parts=PARTS,
+                stop="end_turn",
+                input_tokens=1993,
+                output_tokens=367,
+            ),
+            request_model=BEDROCK_ANTHROPIC_MODEL,
+            api="invoke_model",
+            stream=True,
+            read_events=2,
+        ),
+        sc(
+            "invoke-model-cache-hit",
+            "InvokeModel prompt cache read and write",
+            "cache tokens left out of input",
+            br.invoke_response(
+                id="msg_wt_br_invoke_cache",
+                model=ANTHROPIC_SERVED,
+                text="The capital of France is Paris.",
+                stop="end_turn",
+                input_tokens=1291,
+                output_tokens=293,
+                cache_read=4153,
+                cache_write=1049,
+            ),
+            request_model=BEDROCK_ANTHROPIC_MODEL,
+            api="invoke_model",
+        ),
+        sc(
+            "invoke-model-stream-cache-hit",
+            "InvokeModel prompt cache read and write, streamed",
+            "cache tokens left out of input in a stream",
+            br.invoke_events(
+                id="msg_wt_br_invoke_stream_cache",
+                model=ANTHROPIC_SERVED,
+                parts=PARTS,
+                stop="end_turn",
+                input_tokens=1579,
+                output_tokens=449,
+                cache_read=5209,
+                cache_write=853,
+            ),
+            request_model=BEDROCK_ANTHROPIC_MODEL,
+            api="invoke_model",
             stream=True,
         ),
     ]
@@ -1288,7 +1372,7 @@ def truth(scenario: Scenario) -> Truth:
     elif scenario.provider == "azure":
         derive = az.truth
     elif scenario.provider == "bedrock":
-        derive = br.truth
+        derive = br.invoke_truth if scenario.api == "invoke_model" else br.truth
     else:
         derive = oa.truth if scenario.provider == "openai" else an.truth
     return derive(scenario.request_model, scenario.response, scenario.read_events)

@@ -7,6 +7,7 @@ runner can compare an instrumented run with an uninstrumented one.
 from __future__ import annotations
 
 import asyncio
+import json
 import time
 from collections.abc import Callable
 from typing import Any, cast
@@ -272,8 +273,57 @@ def _bedrock_event(event: dict, seen: Seen) -> None:
         seen.usage = event["metadata"]["usage"]
 
 
+def _bedrock_invoke_event(event: dict, seen: Seen) -> None:
+    seen.events += 1
+    if "chunk" not in event:
+        return
+    data = json.loads(event["chunk"]["bytes"])
+    etype = data.get("type")
+    if etype == "message_start":
+        msg = data.get("message", {})
+        seen.response_id = msg.get("id")
+        if msg.get("usage"):
+            seen.usage = dict(msg["usage"])
+    elif etype == "content_block_delta" and data.get("delta", {}).get("type") == "text_delta":
+        seen.text += data["delta"].get("text", "")
+    elif etype == "message_delta" and data.get("usage"):
+        seen.usage = {**(seen.usage or {}), **data["usage"]}
+
+
 def _run_bedrock(sc: Scenario, base_url: str, seen: Seen) -> None:
     client = _bedrock_client(base_url)
+    if sc.api == "invoke_model":
+        body = json.dumps(
+            {
+                "anthropic_version": "bedrock-2023-05-31",
+                "max_tokens": 1024,
+                "messages": [{"role": "user", "content": "What is the capital of France?"}],
+            }
+        )
+        if not sc.stream:
+            r = client.invoke_model(
+                modelId=sc.request_model,
+                body=body,
+                contentType="application/json",
+                accept="application/json",
+            )
+            data = json.loads(r["body"].read())
+            seen.text = "".join(
+                b.get("text", "") for b in data.get("content", ()) if b.get("type") == "text"
+            )
+            seen.response_id = data.get("id")
+            seen.usage = data.get("usage")
+            return
+        r = client.invoke_model_with_response_stream(
+            modelId=sc.request_model,
+            body=body,
+            contentType="application/json",
+            accept="application/json",
+        )
+        stream = r["body"]
+        _read(stream, sc, seen, _bedrock_invoke_event)
+        stream.close()
+        return
     kw: dict[str, Any] = {"modelId": sc.request_model, "messages": BEDROCK_PROMPT}
     if not sc.stream:
         r = client.converse(**kw)

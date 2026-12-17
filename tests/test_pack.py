@@ -118,7 +118,10 @@ def _route(entry: dict) -> str:
     if entry["provider"] == "azure":
         return f"/openai/deployments/{entry['request_model']}/chat/completions?api-version=1"
     if entry["provider"] == "bedrock":
-        operation = "converse-stream" if entry["stream"] else "converse"
+        if entry.get("api") == "invoke_model":
+            operation = "invoke-with-response-stream" if entry["stream"] else "invoke"
+        else:
+            operation = "converse-stream" if entry["stream"] else "converse"
         return f"/model/{entry['request_model']}/{operation}"
     return "/x"
 
