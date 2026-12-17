@@ -39,6 +39,7 @@ GEMINI_SERVED = GEMINI_MODEL
 AZURE_DEPLOYMENT = "wt-chat-deployment"
 # A Bedrock request names the model in its path. The Converse response names no model.
 BEDROCK_MODEL = "amazon.nova-2-lite-v1:0"
+BEDROCK_ANTHROPIC_MODEL = "anthropic.claude-sonnet-5-5-20260915-v1:0"
 PARTS = ("The capital", " of France", " is Paris.")
 
 
@@ -1082,12 +1083,12 @@ def _bedrock() -> list[Scenario]:
     """Converse and ConverseStream through boto3. boto3 has no async client, so no async twins."""
 
     def sc(name: str, title: str, catches: str, response: Response, **kw: Any) -> Scenario:
+        kw.setdefault("request_model", BEDROCK_MODEL)
         return Scenario(
             id=f"bedrock/{name}",
             provider="bedrock",
             title=title,
             catches=catches,
-            request_model=BEDROCK_MODEL,
             response=response,
             **kw,
         )
@@ -1175,6 +1176,7 @@ def _bedrock() -> list[Scenario]:
                 input_tokens=1277,
                 output_tokens=281,
             ),
+            request_model=BEDROCK_ANTHROPIC_MODEL,
             api="invoke_model",
         ),
         sc(
@@ -1189,6 +1191,7 @@ def _bedrock() -> list[Scenario]:
                 input_tokens=2389,
                 output_tokens=439,
             ),
+            request_model=BEDROCK_ANTHROPIC_MODEL,
             api="invoke_model",
             stream=True,
         ),
@@ -1204,6 +1207,7 @@ def _bedrock() -> list[Scenario]:
                 input_tokens=1993,
                 output_tokens=367,
             ),
+            request_model=BEDROCK_ANTHROPIC_MODEL,
             api="invoke_model",
             stream=True,
             read_events=2,
@@ -1222,6 +1226,7 @@ def _bedrock() -> list[Scenario]:
                 cache_read=4153,
                 cache_write=1049,
             ),
+            request_model=BEDROCK_ANTHROPIC_MODEL,
             api="invoke_model",
         ),
         sc(
@@ -1238,6 +1243,7 @@ def _bedrock() -> list[Scenario]:
                 cache_read=5209,
                 cache_write=853,
             ),
+            request_model=BEDROCK_ANTHROPIC_MODEL,
             api="invoke_model",
             stream=True,
         ),

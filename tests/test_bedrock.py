@@ -197,6 +197,10 @@ def test_invoke_model_truth_and_cache():
     assert (t.input_tokens, t.output_tokens) == (1277, 281)
     assert t.finish_reasons == ("end_turn",)
     assert t.response_id == "msg_wt_br_invoke"
+    plain = scenarios.get("bedrock/invoke-model").response
+    assert plain.headers["X-Amzn-Bedrock-Input-Token-Count"] == "1277"
+    assert plain.headers["X-Amzn-Bedrock-Output-Token-Count"] == "281"
+    assert plain.headers["X-Amzn-Bedrock-Invocation-Latency"] == "412"
 
     cached = scenarios.truth(scenarios.get("bedrock/invoke-model-cache-hit"))
     actual = (
@@ -211,6 +215,20 @@ def test_invoke_model_truth_and_cache():
         4153,
         1049,
     )
+    cached_res = scenarios.get("bedrock/invoke-model-cache-hit").response
+    assert cached_res.headers["X-Amzn-Bedrock-Cache-Read-Input-Token-Count"] == "4153"
+    assert cached_res.headers["X-Amzn-Bedrock-Cache-Write-Input-Token-Count"] == "1049"
+
+    stream_cached = scenarios.get("bedrock/invoke-model-stream-cache-hit").response
+    stop_event = json.loads(base64.b64decode(stream_cached.stream[-1].json["bytes"]))
+    assert stop_event["amazon-bedrock-invocationMetrics"] == {
+        "inputTokenCount": 1579,
+        "outputTokenCount": 449,
+        "invocationLatency": 389,
+        "firstByteLatency": 112,
+        "cacheReadInputTokenCount": 5209,
+        "cacheWriteInputTokenCount": 853,
+    }
 
 
 def test_invoke_model_calls_round_trip():

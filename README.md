@@ -120,7 +120,7 @@ and after that it needs no network.
 ## Coverage
 
 OpenAI Chat Completions, Anthropic Messages, Google Gemini, Azure OpenAI and Amazon Bedrock
-Converse, sync and async, and two OpenAI Responses API scenarios: 102 scenarios in all, such as streams the app leaves early,
+Converse and InvokeModel, sync and async, and two OpenAI Responses API scenarios: 107 scenarios in all, such as streams the app leaves early,
 dropped connections, cancelled calls, 429s, prompt-cache hits, agent loops, concurrent calls, content
 capture and token metrics. [How it works](https://github.com/Plexito-de/spantruth/blob/main/docs/how-it-works.md#coverage) lists them.
 

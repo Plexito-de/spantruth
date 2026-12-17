@@ -32,6 +32,7 @@ MODEL_INPUT = frozenset({"messages", "system", "toolConfig"})
 # Every Bedrock response carries a request id header. botocore reads it into ResponseMetadata.
 REQUEST_ID = "a1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
 HEADERS = {"x-amzn-RequestId": REQUEST_ID}
+BEDROCK_ONLY = frozenset({"amazon-bedrock-invocationMetrics"})
 CONTENT_TYPE = "application/vnd.amazon.eventstream"
 # Header value type 7 is a string: a two-byte length, then UTF-8 bytes.
 _STRING = 7
@@ -186,23 +187,53 @@ def truth(request_model: str, response: Response, read_events: int | None = None
     )
 
 
-def invoke_response(**kw) -> Response:
-    """An InvokeModel answer carrying an Anthropic Messages body."""
+def invoke_response(*, latency_ms: int = 412, **kw) -> Response:
+    """An InvokeModel answer carrying an Anthropic Messages body and Bedrock token headers."""
     res = an.message(**kw)
-    return Response(status=res.status, headers=HEADERS, body=res.body)
+    headers = dict(HEADERS)
+    headers["X-Amzn-Bedrock-Input-Token-Count"] = str(kw["input_tokens"])
+    headers["X-Amzn-Bedrock-Output-Token-Count"] = str(kw["output_tokens"])
+    headers["X-Amzn-Bedrock-Invocation-Latency"] = str(latency_ms)
+    cache_read = kw.get("cache_read", 0)
+    cache_write = kw.get("cache_write", 0)
+    if cache_read or cache_write:
+        headers["X-Amzn-Bedrock-Cache-Read-Input-Token-Count"] = str(cache_read)
+        headers["X-Amzn-Bedrock-Cache-Write-Input-Token-Count"] = str(cache_write)
+    return Response(status=res.status, headers=headers, body=res.body)
 
 
-def invoke_events(*, drop_after: int | None = None, **kw) -> Response:
+def invoke_events(
+    *,
+    latency_ms: int = 389,
+    first_byte_ms: int = 112,
+    drop_after: int | None = None,
+    **kw,
+) -> Response:
     """An InvokeModelWithResponseStream answer: `chunk` frames holding Anthropic SSE events."""
     res = an.events(**kw)
-    chunks = tuple(
-        Event(
-            {"bytes": base64.b64encode(json.dumps(e.json).encode()).decode()},
-            "chunk",
+    metrics: dict[str, int] = {
+        "inputTokenCount": kw["input_tokens"],
+        "outputTokenCount": kw["output_tokens"],
+        "invocationLatency": latency_ms,
+        "firstByteLatency": first_byte_ms,
+    }
+    cache_read = kw.get("cache_read", 0)
+    cache_write = kw.get("cache_write", 0)
+    if cache_read or cache_write:
+        metrics["cacheReadInputTokenCount"] = cache_read
+        metrics["cacheWriteInputTokenCount"] = cache_write
+    chunks = []
+    for e in res.stream:
+        payload = dict(e.json)
+        if payload.get("type") == "message_stop":
+            payload["amazon-bedrock-invocationMetrics"] = metrics
+        chunks.append(
+            Event(
+                {"bytes": base64.b64encode(json.dumps(payload).encode()).decode()},
+                "chunk",
+            )
         )
-        for e in res.stream
-    )
-    return Response(headers=HEADERS, events=chunks, drop_after=drop_after)
+    return Response(headers=HEADERS, events=tuple(chunks), drop_after=drop_after)
 
 
 def invoke_truth(request_model: str, response: Response, read_events: int | None = None) -> Truth:

@@ -18,6 +18,7 @@ import pytest
 from spantruth import calls, impact, recorded, scenarios
 from spantruth import wire_anthropic as an
 from spantruth import wire_azure as az
+from spantruth import wire_bedrock as br
 from spantruth import wire_openai as oa
 from spantruth.mockserver import MockServer
 from spantruth.model import Event, Response
@@ -172,7 +173,13 @@ def test_fixtures_parse_with_sdk_types(sc):
                 parsed.append(event)
                 assert event.type == e.event
     if sc.id not in RECORDED:
-        allowed = az.AZURE_ONLY if sc.provider == "azure" else frozenset()
+        allowed = (
+            az.AZURE_ONLY
+            if sc.provider == "azure"
+            else br.BEDROCK_ONLY
+            if sc.provider == "bedrock"
+            else frozenset()
+        )
         undeclared = [
             p for p in _undeclared(parsed) if re.sub(r"(^|\.)\d+\.", r"\1", p) not in allowed
         ]

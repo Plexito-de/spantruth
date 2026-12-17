@@ -1217,7 +1217,7 @@
   "bedrock/invoke-model": {
     "id": "bedrock/invoke-model",
     "provider": "bedrock",
-    "request_model": "amazon.nova-2-lite-v1:0",
+    "request_model": "anthropic.claude-sonnet-5-5-20260915-v1:0",
     "stream": false,
     "stream_usage": true,
     "tools": false,
@@ -1232,7 +1232,7 @@
   "bedrock/invoke-model-stream": {
     "id": "bedrock/invoke-model-stream",
     "provider": "bedrock",
-    "request_model": "amazon.nova-2-lite-v1:0",
+    "request_model": "anthropic.claude-sonnet-5-5-20260915-v1:0",
     "stream": true,
     "stream_usage": true,
     "tools": false,
@@ -1247,7 +1247,7 @@
   "bedrock/invoke-model-stream-early-exit": {
     "id": "bedrock/invoke-model-stream-early-exit",
     "provider": "bedrock",
-    "request_model": "amazon.nova-2-lite-v1:0",
+    "request_model": "anthropic.claude-sonnet-5-5-20260915-v1:0",
     "stream": true,
     "stream_usage": true,
     "tools": false,
@@ -1262,7 +1262,7 @@
   "bedrock/invoke-model-cache-hit": {
     "id": "bedrock/invoke-model-cache-hit",
     "provider": "bedrock",
-    "request_model": "amazon.nova-2-lite-v1:0",
+    "request_model": "anthropic.claude-sonnet-5-5-20260915-v1:0",
     "stream": false,
     "stream_usage": true,
     "tools": false,
@@ -1277,7 +1277,7 @@
   "bedrock/invoke-model-stream-cache-hit": {
     "id": "bedrock/invoke-model-stream-cache-hit",
     "provider": "bedrock",
-    "request_model": "amazon.nova-2-lite-v1:0",
+    "request_model": "anthropic.claude-sonnet-5-5-20260915-v1:0",
     "stream": true,
     "stream_usage": true,
     "tools": false,
