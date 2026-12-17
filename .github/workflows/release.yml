@@ -114,3 +114,35 @@ jobs:
           tar xzf "$archive" mcp-publisher
       - run: ./mcp-publisher login github-oidc
       - run: ./mcp-publisher publish
+
+  npm:
+    # The npm starter in npm/ runs `uvx spantruth`, so it goes out after the wheel. Trusted
+    # publishing: npm trusts this workflow and this environment, so no token is stored. npm accepts
+    # a trusted publisher only for a package that exists, so the first version is published by hand
+    # (CONTRIBUTING.md, "Cut a release"), and this job runs once the variable says it is set up.
+    needs: pypi
+    if: vars.NPM_TRUSTED_PUBLISHING == 'true'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          registry-url: "https://registry.npmjs.org"
+          package-manager-cache: false
+      # Trusted publishing needs npm 11.5.1 or later. Node 24 brings one, so nothing is installed.
+      - name: npm can publish without a token
+        run: |
+          version="$(npm --version)"
+          if [ "$(printf '%s\n' 11.5.1 "$version" | sort -V | head -n 1)" != 11.5.1 ]; then
+            echo "::error::npm $version is older than 11.5.1, which trusted publishing needs"
+            exit 1
+          fi
+      - run: npm publish --access public
+        working-directory: npm
