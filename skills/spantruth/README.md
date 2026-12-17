@@ -5,60 +5,51 @@ instrumentation, or token and cost tracking in a Python project, the skill runs 
 what it finds.
 
 spantruth checks what an instrumentation library reports on its spans against what a local fake
-provider sent. It reads the project's lock file and runs each library it knows at the project's
-versions. It does not run the project's code, it needs no API key, and it makes no call to a
-provider.
-
-## Install
-
-In Claude Code:
-
-```text
-/plugin marketplace add Plexito-de/spantruth
-/plugin install spantruth@spantruth
-```
+provider sent. It reads the project's dependency list and runs each library it knows at the
+project's versions. Its main check does not run the project's code, it needs no API key, and it
+makes no call to a model provider.
 
 ## What the skill runs
 
-The skill runs `uvx spantruth@0.8.1`, so it needs [uv](https://docs.astral.sh/uv/). On the first run,
-uv downloads spantruth 0.8.1 from PyPI, and spantruth builds one environment per library with the
-packages from PyPI. A new spantruth release changes nothing that the skill runs until the plugin
-moves to it.
+The skill runs spantruth 0.8.1 from the Python Package Index, with the package runner from Astral.
+The version is fixed, so a new spantruth release changes nothing that the skill runs until the
+plugin moves to it. On the first run, spantruth gets one environment per library that it checks.
 
 ## What it can do
 
 - `doctor` grades the instrumentation libraries that the project uses, at its versions.
 - `issue` prints a finding as Markdown for the library's issue tracker. It posts nothing: you read
   the text and file it.
-- `run` grades a wrapper that the project wrote itself.
+- For a wrapper that the project wrote itself, the skill points to a guide in the spantruth docs.
+  That check builds the project and runs its code, so the skill asks you first.
 
 ## Privacy
 
 The plugin collects no data and has no telemetry. It sends nothing about you or your project to
-Plexito. spantruth runs on your machine, and its only network traffic is the downloads under
-Network below. Its fake provider and its trace receiver listen only on 127.0.0.1.
+Plexito. spantruth runs on your machine. Its fake provider and its trace receiver listen only on
+the loopback address of the machine.
 
-- Reads: `doctor` reads the project's dependency files: the lock file, or else
-  `requirements*.txt`, the packages in `.venv`, or `pyproject.toml`. `issue` reads the last
-  `doctor` result. `run --with .` installs the project and runs the `instrument.py` you wrote.
-- Writes: environments and results go to `~/.cache/spantruth` (or `$XDG_CACHE_HOME/spantruth`),
-  and stay there until you delete that directory.
-  `run --out` writes the results file to the path you give. Temporary files go to the system
-  temp directory and are deleted after each run. uv keeps its own cache and the Pythons it
-  installs in its usual directories.
-- Network: uv downloads spantruth from PyPI, or from the package index you configured for uv. To
-  build an environment for each library it checks, spantruth runs uv without your uv
-  configuration files, so uv downloads that library, the provider SDKs and OpenTelemetry from
-  PyPI, or from an index set in uv's environment variables (such as `UV_DEFAULT_INDEX`). It uses
-  the project's versions where the project pins them. So these download requests tell PyPI, or
-  the index you set, which versions of those libraries the project pins. `run --with .` also
-  downloads the project's own dependencies. When no Python 3.12 is installed, uv downloads one
-  from Astral's python-build-standalone releases. No file of your project leaves the machine.
-- Issues: the text that `issue` prints holds the project's library versions. It goes nowhere
-  until you file it yourself.
+- Reads: the project's dependency list, and the result of the last check.
+- Writes: environments and results go to a spantruth folder in your user cache directory. They stay
+  there until you delete that folder. Temporary files are deleted after each run.
+- Network: spantruth comes from the Python Package Index, or from the index that you set for the
+  runner. Each library it checks, the provider SDKs and OpenTelemetry come from the Python Package
+  Index, or from an index set in the runner's environment variables. The runner's settings files do
+  not apply to them. These requests tell that index which library versions the project pins. When
+  the machine has no matching Python, the runner gets one from Astral. No file of your project leaves the machine.
+- The checked libraries: spantruth sends their web traffic to a dead proxy, so they reach no model
+  provider. A library that opens its own connections is not stopped by the proxy.
+- The wrapper check: it builds and runs your project, and gets the project's dependencies from the
+  Python Package Index, not from the project's own index settings. So the names of private
+  dependencies go to that index.
+- Issues: the text that `issue` prints holds the project's library versions. It goes nowhere until
+  you file it yourself.
+
+[The full privacy page](https://github.com/Plexito-de/spantruth/blob/main/docs/privacy.md) names
+each path, setting and variable.
 
 ## More
 
-- The bug classes: <https://plexito-de.github.io/spantruth/bugs.html>
-- The source and the docs: <https://github.com/Plexito-de/spantruth>
+- [The bug classes](https://plexito-de.github.io/spantruth/bugs.html)
+- [The source and the docs](https://github.com/Plexito-de/spantruth)
 - License: Apache-2.0
