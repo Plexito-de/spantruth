@@ -1,7 +1,25 @@
 # PLAN_FIX: pass the Claude plugin directory's word check (2026-12-17)
 
-Status: done on the branch fix/plugin-directory-words. Waiting: the directory check of the new version, then the appeal. Parent plan: [PLAN.md](../PLAN.md). Earlier plugin plan:
+Status: merged in #144. Parent plan: [PLAN.md](../PLAN.md). Earlier plugin plan:
 [PLAN_FEAT_issue-body.md](PLAN_FEAT_issue-body.md).
+
+## Outcome (2026-12-18)
+
+- The appeal CASE-CF1158D7 (filed 2026-12-17) closed as "No longer needed": every commit on `main`
+  is a new directory version, and a new version ends the appeal of the old one.
+- Every version from 50e15da (Dec 10) to 15a8fab says "Scan passed, but this version doesn't meet
+  directory policy". The Review tab names one finding, `AUTO_REFUSED` "Needs a person's approval":
+  sending data elsewhere, fetching instructions from a server, or running a little-known package.
+  The likely cause is the `uvx` line in SKILL.md. The directory checklist holds every pinned `uvx`
+  or `npx` launcher for a reviewer, and lets only a Verified organization run PyPI packages.
+- Waiting: Verified status for the organization, CASE-4F1D2ED3, requested 2026-12-18 on the
+  developer portal's "Help and appeals" page (legal name Plexito UG (haftungsbeschränkt),
+  website plexito.de). A person at Anthropic decides it, and replies only on the case page.
+- plexito.de is proven by the TXT record `anthropic-directory-verification=264670b5...` at the
+  apex, set on Cloudflare with `make cf-txt-set` in plexito-core-infra. Keep it: a later check
+  that does not find it records a miss.
+- When Verified is granted, check the newest version again. If it is still refused, appeal that
+  version and say why the plugin runs a pinned PyPI package.
 
 ## Why
 
