@@ -103,7 +103,7 @@ def doctor_doc(path: str) -> dict[str, Any]:
     if missing:
         doc["next"] = (
             f"Run `spantruth doctor {path}` to check {', '.join(missing)}. It builds an "
-            "environment per library, which takes about a minute the first time."
+            "environment per library, which can take several minutes the first time."
         )
     return doc
 

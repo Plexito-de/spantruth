@@ -72,6 +72,9 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `spantruth doctor` and `spantruth mcp` no longer say the first run "takes about a minute". A first
+  run with one library took 6 minutes on a 64 GB workstation. They now say it can take several
+  minutes.
 - `span.recorded` said that no span arrived when a library sets its attributes only after the
   answer. On a call that got no answer, the checks now also count a span that is named after the
   model. The three `*/rate-limited` cells of OpenLIT now show what its span lacks, which is
