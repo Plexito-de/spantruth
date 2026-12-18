@@ -979,7 +979,7 @@ def grade(
         )
     print(
         f"Read {found.source}. Running {', '.join(s.name for s in selected)}. The first run "
-        "builds an environment per library, which takes about a minute.",
+        "builds an environment per library, which can take several minutes.",
         file=sys.stderr,
     )
     ran, pins = plan(found, selected)

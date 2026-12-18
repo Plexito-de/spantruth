@@ -32,8 +32,8 @@ What the hook does:
 - It runs `spantruth doctor --fast` once, in the repository root. It does not get the file names.
 - It answers from the version table that ships with spantruth. For a library version that the table
   does not have, it builds an environment and runs that library locally. That needs
-  [uv](https://docs.astral.sh/uv/) on `PATH` and the network to install packages, and it takes about
-  a minute the first time.
+  [uv](https://docs.astral.sh/uv/) on `PATH` and the network to install packages, and it can take
+  several minutes the first time.
 
 The exit code decides the commit:
 
