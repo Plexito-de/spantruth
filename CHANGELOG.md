@@ -8,6 +8,8 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
+- LlamaIndex (`llama-index-core==0.14.26` with `llama-index-observability-otel==0.8.0`) as a
+  framework subject (#78).
 - Amazon Bedrock `InvokeModel` and `InvokeModelWithResponseStream` scenarios with an Anthropic
   Messages body (`bedrock/invoke-model`, `bedrock/invoke-model-stream`,
   `bedrock/invoke-model-stream-early-exit`, `bedrock/invoke-model-cache-hit`,

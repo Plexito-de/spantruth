@@ -25,14 +25,6 @@ issue = "https://github.com/Plexito-de/spantruth/issues/77"
 title = "LangChain"
 issue = "https://github.com/Plexito-de/spantruth/issues/77"
 
-[llama-index]
-title = "LlamaIndex"
-issue = "https://github.com/Plexito-de/spantruth/issues/78"
-
-[llama-index-core]
-title = "LlamaIndex"
-issue = "https://github.com/Plexito-de/spantruth/issues/78"
-
 [pydantic-ai]
 title = "Pydantic AI"
 issue = "https://github.com/Plexito-de/spantruth/issues/79"
