@@ -178,14 +178,21 @@ workflow stops.
    [MCP Registry](https://registry.modelcontextprotocol.io/). The registry accepts it only when the
    PyPI description, which is `README.md`, holds the `mcp-name` line. If only that job fails,
    re-run the failed job: the wheel is already on PyPI.
-6. When the repository variable `NPM_TRUSTED_PUBLISHING` is `true`, the Release workflow also
-   publishes `npm/` to npm, with no token. Until then, the job is skipped. To set it up once:
+6. The Release workflow also publishes `npm/` to npm, with no token, because the repository
+   variable `NPM_TRUSTED_PUBLISHING` is `true`. The npm package
+   [`spantruth`](https://www.npmjs.com/package/spantruth) belongs to the npm account `plexito`,
+   which has 2FA. Its trusted publisher is GitHub Actions, repository `Plexito-de/spantruth`,
+   workflow `release.yml`, environment `npm`. To check it: `npm trust list spantruth` (npm 12, which has
+   the `trust` command; log in as a maintainer). This was set up on December 18, 2026, in three steps:
    1. Publish the first version by hand, from an npm account with 2FA:
       `cd npm && npm publish --access public`. npm accepts a trusted publisher only for a package
       that exists.
-   2. On npmjs.com, open the package settings of `spantruth`, and add a trusted publisher:
-      GitHub Actions, repository `Plexito-de/spantruth`, workflow `release.yml`, environment `npm`.
+   2. Add the trusted publisher:
+      `npm trust github spantruth --file release.yml --repo Plexito-de/spantruth --env npm --allow-publish`.
    3. Set the variable: `gh variable set NPM_TRUSTED_PUBLISHING --body true`.
+
+   The package has no npm organization. The account `plexito` holds the `@plexito` scope. Add an
+   organization when a second person needs publish rights.
 
 ## Post the feed to Bluesky
 
