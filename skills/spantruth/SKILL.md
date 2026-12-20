@@ -9,7 +9,7 @@ description: Use after adding or changing LLM tracing, OpenTelemetry GenAI instr
 spantruth checks whether LLM telemetry is true. A local fake provider serves OpenAI and Anthropic
 responses, and spantruth compares what the instrumentation reports on its spans with what was sent.
 
-Run each spantruth command below as `uvx spantruth@0.8.1 <command>`. When the runner is not on the machine, tell the user.
+Run each spantruth command below as `uvx spantruth@0.9.0 <command>`. When the runner is not on the machine, tell the user.
 The version is fixed, so a new spantruth release cannot change what this skill runs until the skill
 moves. spantruth needs no API key, and it makes no call to a model provider. Its first run downloads
 spantruth and the libraries it checks.

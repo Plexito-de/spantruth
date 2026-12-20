@@ -6,13 +6,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-20
+
 ### Added
 
 - Amazon Bedrock `InvokeModel` and `InvokeModelWithResponseStream` scenarios with an Anthropic
   Messages body (`bedrock/invoke-model`, `bedrock/invoke-model-stream`,
   `bedrock/invoke-model-stream-early-exit`, `bedrock/invoke-model-cache-hit`,
-  `bedrock/invoke-model-stream-cache-hit`) (#4).
+  `bedrock/invoke-model-stream-cache-hit`) (#4). With them the pack has 107 scenarios.
 - OpenInference JS (`openinference-js`) and OpenLLMetry JS (`openllmetry-js`) as Node subjects (#5).
+- `spantruth` is on npm, so `npx spantruth doctor` runs it without a Python setup of your own. It needs
+  [uv](https://docs.astral.sh/uv/) on the machine.
 - `spantruth audit-usage` compares saved OpenAI and Anthropic token usage with an offline
   OTLP JSON or Collector JSON Lines export from the same run. Provider matching
   accepts the current OpenTelemetry attribute and known aliases.
@@ -502,7 +506,8 @@ All notable changes to this project are documented here. The format follows
 - Subjects: the OpenTelemetry GenAI instrumentation, OpenLLMetry and OpenInference.
 - A Markdown and a static HTML report.
 
-[Unreleased]: https://github.com/Plexito-de/spantruth/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/Plexito-de/spantruth/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/Plexito-de/spantruth/compare/v0.8.1...v0.9.0
 [0.8.1]: https://github.com/Plexito-de/spantruth/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/Plexito-de/spantruth/compare/v0.7.2...v0.8.0
 [0.7.2]: https://github.com/Plexito-de/spantruth/compare/v0.7.1...v0.7.2

@@ -84,7 +84,7 @@ jobs:
       pull-requests: write
     steps:
       - uses: actions/checkout@v5
-      - uses: Plexito-de/spantruth@v0.8.1
+      - uses: Plexito-de/spantruth@v0.9.0
         with:
           subject: ./spantruth
           with: .
