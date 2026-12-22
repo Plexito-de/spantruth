@@ -14,7 +14,7 @@ track = [
   "llama-index-observability-otel",
 ]
 detect = ["llama-index", "llama-index-core"]
-notes = "A framework: the app calls LlamaIndex's OpenAI or Anthropic LLM (`chat` / `stream_chat` / `achat` / `astream_chat`) with `api_base` / `base_url` pointed at the fake provider. The documented OpenTelemetry setup uses `LlamaIndexOpenTelemetry` from `llama-index-observability-otel`."
+notes = "A framework: the app calls LlamaIndex's OpenAI or Anthropic LLM (`chat` / `stream_chat` / `achat` / `astream_chat`) with `api_base` / `base_url` pointed at the fake provider. The documented OpenTelemetry setup uses `LlamaIndexOpenTelemetry` from `llama-index-observability-otel`. OTelCompatibleSpanHandler records the call as span events and sets no gen_ai.* attribute."
 scenarios = [
   "openai/basic",
   "openai/stream",
