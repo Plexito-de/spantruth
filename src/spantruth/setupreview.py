@@ -9,6 +9,7 @@ as the library's until a maintainer checks it. The maintainer's verdict is an en
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 import urllib.request
@@ -67,7 +68,8 @@ def marker(subject: str) -> str:
 def _error(detail: str) -> str:
     """The end of the error, where the exception is. It goes inside a fence, so a mention or a
     link in the library's text notifies and renders nothing."""
-    return detail.replace(FENCE, "~ ~ ~ ~").rstrip()[-ERROR_CHARS:]
+    # Space out every whole run: replacing FENCE alone left a fence in a run of seven.
+    return re.sub(r"~{3,}", lambda m: " ".join(m[0]), detail.rstrip())[-ERROR_CHARS:]
 
 
 def _held(result: dict[str, Any]) -> list[str]:

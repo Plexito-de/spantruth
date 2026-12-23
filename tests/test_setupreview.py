@@ -105,6 +105,13 @@ def test_the_error_stays_inside_its_fence_and_is_cut():
     assert len(fenced) <= setupreview.ERROR_CHARS
 
 
+def test_a_longer_tilde_run_does_not_leave_a_fence():
+    found = held("a/one", detail="~~~~~~~\n@someone")
+    body = setupreview.plan(both(found), [])[0].body
+    fenced = body.split("~~~~text\n", 1)[1].split("\n~~~~", 1)[0]
+    assert "@someone" in fenced and "~~~~" not in fenced
+
+
 def test_the_command_runs_the_plan_with_gh(tmp_path, monkeypatch):
     results = tmp_path / "latest.json"
     results.write_text(json.dumps(held("a/one")))
