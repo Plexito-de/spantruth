@@ -229,6 +229,12 @@ def test_the_fixtures_are_the_generators_output():
     def shape(text: str) -> str:
         text = re.sub(r'"(0x)?[0-9a-f]{16,32}"', '"<id>"', text)
         text = re.sub(r'"[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"', '"<uuid>"', text)
+        # OTLP JSON carries the version as a key/value pair, not as one "name": "value" entry.
+        text = re.sub(
+            r'("key": "telemetry\.sdk\.version",\s*"value": \{\s*"stringValue": )"[^"]*"',
+            r'\1"<v>"',
+            text,
+        )
         return re.sub(r'"(telemetry\.sdk\.version|version)": "[^"]*"', '"<v>"', text)
 
     for faulty, name in ((True, "faulty"), (False, "clean")):
