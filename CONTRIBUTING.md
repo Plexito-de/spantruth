@@ -202,6 +202,12 @@ workflow stops.
       `npm trust github spantruth --file release.yml --repo Plexito-de/spantruth --env npm --allow-publish`.
    3. Set the variable: `gh variable set NPM_TRUSTED_PUBLISHING --body true`.
 
+   A new npm trusted publisher expires when no publish through it succeeds within two days
+   ([npm docs](https://docs.npmjs.com/trusted-publishers)). So add it on the day of a release. An
+   expired one still shows in `npm trust list`, and the publish fails with E404 on `PUT`. To renew
+   it, revoke it (`npm trust revoke spantruth --id=<id>`), add it again, and re-run the failed `npm`
+   job. This happened to 0.9.0 on December 20, 2026.
+
    The package has no npm organization. The account `plexito` holds the `@plexito` scope. Add an
    organization when a second person needs publish rights.
 

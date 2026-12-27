@@ -11,7 +11,7 @@ makes no call to a model provider.
 
 ## What the skill runs
 
-The skill runs spantruth 0.8.1 from the Python Package Index, with the package runner from Astral.
+The skill runs spantruth 0.9.0 from the Python Package Index, with the package runner from Astral.
 The version is fixed, so a new spantruth release changes nothing that the skill runs until the
 plugin moves to it. On the first run, spantruth gets one environment per library that it checks.
 
