@@ -172,13 +172,14 @@ workflow stops.
    `npm/package.json`, both versions in `server.json`, the one `uvx spantruth@` pin in
    `skills/spantruth/SKILL.md`, the version in `skills/spantruth/README.md`, and the action refs,
    the image tag and the call-plan example in `docs/`. `tests/test_packaging.py` fails when one of
-   them names another version. Push to `main`. The Claude plugin directory checks the plugin text
-   again after each change. `tests/test_plugin.py` fails on the words that its check refuses, so
-   keep the plugin text free of commands, file names and variables. Put such details in `docs/`.
+   them names another version. Open a pull request and merge it when its checks pass. GitHub
+   refuses a direct push to `main`. The Claude plugin directory checks the plugin text again after
+   each change. `tests/test_plugin.py` fails on the words that its check refuses, so keep the
+   plugin text free of commands, file names and variables. Put such details in `docs/`.
 3. Ship the version table that this version makes. A run on push keeps the old table, so start the
    Report workflow by hand (`gh workflow run report.yml`). When it has deployed, run
-   `scripts/refresh-versions.sh` and commit `versions.json`. `doctor --fast` and `spantruth mcp`
-   answer from this table. A later change to grading code (any module not in
+   `scripts/refresh-versions.sh` and merge `versions.json` through a pull request. `doctor --fast`
+   and `spantruth mcp` answer from this table. A later change to grading code (any module not in
    `history.PRESENTATION`, a fixture or a subject) makes the table stale again.
 4. Build the image (`docker build .`). The tag publishes it, and a build that fails then leaves
    the release without an image. Then push the tag. The Release workflow creates the GitHub
