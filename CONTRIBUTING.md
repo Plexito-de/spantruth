@@ -149,6 +149,17 @@ rules:
 - Add a test with every change in behavior. A test must fail when you revert the change.
 - Update `CHANGELOG.md` under **Unreleased**.
 
+## Using AI tools
+
+AI tools are fine here. You own every line you submit, whatever wrote it.
+
+- **Run it yourself.** Paste the command and its output under "How it was tested". CI is not the test.
+- **Be able to explain it.** If a reviewer asks why a line is there, you answer.
+- **Disclosure is optional.** If you like, add a trailer to the commit: `Assisted-by: <tool>`.
+  Nobody is turned away for leaving it out, or for adding it.
+
+A pull request with output nobody has run or read gets closed, with or without a trailer.
+
 ## Cut a release
 
 For maintainers. A release is a tag `vX.Y.Z`. The tag must match `__version__`, or the Release

@@ -21,10 +21,10 @@ SKIP_NODE = not (NODE_AVAILABLE and NODE_MODULES)
 EXPECTED_EXCEPTION_DIFFS: dict[str, tuple[str, str]] = {
     "openai/stream-dropped": ("openai.APIConnectionError", "openai.TypeError"),
     "anthropic/stream-error-event": ("anthropic.APIStatusError", "anthropic.APIError"),
-    "anthropic/stream-dropped": ("httpx2.RemoteProtocolError", "anthropic.TypeError"),
+    "anthropic/stream-dropped": ("anthropic.APIConnectionError", "anthropic.TypeError"),
     "openai/async-stream-dropped": ("openai.APIConnectionError", "openai.TypeError"),
     "anthropic/async-stream-error-event": ("anthropic.APIStatusError", "anthropic.APIError"),
-    "anthropic/async-stream-dropped": ("httpx2.RemoteProtocolError", "anthropic.TypeError"),
+    "anthropic/async-stream-dropped": ("anthropic.APIConnectionError", "anthropic.TypeError"),
     "openai/responses-stream-missing-finish-abort": (
         "openai.APIConnectionError",
         "openai.TypeError",

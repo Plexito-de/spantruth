@@ -6,6 +6,11 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- LlamaIndex (`llama-index-core==0.14.26` with `llama-index-observability-otel==0.8.0`) as a
+  framework subject (#78).
+
 ## [0.9.0] - 2026-12-20
 
 ### Added
